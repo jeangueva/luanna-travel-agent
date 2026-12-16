@@ -45,6 +45,8 @@ export interface Evento {
   lng: number;
   /** 'sede' = punto del evento; 'ciudad' = centro de la ciudad, porque la fuente no da más. */
   precision: "sede" | "ciudad";
+  /** Punto que acepta el mapa de Stay22, a pocos cientos de metros del real. "ciudad" = solo acepta el nombre de la ciudad. null = no hay mapa. Sin valor = el propio lat/lng. */
+  mapa?: { lat: number; lng: number } | "ciudad" | null;
   aeropuerto: { codigo: string; nombre: string; km: number } | null;
   fuente: string;
   url: string;

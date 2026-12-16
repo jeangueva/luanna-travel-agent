@@ -227,6 +227,28 @@ export function elegirAeropuerto(p: Punto, lista: Aeropuerto[]): Evento["aeropue
   return { codigo, nombre: NOMBRE_METRO[codigo] ?? (mejor.a.ciudad.replace(/\s*[(,/].*$/, "") || mejor.a.nombre), km: Math.round(mejor.d) };
 }
 
+// ── Mapa: Stay22 responde 404 en algunos puntos, siempre los mismos ────
+const mapasPath = DATA + "mapas.json";
+/** "lat,lng" → punto que sí funciona. Se recuerda para no preguntar cada día por los mismos. */
+const mapas: Record<string, Punto> = existsSync(mapasPath) ? JSON.parse(readFileSync(mapasPath, "utf8")) : {};
+/** El propio punto y, si falla, ocho alrededor a unos 200 m, 400 m, 800 m y 1,5 km. */
+export function candidatos(p: Punto): Punto[] {
+  const cerca = [0.002, 0.004, 0.008, 0.014].flatMap((d) => [[0, d], [0, -d], [d, 0], [-d, 0], [d, d], [-d, -d], [d, -d], [-d, d]]);
+  return [p, ...cerca.map(([a, b]) => ({ lat: +(p.lat + a).toFixed(5), lng: +(p.lng + b).toFixed(5) }))];
+}
+async function puntoDeMapa(p: Punto): Promise<Punto | null> {
+  const clave = `${p.lat},${p.lng}`;
+  if (mapas[clave]) return mapas[clave];
+  for (const c of candidatos(p)) {
+    await espera(400);
+    const r = await fetch(`https://www.stay22.com/embed/gm?aid=luanna&lat=${c.lat}&lng=${c.lng}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20_000) });
+    if (r.ok) return (mapas[clave] = c);
+    // Solo el 404 habla del punto; cualquier otra cosa es un problema de Stay22 y no se anota.
+    if (r.status !== 404) throw new Error(`Stay22 respondió ${r.status}`);
+  }
+  return null;
+}
+
 export const aSlug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " y ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function main() {
@@ -262,8 +284,23 @@ async function main() {
   // Freno: si de un día para otro desaparece un tercio del calendario, algo cambió en las fuentes.
   const antes = previos.filter((p) => p.fin >= hoy).length, ahora = out.filter((o) => o.fin >= hoy).length;
   if (antes && ahora < antes * 0.67) throw new Error(`Solo ${ahora} eventos, antes había ${antes}. No se guarda nada; revisa las fuentes.`);
+  let mover = 0, sinMapa = 0;
+  try {
+    for (const e of out) {
+      if (e.fin < hoy) continue;
+      const m = await puntoDeMapa(e);
+      delete e.mapa;
+      if (!m) {
+        const r = await fetch(`https://www.stay22.com/embed/gm?${new URLSearchParams({ aid: "luanna", address: `${e.ciudad}, ${e.pais}` })}`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(20_000) });
+        if (r.ok) { e.mapa = "ciudad"; mover++; continue; }
+        e.mapa = null; sinMapa++; console.warn("Sin mapa de hoteles:", e.nombre); }
+      else if (m.lat !== e.lat || m.lng !== e.lng) { e.mapa = m; mover++; }
+    }
+  } catch (err) { console.warn("⚠ No se pudo comprobar el mapa de todos los eventos:", err instanceof Error ? err.message : err); }
+  console.log(`Mapas: ${mover} ajustados, ${sinMapa} sin mapa.`);
   out.sort((a, b) => a.inicio.localeCompare(b.inicio) || a.nombre.localeCompare(b.nombre));
   writeFileSync(DATA + "eventos.json", "[\n" + out.map((e) => JSON.stringify(e)).join(",\n") + "\n]\n");
+  writeFileSync(mapasPath, JSON.stringify(mapas).replace(/},/g, "},\n") + "\n");
   writeFileSync(cachePath, JSON.stringify(cache, null, 1) + "\n");
   const salida = [...new Map(pistas.filter((a) => a.grande).map((a) => { const c = METRO[a.codigo] ?? a.codigo; return [c, `${NOMBRE_METRO[c] ?? a.ciudad.replace(/\s*[(/].*$/, "")}, ${paises.of(a.iso) ?? a.iso} (${c})`]; })).values()].sort((a, b) => a.localeCompare(b));
   writeFileSync(fileURLToPath(new URL("../public/aeropuertos.json", import.meta.url)), JSON.stringify(salida) + "\n");

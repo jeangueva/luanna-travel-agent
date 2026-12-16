@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { Escena, Titular } from "@/components/care/Escena";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { PlanViaje } from "@/components/eventos/PlanViaje";
 import { SITE_URL } from "@/lib/config";
@@ -37,12 +38,11 @@ export default async function Page(props: Props) {
   return (
     <div className="care">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
-      <CareHeader />
+      <CareHeader volver />
       <main id="contenido" className="care-event-page">
-        <a className="care-text-link care-back" href="/"><ArrowLeft size={18} aria-hidden="true" /> Competencias</a>
-        <h1>{e.nombre}</h1>
+        <Titular>{e.nombre}</Titular>
         <p className="care-event-meta">{rangoFechas(e.inicio, e.fin)} · {e.ciudad}, {e.pais} · <a className="care-inline-link" href={e.url} target="_blank" rel="noopener noreferrer">Web oficial<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></a></p>
-        {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <PlanViaje evento={e} hoy={hoy} />}
+        {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} /></Escena>}
       </main>
       <CareFooter />
     </div>

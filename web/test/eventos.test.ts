@@ -11,7 +11,7 @@ import {
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "../src/lib/afiliados.js";
 import { calendario, obtenerEvento, proximos, validarCalendario } from "../src/lib/eventos.js";
 import { esCategoria, type Evento } from "../src/lib/eventos-types.js";
-import { aSlug, elegirAeropuerto, fechaInglesa, km } from "../scripts/importar-eventos.js";
+import { aSlug, candidatos, elegirAeropuerto, fechaInglesa, km } from "../scripts/importar-eventos.js";
 import datos from "../data/eventos.json";
 
 test("la fecha se interpreta en calendario local, no en UTC", () => {
@@ -139,4 +139,10 @@ test("el sitio usa el calendario de GitHub y, si falla, la copia incluida", asyn
     globalThis.fetch = async () => new Response("roto", { status: 500 });
     assert.ok((await calendario()).some((e) => e.slug === nuevo.slug), "conserva lo último bueno");
   } finally { globalThis.fetch = original; Date.now = reloj; console.warn = aviso; }
+});
+
+test("los puntos alternativos del mapa quedan a menos de 2,5 km del real", () => {
+  const p = { lat: -25.26969, lng: -57.61297 }, c = candidatos(p);
+  assert.deepEqual(c[0], p);
+  assert.ok(c.every((x) => km(p, x) < 2.5));
 });

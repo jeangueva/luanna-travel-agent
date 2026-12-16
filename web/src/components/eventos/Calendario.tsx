@@ -16,6 +16,9 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
   const [texto, setTexto] = useState("");
   const [pais, setPais] = useState("");
   const [visibles, setVisibles] = useState(PAGINA);
+  // La entrada escalonada es solo al llegar; al filtrar, la lista responde al instante.
+  const [entrando, setEntrando] = useState(true);
+  useEffect(() => { const t = setTimeout(() => setEntrando(false), 1600); return () => clearTimeout(t); }, []);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -78,7 +81,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
       </p>
       {lista.length ? (
         <>
-          <ul className="care-event-list">{lista.slice(0, visibles).map((e) => <li key={e.slug}><TarjetaEvento evento={e} /></li>)}</ul>
+          <ul className={`care-event-list${entrando ? " entrando" : ""}`}>{lista.slice(0, visibles).map((e, i) => <li key={e.slug} style={{ "--i": i } as React.CSSProperties}><TarjetaEvento evento={e} /></li>)}</ul>
           {lista.length > visibles && <p className="care-more"><button type="button" className="care-button care-button-secondary" onClick={() => setVisibles(visibles + PAGINA)}>Ver más</button></p>}
         </>
       ) : (

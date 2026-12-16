@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
 
 export const CONTACTO = 'hola@luanna.app'
 
@@ -6,15 +6,15 @@ export function Brand() {
   return <a className="care-brand" href="/" aria-label="Luanna, inicio">luanna</a>
 }
 
-export function CareHeader() {
+/** Marca al centro. `volver` muestra el regreso a la lista, en las páginas interiores. */
+export function CareHeader({ volver = false }: { volver?: boolean }) {
   return (
     <header className="care-header">
       <a className="care-skip" href="#contenido">Saltar al contenido</a>
-      <div className="care-container care-header-inner">
+      <div className="care-container care-header-inner care-header-site">
+        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}</div>
         <Brand />
-        <nav className="care-nav" aria-label="Principal">
-          <a href="/ayuda">Ayuda</a>
-        </nav>
+        <nav aria-label="Principal"><a className="care-pill" href="/ayuda">Ayuda</a></nav>
       </div>
     </header>
   )

@@ -69,9 +69,9 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
       {/* El mapa queda montado al cambiar de pestaña para no volver a cargarlo. */}
       <div id="panel-hoteles" role="tabpanel" aria-labelledby="pestana-hoteles" hidden={pestana !== "hoteles"}>
         {fechasBien && <>
-          <div className="care-map"><p className="care-map-loading">Cargando hoteles…</p><iframe title={`Hoteles cerca de ${e.nombre}`} src={urlStay22({ aid: STAY22_AID, lat: e.lat, lng: e.lng, checkin: llegada, checkout: salida, titulo: e.nombre, adultos: personas })} /></div>
-          {e.precision === "ciudad" && <p className="care-helper">Mapa centrado en {e.ciudad}: aún no tenemos la sede exacta.</p>}
-          <a className="care-button care-button-secondary care-wide" href={urlHoteles({ aid: STAY22_AID, destino: `${e.ciudad}, ${e.pais}`, checkin: llegada, checkout: salida, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored">Ver más hoteles <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</a>
+          {e.mapa !== null && <div className="care-map"><p className="care-map-loading">Cargando hoteles…</p><iframe title={`Hoteles cerca de ${e.nombre}`} src={urlStay22({ aid: STAY22_AID, ...(e.mapa === "ciudad" ? { direccion: `${e.ciudad}, ${e.pais}` } : e.mapa ?? { lat: e.lat, lng: e.lng }), checkin: llegada, checkout: salida, titulo: e.nombre, adultos: personas })} /></div>}
+          {e.mapa !== null && (e.precision === "ciudad" || e.mapa === "ciudad") && <p className="care-helper">Mapa centrado en {e.ciudad}{e.precision === "ciudad" ? ": aún no tenemos la sede exacta" : ""}.</p>}
+          <a className="care-button care-button-secondary care-wide" href={urlHoteles({ aid: STAY22_AID, destino: `${e.ciudad}, ${e.pais}`, checkin: llegada, checkout: salida, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored">{e.mapa === null ? `Ver hoteles en ${e.ciudad}` : "Ver más hoteles"} <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</a>
         </>}
       </div>
 

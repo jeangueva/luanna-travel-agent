@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: 'Ayuda' }
 export default function Page() {
   return (
     <div className="care">
-      <CareHeader />
+      <CareHeader volver />
       <main id="contenido" className="care-container">
         <div className="care-reading">
           <h1>Ayuda</h1>

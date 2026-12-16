@@ -1,3 +1,4 @@
+import { Escena, Titular } from "@/components/care/Escena";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { calendario, proximos } from "@/lib/eventos";
 import type { Categoria } from "@/lib/eventos-types";
@@ -11,9 +12,9 @@ export async function PaginaCalendario({ titulo, deporte }: { titulo: string; de
   return (
     <div className="care">
       <CareHeader />
-      <main id="contenido" className="care-container care-home">
-        <h1>{titulo}</h1>
-        <Calendario eventos={await resumir()} deporteInicial={deporte} />
+      <main id="contenido" className="care-home">
+        <Titular>{titulo}</Titular>
+        <Escena><Calendario eventos={await resumir()} deporteInicial={deporte} /></Escena>
       </main>
       <CareFooter />
     </div>

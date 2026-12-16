@@ -26,8 +26,10 @@ export function ventanaEstadia(inicio: string, fin = inicio): { checkin: string;
  */
 export function urlStay22(args: {
   aid: string;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
+  /** En vez de un punto, cuando Stay22 solo reconoce la ciudad. */
+  direccion?: string;
   checkin: string;
   checkout: string;
   titulo?: string;
@@ -35,11 +37,11 @@ export function urlStay22(args: {
 }): string {
   const url = new URL("https://www.stay22.com/embed/gm");
   url.searchParams.set("aid", args.aid);
-  url.searchParams.set("lat", String(args.lat));
-  url.searchParams.set("lng", String(args.lng));
+  if (args.direccion) url.searchParams.set("address", args.direccion);
+  else { url.searchParams.set("lat", String(args.lat)); url.searchParams.set("lng", String(args.lng)); }
   url.searchParams.set("checkin", args.checkin);
   url.searchParams.set("checkout", args.checkout);
-  url.searchParams.set("maincolor", "2D5144");
+  url.searchParams.set("maincolor", "3B2116");
   url.searchParams.set("hidebranding", "true");
   url.searchParams.set("zoom", "14");
   if (args.adultos) url.searchParams.set("adults", String(args.adultos));
