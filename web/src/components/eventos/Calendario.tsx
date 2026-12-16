@@ -52,7 +52,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
         <label className="care-search">
           <span className="sr-only">Busca por competencia o ciudad</span>
           <Search size={20} aria-hidden="true" />
-          <input type="search" value={texto} onChange={(e) => aplicar({ texto: e.target.value })} placeholder="Busca una competencia o una ciudad" />
+          <input type="search" value={texto} onChange={(e) => aplicar({ texto: e.target.value })} placeholder="Competencia o ciudad" />
         </label>
         <label>
           <span className="sr-only">País</span>
@@ -73,18 +73,17 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
         ))}
       </div>
 
-      <p className="care-muted care-count-line" role="status">
+      <p className="sr-only care-count-line" role="status">
         {lista.length === 1 ? "1 competencia" : `${lista.length} competencias`}
       </p>
       {lista.length ? (
         <>
           <ul className="care-event-list">{lista.slice(0, visibles).map((e) => <li key={e.slug}><TarjetaEvento evento={e} /></li>)}</ul>
-          {lista.length > visibles && <p className="care-more"><button type="button" className="care-button care-button-secondary" onClick={() => setVisibles(visibles + PAGINA)}>Ver más competencias</button></p>}
+          {lista.length > visibles && <p className="care-more"><button type="button" className="care-button care-button-secondary" onClick={() => setVisibles(visibles + PAGINA)}>Ver más</button></p>}
         </>
       ) : (
         <div className="care-panel care-empty">
-          <h3>No encontramos competencias así</h3>
-          <p>Prueba con otra ciudad u otro deporte.</p>
+          <h3>No hay competencias así</h3>
           <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", pais: "" })}>Ver todas</button>
         </div>
       )}

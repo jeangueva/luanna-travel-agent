@@ -43,14 +43,15 @@ Contraste: texto y texto de apoyo ≥ 4.5:1; bordes de campos ≥ 3:1.
 Solo transiciones de color y borde de 160ms. Se desactivan con `prefers-reduced-motion`. Sin animaciones de entrada ni efectos de fondo.
 
 ## Navegación
-- **Sitio:** Competencias · Cómo funciona · Ayuda. Legales y "¿Problemas con una reserva?" solo en el pie.
-- **Calendario:** buscador, país y chips por deporte. Un deporte sin fechas no se muestra. En móvil los chips se deslizan en una fila. Los filtros van en la URL.
+- **Sitio:** solo Ayuda. La marca lleva a la portada. Legales y reservas, en el pie.
+- **Calendario:** buscador, país y chips. Un deporte sin fechas no se muestra. Los filtros van en la URL.
 - **Ayuda con reservas** (`/plataforma`, `/demo`): Nueva · Mis consultas · Ayuda.
 - La vista y el caso van en la URL (`?vista=`, `?caso=`, `?tipo=`): atrás y adelante funcionan.
 
 ## Contenido de cada pantalla
-- **Portada:** pregunta → próximas competencias con chips → cómo funciona → preguntas.
-- **Competencia:** fecha y lugar → ¿cuándo viajas? → mapa de hoteles → vuelos → otras del mismo deporte. Las fechas se eligen una sola vez.
+- **Portada:** título, filtros y las competencias. Nada más.
+- **Competencia:** nombre y fecha, fechas de viaje y dos pestañas grandes: Hoteles (abierta, con el mapa) y Vuelos.
+- **Regla:** todo a un clic. Solo se explica lo que no es obvio o es un término técnico.
 - **Nueva consulta:** 1. vuelo u hotel · 2. qué pasó (opcional) · 3. pegar o subir la confirmación.
 - **Resultado:** paso 1 confirmar datos · paso 2 mensaje editable para copiar · (hotel) buscar otros alojamientos, plegado.
 

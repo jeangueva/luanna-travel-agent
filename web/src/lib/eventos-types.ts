@@ -49,3 +49,23 @@ export interface Evento {
   fuente: string;
   url: string;
 }
+
+/** Sitios a los que puede enlazar cada fuente. El calendario se publica sin revisión humana. */
+const SITIOS = new Map<string, string[]>(Object.entries({
+  "Finisher Data": ["finisherdata.com"],
+  HYROX: ["hyrox.com"],
+  "UTMB World Series": ["utmb.world", "wser.org"],
+  GFNY: ["gfny.com"],
+  "Worlds Marathons": ["worldsmarathons.com"],
+  Oceanman: ["oceanmanswim.com"],
+  "World Triathlon": ["triathlon.org"],
+  "Publicado en prensa": ["ironman.com"],
+}));
+export function enlacePermitido(url: unknown, fuente: string): boolean {
+  try {
+    const u = new URL(String(url));
+    return u.protocol === "https:" && !u.username && !u.port && (SITIOS.get(fuente) ?? []).some((d) => u.hostname === d || u.hostname.endsWith(`.${d}`));
+  } catch { return false; }
+}
+/** Letras, números y puntuación corriente: ni etiquetas, ni enlaces, ni caracteres invisibles. */
+export const textoSano = (t: unknown): t is string => typeof t === "string" && t.length > 1 && t.length <= 120 && /^[\p{L}\p{M}\p{N} .,:;'’"“”&+\-–—()/!¡°º#]+$/u.test(t) && !/https?:|www\./i.test(t);

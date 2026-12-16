@@ -6,16 +6,13 @@ export function Brand() {
   return <a className="care-brand" href="/" aria-label="Luanna, inicio">luanna</a>
 }
 
-/** Cabecera pública. `simple` quita el enlace a la portada, para páginas de lectura. */
-export function CareHeader({ simple = false }: { simple?: boolean }) {
+export function CareHeader() {
   return (
     <header className="care-header">
       <a className="care-skip" href="#contenido">Saltar al contenido</a>
       <div className="care-container care-header-inner">
         <Brand />
         <nav className="care-nav" aria-label="Principal">
-          <a href="/eventos">Competencias</a>
-          {!simple && <a className="care-nav-optional" href="/#como-funciona">Cómo funciona</a>}
           <a href="/ayuda">Ayuda</a>
         </nav>
       </div>

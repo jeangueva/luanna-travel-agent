@@ -10,7 +10,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const deportes = [...new Set(eventos.map((e) => e.categoria))];
   return [
     { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
-    { url: `${SITE_URL}/eventos`, changeFrequency: "daily", priority: 0.9 },
     ...deportes.map((c) => ({ url: `${SITE_URL}/eventos/${c}`, changeFrequency: "daily" as const, priority: 0.8 })),
     ...eventos.map((e) => ({ url: `${SITE_URL}/eventos/${e.categoria}/${e.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
     ...["ayuda", "privacidad", "terminos"].map((p) => ({ url: `${SITE_URL}/${p}`, changeFrequency: "monthly" as const, priority: 0.4 })),

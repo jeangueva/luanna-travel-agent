@@ -13,7 +13,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import type { Categoria, Evento } from "../src/lib/eventos-types";
+import { enlacePermitido, textoSano, type Categoria, type Evento } from "../src/lib/eventos-types";
 
 const DATA = fileURLToPath(new URL("../data/", import.meta.url));
 const UA = "Mozilla/5.0 (compatible; LuannaBot/1.0; +https://luanna.app)";
@@ -248,6 +248,7 @@ async function main() {
   const pistas = await aeropuertos(), paises = new Intl.DisplayNames("es", { type: "region" });
   const out: Evento[] = [...conservar];
   for (const e of crudos.filter((x) => x.fin >= hoy)) {
+    if (!enlacePermitido(e.url, e.fuente) || !textoSano(e.nombre) || !textoSano(e.ciudad)) { console.warn("Descartado por enlace o nombre inesperado:", e.nombre, e.url); continue; }
     const p = await ubicar(e);
     if (!p) { console.warn("Sin ubicación:", e.nombre, e.sede, e.iso); continue; }
     if (out.some((o) => o.categoria === e.categoria && Math.abs(Date.parse(o.inicio) - Date.parse(e.inicio)) <= 86400000 && km(p, o) < 30)) { console.warn("Repetido:", e.nombre); continue; }

@@ -9,7 +9,7 @@ import {
   sumarDias,
 } from "../src/lib/fechas.js";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "../src/lib/afiliados.js";
-import { calendario, obtenerEvento, proximos, relacionados, validarCalendario } from "../src/lib/eventos.js";
+import { calendario, obtenerEvento, proximos, validarCalendario } from "../src/lib/eventos.js";
 import { esCategoria, type Evento } from "../src/lib/eventos-types.js";
 import { aSlug, elegirAeropuerto, fechaInglesa, km } from "../scripts/importar-eventos.js";
 import datos from "../data/eventos.json";
@@ -98,10 +98,9 @@ test("el calendario publicado está completo y bien formado", () => {
 
 test("solo se listan eventos vigentes y se encuentran por deporte y slug", () => {
   const todos = datos as Evento[], e = proximos(todos, "2027-03-01")[0];
-  assert.ok(proximos(todos, "2027-03-01").every((x) => x.fin >= "2027-03-01"));
+  assert.ok(proximos(todos, "2027-03-01").every((x) => x.inicio >= "2027-03-01"));
   assert.equal(obtenerEvento(todos, e.categoria, e.slug)?.nombre, e.nombre);
   assert.equal(obtenerEvento(todos, "acuabike", e.slug), null);
-  assert.ok(relacionados(todos, e, 3, "2027-03-01").every((x) => x.categoria === e.categoria && x.slug !== e.slug));
 });
 
 test("el importador interpreta fechas, nombres y aeropuertos", () => {
@@ -120,7 +119,7 @@ test("el importador interpreta fechas, nombres y aeropuertos", () => {
 test("el calendario que llega de GitHub se valida antes de mostrarse", () => {
   const todos = datos as Evento[];
   assert.equal(validarCalendario(todos).length, todos.length);
-  const malos = [{ ...todos[0], url: "javascript:alert(1)" }, { ...todos[0], slug: "../x" }, { ...todos[0], lat: 999 }, null];
+  const malos = [{ ...todos[0], url: "javascript:alert(1)" }, { ...todos[0], slug: "../x" }, { ...todos[0], url: "https://malo.com/hyrox.com" }, { ...todos[0], url: "https://hyrox.com.malo.com/" }, { ...todos[0], fuente: "constructor" }, { ...todos[0], nombre: "<b>Gana</b>" }, { ...todos[0], nombre: "Premio en www.malo.com" }, { ...todos[0], lat: 999 }, null];
   assert.equal(validarCalendario([...todos, ...malos]).length, todos.length);
   assert.throws(() => validarCalendario([]));
   assert.throws(() => validarCalendario({ error: "404" }));

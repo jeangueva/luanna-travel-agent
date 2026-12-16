@@ -21,6 +21,6 @@ export default async function Page({ params }: Props) {
   if (ANTES[c]) permanentRedirect(`/eventos/${ANTES[c]}`);
   if (!esCategoria(c)) notFound();
   // Temporal: la dirección vuelve a servir cuando haya fechas de ese deporte.
-  if (!proximos(await calendario(), undefined, c).length) redirect("/eventos");
-  return <PaginaCalendario titulo={ETIQUETA_CATEGORIA[c]} texto={DESCRIPCION_CATEGORIA[c]} deporte={c} />;
+  if (!proximos(await calendario(), undefined, c).length) redirect("/");
+  return <PaginaCalendario titulo={ETIQUETA_CATEGORIA[c]} deporte={c} />;
 }
