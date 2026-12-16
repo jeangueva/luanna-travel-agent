@@ -1,12 +1,6 @@
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
-import '@/tokens.css'
 import '@/index.css'
-import '@/glass.css'
-import '@/landing.css'
-import '@/portal.css'
-import '@/app.css'
-import '@/checkout-demo.css'
 import '@/care.css'
 
 export const metadata: Metadata = {

@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, CircleHelp, FileText, Hotel, Info, Loader2, Mail
 import { CASOS_AUDITORIA_DEMO, type CasoAuditoria, type TipoAuditoria } from '@/lib/auditor-engine'
 import { Brand, CONTACTO, Questions } from '@/components/care/Shell'
 import { ReviewResult } from '@/components/care/ReviewResult'
+import { medir, type Paso } from '@/lib/medicion'
 
 type View = 'nueva' | 'consultas' | 'ayuda' | 'resultado'
 type Review = { caso: CasoAuditoria; motivo: string; demo: boolean }
@@ -20,7 +21,7 @@ const titles: Record<View, [string, string]> = {
 }
 const TIPOS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp']
 
-export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; demo?: boolean }) {
+export function ConsolaAncla({ demo = false, ficha = '' }: { demo?: boolean; ficha?: string }) {
   const [view, setView] = useState<View>('nueva')
   const [tipo, setTipo] = useState<TipoAuditoria>('vuelo')
   const [motivo, setMotivo] = useState('')
@@ -33,6 +34,8 @@ export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; d
   const upload = useRef<HTMLInputElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const mounted = useRef(false)
+  // Cuenta en qué paso se queda la gente. No envía nada de la reserva.
+  const paso = (p: Paso, reserva = tipo) => medir({ paso: p, reserva, demo, ficha })
 
   // La vista y el caso viven en la URL: atrás/adelante del navegador funcionan.
   useEffect(() => {
@@ -45,8 +48,10 @@ export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; d
       setActive(q.get('caso') || '')
     }
     restore()
+    medir({ paso: 'inicio', reserva: new URLSearchParams(window.location.search).get('tipo') === 'hotel' ? 'hotel' : 'vuelo', demo, ficha })
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   useEffect(() => {
     if (mounted.current) heading.current?.focus()
@@ -69,6 +74,7 @@ export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; d
   function example() {
     const caso = CASOS_AUDITORIA_DEMO.find(c => c.tipo === tipo)!
     setReviews(prev => [{ caso, motivo: motivo || reasons[tipo][0], demo: true }, ...prev.filter(r => r.caso.id !== caso.id)])
+    paso('enviada'); paso('resultado')
     navigate('resultado', caso.id)
   }
   function clearFile() { setFile(null); if (upload.current) upload.current.value = '' }
@@ -83,7 +89,7 @@ export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; d
     e.preventDefault(); setError('')
     if (demo) { example(); return }
     if (!texto.trim() && !file) { setError('Pega tu confirmación o sube un archivo para continuar.'); document.getElementById('booking-text')?.focus(); return }
-    setBusy(true)
+    setBusy(true); paso('enviada')
     const controller = new AbortController()
     const timeout = window.setTimeout(() => controller.abort(), 45000)
     try {
@@ -103,9 +109,11 @@ export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; d
       if (!data.caso || !data.motor?.startsWith('claude-')) throw new Error('No logramos leer bien tu reserva. Prueba pegando el texto completo de la confirmación.')
       if (data.caso.tipo !== tipo) throw new Error(`Esto parece una reserva de ${data.caso.tipo}. Cambia la opción de arriba y vuelve a intentarlo.`)
       setReviews(prev => [{ caso: data.caso!, motivo, demo: false }, ...prev])
+      paso('resultado')
       navigate('resultado', data.caso.id)
       setTexto(''); clearFile()
     } catch (e) {
+      paso('fallo')
       setError(e instanceof Error && e.name !== 'AbortError' ? e.message : 'Está tardando más de lo normal. Lo que escribiste sigue aquí: vuelve a intentarlo.')
     } finally { window.clearTimeout(timeout); setBusy(false) }
   }
@@ -193,7 +201,7 @@ export function ConsolaAncla({ demo = false }: { onVolverLanding?: () => void; d
         </>}
 
         {view === 'resultado' && (current
-          ? <ReviewResult key={current.caso.id} caso={current.caso} demo={current.demo} motivo={current.motivo} onNew={() => navigate('nueva')} />
+          ? <ReviewResult key={current.caso.id} caso={current.caso} demo={current.demo} motivo={current.motivo} onNew={() => navigate('nueva')} onPaso={p => paso(p, current.caso.tipo)} />
           : <div className="care-panel care-empty"><FileText size={32} aria-hidden="true" /><h2>Esta consulta ya no está</h2><p>Las consultas se borran al recargar la página. Puedes empezar otra cuando quieras.</p><button className="care-button" onClick={() => navigate('nueva')}>Nueva consulta</button></div>)}
 
         {view === 'consultas' && (reviews.length

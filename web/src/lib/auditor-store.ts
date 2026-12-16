@@ -1,5 +1,5 @@
 import { neon } from '@neondatabase/serverless'
-import { CASOS_AUDITORIA_DEMO, type CasoAuditoria } from './auditor-engine'
+import type { CasoAuditoria } from './auditor-engine'
 
 // Memoria de respaldo cuando DATABASE_URL no está configurada en entorno local
 const MEMORIA_LOCAL: Array<{
@@ -92,55 +92,6 @@ export async function guardarAuditoriaEnBoveda(
   } catch {
     // Si la tabla aún no fue migrada en Neon, mantenemos respaldo en memoria sin romper la petición
     return { persistidoEnNeon: false }
-  }
-}
-
-export async function listarAuditoriasBoveda(emailRaw?: string): Promise<{
-  casos: CasoAuditoria[]
-  fuente: 'neon' | 'memoria-demo'
-}> {
-  const email = esEmailValido(emailRaw) ? emailRaw!.trim().toLowerCase() : undefined
-  const sql = getSql()
-
-  if (sql) {
-    try {
-      const rows = email
-        ? await sql`
-            SELECT caso_json
-            FROM boveda_auditorias
-            WHERE LOWER(email) = ${email}
-            ORDER BY creado_en DESC
-            LIMIT 40
-          `
-        : await sql`
-            SELECT caso_json
-            FROM boveda_auditorias
-            ORDER BY creado_en DESC
-            LIMIT 40
-          `
-
-      const desdeDb = rows
-        .map((r) => r.caso_json as CasoAuditoria)
-        .filter((c) => c && (c.tipo === 'hotel' || c.tipo === 'vuelo'))
-
-      if (desdeDb.length > 0) {
-        return {
-          casos: [...desdeDb, ...CASOS_AUDITORIA_DEMO],
-          fuente: 'neon',
-        }
-      }
-    } catch {
-      // Fallback a memoria + demo
-    }
-  }
-
-  const locales = MEMORIA_LOCAL.filter((item) =>
-    email ? item.email === email : true
-  ).map((item) => item.caso)
-
-  return {
-    casos: [...locales, ...CASOS_AUDITORIA_DEMO],
-    fuente: 'memoria-demo',
   }
 }
 

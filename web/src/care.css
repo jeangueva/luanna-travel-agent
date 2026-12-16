@@ -395,3 +395,12 @@
 @media (prefers-reduced-motion: reduce) {
   .care *, .care *::before, .care *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── Tablas (página /numeros) ─────────────────────────────────────── */
+.care-table-wrap { margin-top: var(--care-4); overflow-x: auto; }
+.care-table { width: 100%; border-collapse: collapse; font-size: var(--care-text-md); font-variant-numeric: tabular-nums; }
+.care-table th, .care-table td { padding: var(--care-3) var(--care-2); border-bottom: 1px solid var(--care-line); text-align: right; white-space: nowrap; }
+.care-table th:first-child { text-align: left; white-space: normal; }
+.care-table thead th { font-size: var(--care-text-sm); font-weight: 600; color: var(--care-muted); }
+.care-table tbody th { font-weight: 500; color: var(--care-ink); }
+.care-table tbody tr:last-child > * { border-bottom: 0; }

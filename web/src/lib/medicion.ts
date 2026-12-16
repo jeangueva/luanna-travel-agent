@@ -1,28 +1,38 @@
-import { esIdPortal } from './portales'
+/**
+ * Medición del recorrido de revisión (ver migrations/005_care_pasos.sql).
+ * Solo cuenta en qué paso se queda la gente; nunca guarda datos de la reserva.
+ */
+export const AMBITO = 'care'
+export const PASOS = ['inicio', 'enviada', 'fallo', 'resultado', 'mensaje', 'copiado', 'alojamientos'] as const
+export type Paso = (typeof PASOS)[number]
+export type Reserva = 'vuelo' | 'hotel'
+export interface Registro { paso: Paso; reserva: Reserva; demo: boolean; ficha: string }
 
-/** Lo único que medimos de un portal. Ver migrations/002_ancla_eventos.sql. */
-export const TIPOS_EVENTO = ['vista', 'vuelos', 'hoteles'] as const
-export type TipoEvento = (typeof TIPOS_EVENTO)[number]
-
-export interface Evento { portal: string; tipo: TipoEvento; idioma: 'es' | 'en'; incrustado: boolean; ficha: string }
-
-export interface Resumen { vistas: number; vuelos: number; hoteles: number }
-
-export function validarEvento(input: unknown): Evento {
-  const e = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
-  if (typeof e.portal !== 'string' || !esIdPortal(e.portal)) throw new Error('Portal inválido.')
-  if (!TIPOS_EVENTO.includes(e.tipo as TipoEvento)) throw new Error('Tipo inválido.')
-  if (typeof e.ficha !== 'string' || e.ficha.length > 120) throw new Error('Falta la ficha de la visita.')
-  return { portal: e.portal, tipo: e.tipo as TipoEvento, idioma: e.idioma === 'en' ? 'en' : 'es', incrustado: e.incrustado === true, ficha: e.ficha }
+export const NOMBRE_PASO: Record<Paso, string> = {
+  inicio: 'Abrieron el formulario',
+  enviada: 'Enviaron su reserva',
+  fallo: 'No pudimos leerla',
+  resultado: 'Vieron el resultado',
+  mensaje: 'Prepararon el mensaje',
+  copiado: 'Copiaron el mensaje',
+  alojamientos: 'Buscaron otro alojamiento',
 }
 
-/** Lo envía el navegador sin bloquear la navegación (sobrevive al abrir otra pestaña). */
-export function medir(evento: Evento) {
-  if (!evento.ficha) return
+export function validarRegistro(input: unknown): Registro {
+  const e = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>
+  if (!PASOS.includes(e.paso as Paso)) throw new Error('Paso inválido.')
+  if (e.reserva !== 'vuelo' && e.reserva !== 'hotel') throw new Error('Reserva inválida.')
+  if (typeof e.ficha !== 'string' || e.ficha.length > 120) throw new Error('Falta la ficha de la visita.')
+  return { paso: e.paso as Paso, reserva: e.reserva, demo: e.demo === true, ficha: e.ficha }
+}
+
+/** Lo envía el navegador sin bloquear nada. Sin ficha (servidor sin clave) no mide. */
+export function medir(registro: Registro) {
+  if (!registro.ficha) return
   try {
-    const cuerpo = JSON.stringify(evento)
-    if (!navigator.sendBeacon?.('/api/eventos', new Blob([cuerpo], { type: 'application/json' }))) {
-      void fetch('/api/eventos', { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'application/json' }, keepalive: true })
+    const cuerpo = JSON.stringify(registro)
+    if (!navigator.sendBeacon?.('/api/medicion', new Blob([cuerpo], { type: 'application/json' }))) {
+      void fetch('/api/medicion', { method: 'POST', body: cuerpo, headers: { 'Content-Type': 'application/json' }, keepalive: true })
     }
-  } catch { /* Medir nunca debe romper el portal. */ }
+  } catch { /* Medir nunca debe romper la página. */ }
 }

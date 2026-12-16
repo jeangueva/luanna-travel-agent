@@ -19,7 +19,6 @@ import {
 import {
   esEmailValido,
   guardarAuditoriaEnBoveda,
-  listarAuditoriasBoveda,
 } from '../src/lib/auditor-store'
 import { enviarReporteAuditoria } from '../src/lib/correo'
 
@@ -133,15 +132,20 @@ test('las 8 armas secretas (1 a 8) generan datos financieros, legales y virales 
   assert.ok(viralVuelo.includes(casoVuelo.rutaIata))
 })
 
-test('la bóveda persiste en memoria local cuando no hay DATABASE_URL y filtra por correo', async () => {
+test('la bóveda guarda sin base de datos y valida correos', async () => {
   assert.equal(esEmailValido('cliente@empresa.pe'), true)
   assert.equal(esEmailValido('correo-invalido'), false)
-
   const nuevoCaso = analizarTextoReservaDeterminista('Hotel Cusco Imperial $950 USD')
-  await guardarAuditoriaEnBoveda(nuevoCaso, 'cliente@empresa.pe')
+  assert.deepEqual(await guardarAuditoriaEnBoveda(nuevoCaso), { persistidoEnNeon: false })
+})
 
-  const listado = await listarAuditoriasBoveda('cliente@empresa.pe')
-  assert.ok(listado.casos.some((c) => c.id === nuevoCaso.id))
+test('la ruta pública ya no lista casos ni acepta un correo de destino', async () => {
+  const ruta = await import('../app/api/auditar/route')
+  assert.equal('GET' in ruta, false)
+  const r = await ruta.POST(new Request('https://luanna.test/api/auditar', { method: 'POST', body: JSON.stringify({ texto: 'Hotel Lima $300 USD', email: 'otra@persona.pe' }) }))
+  const data = await r.json()
+  assert.equal(r.status, 200)
+  assert.equal('correoEnviado' in data, false)
 })
 
 test('enviarReporteAuditoria no lanza excepción si RESEND_API_KEY no está configurada', async () => {

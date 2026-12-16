@@ -1,6 +1,0 @@
-api_version = "2025-10"
-
-[[extensions]]
-type = "theme"
-name = "Luanna"
-handle = "luanna-portal"

@@ -1,5 +1,5 @@
-import App from '@/App'
+import AnclaLanding from '@/components/AnclaLanding'
 
 export default function Page() {
-  return <App />
+  return <AnclaLanding />
 }
