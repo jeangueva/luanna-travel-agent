@@ -1,7 +1,8 @@
 # Luanna — sistema de diseño "Care"
 
-**Para quién:** alguien que tuvo un mal rato con un vuelo o un hotel. Llega con estrés y poca paciencia.
-**Promesa:** entender su reserva y dejarle escrito el mensaje para la aerolínea o el hotel. Nada más.
+**Para quién:** alguien que va a competir en otra ciudad y quiere resolver el viaje rápido.
+**Promesa:** encontrar su competencia, dónde dormir cerca y cómo llegar. Nada más.
+**Secundario:** la ayuda con reservas (`/plataforma`), enlazada desde el pie, para quien tuvo un problema con un vuelo o un hotel.
 **Tono:** de tú, frases cortas, palabras de todos los días. Sin urgencia, sin cifras de ahorro, sin jerga ("proveedor", "auditoría", "agente").
 
 Los tokens viven en `web/src/care.css` (`--care-*`). Los componentes no escriben colores, tamaños ni espacios sueltos.
@@ -42,16 +43,21 @@ Contraste: texto y texto de apoyo ≥ 4.5:1; bordes de campos ≥ 3:1.
 Solo transiciones de color y borde de 160ms. Se desactivan con `prefers-reduced-motion`. Sin animaciones de entrada ni efectos de fondo.
 
 ## Navegación
-- **Sitio:** Cómo funciona · Ayuda · Empezar. "Para empresas" y legales solo en el pie.
-- **Espacio de revisión** (`/plataforma`, `/demo`): Nueva · Mis consultas · Ayuda, arriba; en móvil, una fila de tres pestañas con texto. Sin barra lateral ni ventana de bienvenida.
+- **Sitio:** Competencias · Cómo funciona · Ayuda. Legales y "¿Problemas con una reserva?" solo en el pie.
+- **Calendario:** buscador, país y chips por deporte. En móvil los chips se deslizan en una fila. Los filtros van en la URL.
+- **Ayuda con reservas** (`/plataforma`, `/demo`): Nueva · Mis consultas · Ayuda.
 - La vista y el caso van en la URL (`?vista=`, `?caso=`, `?tipo=`): atrás y adelante funcionan.
 
 ## Contenido de cada pantalla
-- **Portada:** pregunta + dos opciones (vuelo / hotel) → cómo funciona (3 pasos) → qué hacemos y qué no → preguntas → cierre.
+- **Portada:** pregunta → próximas competencias con chips → cómo funciona → preguntas.
+- **Competencia:** fecha y lugar → ¿cuándo viajas? → mapa de hoteles → vuelos → otras del mismo deporte. Las fechas se eligen una sola vez.
 - **Nueva consulta:** 1. vuelo u hotel · 2. qué pasó (opcional) · 3. pegar o subir la confirmación.
 - **Resultado:** paso 1 confirmar datos · paso 2 mensaje editable para copiar · (hotel) buscar otros alojamientos, plegado.
 
 ## No hacer
+- Decir que recomendamos o probamos un hotel: solo mostramos los que están cerca.
+- Mostrar una fecha sin enlazar a la web del evento, o callar que la sede no es exacta.
+- Usar logos o fotos de los eventos.
 - Mostrar montos de ahorro o devolución como si fueran seguros: no están verificados.
 - Presentar el ejemplo como un análisis real. Los datos inventados solo aparecen en `/demo` y van avisados.
 - Testimonios, métricas o logos sin respaldo.

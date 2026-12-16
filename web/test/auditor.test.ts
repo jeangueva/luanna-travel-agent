@@ -51,10 +51,10 @@ test('un texto de boleto aéreo separa tarifa base de tasas aeroportuarias reemb
   assert.ok(resultado.totalRecuperablePasajeroUsd > 150)
 })
 
-test('el enlace de re-reserva afiliado usa el wrapper de Hotellook y Stay22 geo-anclado', () => {
+test('el enlace de re-reserva afiliado usa Stay22 geo-anclado', () => {
   const casoHotel = CASOS_AUDITORIA_DEMO[0] as CasoAuditoriaHotel
   const enlaces = construirEnlaceRebookingAfiliado(casoHotel)
-  assert.ok(enlaces.urlReservaDirecta.startsWith('https://tp.media/r?'))
+  assert.ok(enlaces.urlReservaDirecta.startsWith('https://www.stay22.com/allez/booking?'))
   assert.ok(enlaces.urlMapaStay22.startsWith('https://www.stay22.com/embed/gm?'))
   assert.ok(enlaces.urlMapaStay22.includes(String(casoHotel.lat)))
 })

@@ -5,34 +5,14 @@ import {
   diasFaltantes,
   fechaCorta,
   fechaLarga,
+  rangoFechas,
   sumarDias,
 } from "../src/lib/fechas.js";
-import {
-  urlHotelesFallback,
-  urlStay22,
-  ventanaEstadia,
-} from "../src/lib/afiliados.js";
-import { tramosDelEvento } from "../src/lib/tramos.js";
-import { aFechaISO } from "../src/lib/eventos.js";
-import type { Evento } from "../src/lib/eventos-types.js";
-
-const evento: Evento = {
-  id: "1",
-  slug: "reto-olaya-inverso-2026",
-  nombre_oficial: "Reto Olaya Inverso",
-  categoria: "aguas_abiertas",
-  fecha_inicio: "2026-11-07",
-  ciudad_sede: "Lima",
-  pais: "Perú",
-  latitud_partida: -12.1745,
-  longitud_partida: -77.0221,
-  ruta_gpx_url: null,
-  clima_proyectado: null,
-  fuente_url: null,
-  descripcion: null,
-  badges: [],
-  tramos: [],
-};
+import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "../src/lib/afiliados.js";
+import { obtenerEvento, proximos, relacionados } from "../src/lib/eventos.js";
+import { esCategoria, type Evento } from "../src/lib/eventos-types.js";
+import { aSlug, elegirAeropuerto, fechaInglesa, km } from "../scripts/importar-eventos.js";
+import datos from "../data/eventos.json";
 
 test("la fecha se interpreta en calendario local, no en UTC", () => {
   // Con `new Date("2026-11-07")` esto daría 6 en cualquier zona al oeste de
@@ -82,84 +62,57 @@ test("Stay22 se ancla en la coordenada de partida, no en la ciudad", () => {
   assert.equal(url.searchParams.get("checkin"), "2026-11-06");
 });
 
-test("el enlace de hoteles de respaldo lleva el marker de afiliado", () => {
-  const url = new URL(
-    urlHotelesFallback({
-      marker: "12345",
-      ciudad: "Lima",
-      checkin: "2026-11-06",
-      checkout: "2026-11-08",
-    }),
-  );
-  assert.equal(url.origin + url.pathname, "https://tp.media/r");
-  assert.equal(url.searchParams.get("marker"), "12345");
-  assert.equal(url.searchParams.get("p"), "4115");
-  const inner = new URL(url.searchParams.get("u")!);
-  assert.equal(inner.searchParams.get("destination"), "Lima");
-  assert.equal(inner.searchParams.get("checkIn"), "2026-11-06");
+test("los hoteles se abren por Stay22 con ciudad, fechas y nuestro ID", () => {
+  const url = new URL(urlHoteles({ aid: "luanna", destino: "Lima, Perú", checkin: "2027-04-24", checkout: "2027-04-26" }));
+  assert.equal(url.origin + url.pathname, "https://www.stay22.com/allez/booking");
+  assert.deepEqual([url.searchParams.get("aid"), url.searchParams.get("address"), url.searchParams.get("checkin")], ["luanna", "Lima, Perú", "2027-04-24"]);
 });
 
-test("un evento de una disciplina obtiene su tramo con el color correcto", () => {
-  assert.deepEqual(tramosDelEvento(evento), []);
-
-  assert.deepEqual(
-    tramosDelEvento({ ...evento, ruta_gpx_url: "https://x/r.gpx" }),
-    [{ tipo: "natacion", nombre: "Recorrido", gpx_url: "https://x/r.gpx" }],
-  );
-  assert.equal(
-    tramosDelEvento({
-      ...evento,
-      categoria: "ciclismo",
-      ruta_gpx_url: "https://x/r.gpx",
-    })[0].tipo,
-    "ciclismo",
-  );
-  assert.equal(
-    tramosDelEvento({
-      ...evento,
-      categoria: "maraton",
-      ruta_gpx_url: "https://x/r.gpx",
-    })[0].tipo,
-    "carrera",
-  );
+test("los vuelos llevan origen, destino, fechas, personas y marker", () => {
+  assert.equal(urlVuelos({ marker: "9", origen: "BOG", destino: "LIM", ida: "2027-04-24", vuelta: "2027-04-26", adultos: 2 }), "https://www.aviasales.com/search/BOG2404LIM26042?marker=9");
 });
 
-test("los tramos explícitos del triatlón ganan sobre la ruta única", () => {
-  const triatlon: Evento = {
-    ...evento,
-    categoria: "triatlon",
-    ruta_gpx_url: "https://x/principal.gpx",
-    tramos: [
-      { tipo: "natacion", nombre: "Natación 1.5K", gpx_url: "https://x/nat.gpx" },
-      { tipo: "ciclismo", nombre: "Ciclismo 40K", gpx_url: "https://x/bici.gpx" },
-      { tipo: "carrera", nombre: "Carrera 10K", gpx_url: "https://x/run.gpx" },
-    ],
-  };
-  assert.equal(tramosDelEvento(triatlon).length, 3);
+test("en eventos largos se sugieren pocas noches", () => {
+  assert.deepEqual(ventanaEstadia("2027-01-20", "2027-01-31"), { checkin: "2027-01-19", checkout: "2027-01-23" });
+  assert.deepEqual(ventanaEstadia("2027-03-05", "2027-03-07"), { checkin: "2027-03-04", checkout: "2027-03-08" });
 });
 
-test("los tramos se ordenan natación → ciclismo → carrera, no como vinieron", () => {
-  const desordenado: Evento = {
-    ...evento,
-    categoria: "triatlon",
-    tramos: [
-      { tipo: "carrera", nombre: "Carrera 10K", gpx_url: "https://x/run.gpx" },
-      { tipo: "t2", nombre: "T2", gpx_url: "https://x/t2.gpx" },
-      { tipo: "natacion", nombre: "Natación 1.5K", gpx_url: "https://x/nat.gpx" },
-      { tipo: "ciclismo", nombre: "Ciclismo 40K", gpx_url: "https://x/bici.gpx" },
-      { tipo: "t1", nombre: "T1", gpx_url: "https://x/t1.gpx" },
-    ],
-  };
-  assert.deepEqual(
-    tramosDelEvento(desordenado).map((t) => t.tipo),
-    ["natacion", "t1", "ciclismo", "t2", "carrera"],
-  );
+test("rangoFechas evita repetir mes y año", () => {
+  assert.equal(rangoFechas("2027-03-07", "2027-03-07"), "7 mar 2027");
+  assert.equal(rangoFechas("2027-03-05", "2027-03-07"), "5 – 7 mar 2027");
+  assert.equal(rangoFechas("2027-04-30", "2027-05-02"), "30 abr – 2 may 2027");
 });
 
-test("una columna DATE que llega como Date se normaliza a ISO", () => {
-  // Lo que devuelve el driver de Neon sin el cast a texto. `String(...)` sobre
-  // esto da "Fri Nov 07 2026 …", y su slice(0,10) es basura.
-  assert.equal(aFechaISO(new Date(2026, 10, 7)), "2026-11-07");
-  assert.equal(aFechaISO("2026-11-07"), "2026-11-07");
-  assert.equal(aFechaISO("2026-11-07T05:00:00.000Z"), "2026-11-07");
+test("el calendario publicado está completo y bien formado", () => {
+  const eventos = datos as Evento[];
+  assert.ok(eventos.length > 100);
+  assert.equal(new Set(eventos.map((e) => e.slug)).size, eventos.length);
+  for (const e of eventos) {
+    assert.ok(esCategoria(e.categoria), e.slug);
+    assert.match(e.inicio, /^20\d\d-\d\d-\d\d$/); assert.ok(e.fin >= e.inicio, e.slug);
+    assert.ok(Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180 && (e.lat || e.lng), e.slug);
+    assert.ok(e.ciudad && e.pais && e.fuente, e.slug); assert.match(e.url, /^https:\/\//);
+    if (e.aeropuerto) assert.match(e.aeropuerto.codigo, /^[A-Z]{3}$/);
+  }
+});
+
+test("solo se listan eventos vigentes y se encuentran por deporte y slug", () => {
+  const e = proximos("2027-03-01")[0];
+  assert.ok(proximos("2027-03-01").every((x) => x.fin >= "2027-03-01"));
+  assert.equal(obtenerEvento(e.categoria, e.slug)?.nombre, e.nombre);
+  assert.equal(obtenerEvento("acuabike", e.slug), null);
+  assert.ok(relacionados(e, 3, "2027-03-01").every((x) => x.categoria === e.categoria && x.slug !== e.slug));
+});
+
+test("el importador interpreta fechas, nombres y aeropuertos", () => {
+  assert.equal(fechaInglesa("7. Jan. 2027"), "2027-01-07");
+  assert.equal(fechaInglesa("25 Apr 2027"), "2027-04-25");
+  assert.equal(fechaInglesa("Date coming soon!"), null);
+  assert.equal(aSlug("Media Maratón de Bogotá 2027"), "media-maraton-de-bogota-2027");
+  assert.ok(Math.abs(km({ lat: -12.02, lng: -77.11 }, { lat: 4.7, lng: -74.14 }) - 1890) < 30);
+  const a = (codigo: string, lng: number, grande: boolean) => ({ codigo, nombre: codigo, ciudad: codigo, iso: "PE", lat: 0, lng, grande });
+  // Una pista a 60 km pierde frente a un aeropuerto grande a 100 km; una a 10 km, no.
+  assert.equal(elegirAeropuerto({ lat: 0, lng: 0 }, [a("CHI", 0.54, false), a("GRA", 0.9, true)])?.codigo, "GRA");
+  assert.equal(elegirAeropuerto({ lat: 0, lng: 0 }, [a("CHI", 0.09, false), a("GRA", 0.9, true)])?.codigo, "CHI");
+  assert.equal(elegirAeropuerto({ lat: 0, lng: 0 }, [a("LEJ", 9, true)]), null);
 });

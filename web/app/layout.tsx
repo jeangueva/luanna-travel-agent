@@ -5,11 +5,11 @@ import '@/care.css'
 
 export const metadata: Metadata = {
   title: {
-    default: 'Luanna — Claridad para seguir tu viaje',
+    default: 'Luanna — Viaja a tu próxima competencia',
     template: '%s | Luanna',
   },
   description:
-    '¿Tuviste un problema con tu vuelo o tu hotel? Ordena los detalles de tu reserva y prepara el siguiente paso, a tu ritmo.',
+    'Encuentra carreras, triatlones, travesías y HYROX, con hoteles cerca de la partida y vuelos a esa ciudad.',
 }
 
 export const viewport: Viewport = {

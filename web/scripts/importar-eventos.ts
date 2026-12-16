@@ -1,0 +1,265 @@
+/**
+ * Arma data/eventos.json con las próximas competencias.
+ *
+ *   npm run eventos
+ *
+ * Solo toma datos de hecho (nombre, fecha, lugar, enlace) y siempre enlaza a la
+ * fuente. No copia textos ni imágenes. El resultado se revisa con `git diff`
+ * antes de publicarlo: nada llega al sitio sin ese paso.
+ *
+ * Fuentes que NO se usan: Finishers (sus términos prohíben extraer el
+ * calendario), Ahotu (bloquea el acceso) e IRONMAN (bloquea consultas
+ * automáticas). Lo que falte de ahí se agrega a mano en data/manual.json.
+ */
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import type { Categoria, Evento } from "../src/lib/eventos-types";
+
+const DATA = fileURLToPath(new URL("../data/", import.meta.url));
+const UA = "Mozilla/5.0 (compatible; LuannaBot/1.0; +https://luanna.app)";
+const hoy = process.env.HOY ?? new Date().toISOString().slice(0, 10);
+const limite = `${Number(hoy.slice(0, 4)) + 1}-12-31`;
+
+interface Crudo { nombre: string; categoria: Categoria; inicio: string; fin: string; sede: string; ciudad: string; iso: string; url: string; fuente: string; lat?: number; lng?: number; buscar?: string }
+
+const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+async function bajar(url: string): Promise<string> {
+  const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60_000) });
+  if (!r.ok) throw new Error(`${r.status} en ${url}`);
+  return r.text();
+}
+const limpio = (s: string) => s.replace(/<[^>]+>/g, " ").replace(/&#8211;/g, "–").replace(/&#0?38;|&amp;/g, "&").replace(/&#8217;/g, "’").replace(/\s+/g, " ").trim();
+const MES: Record<string, string> = { jan: "01", feb: "02", mar: "03", apr: "04", may: "05", jun: "06", jul: "07", aug: "08", sep: "09", oct: "10", nov: "11", dec: "12" };
+/** "7. Jan. 2027" o "04 Apr 2027" → "2027-01-07" */
+export function fechaInglesa(s: string): string | null {
+  const m = /(\d{1,2})\.?\s+([A-Za-z]{3})[a-z]*\.?\s+(\d{4})/.exec(s);
+  const mes = m && MES[m[2].toLowerCase()];
+  return m && mes ? `${m[3]}-${mes}-${m[1].padStart(2, "0")}` : null;
+}
+
+// ── Finisher Data (Perú, Ecuador y alrededores) ────────────────────────
+const DEPORTE_FD: Record<string, Categoria> = {
+  running: "running", "trail run": "trail", "aguas abiertas": "natacion", triatlón: "triatlon", "triatlón cross": "triatlon",
+  acuatlón: "acuatlon", duatlón: "duatlon", acuabike: "acuabike", aquabike: "acuabike", "ciclismo de montana": "ciclismo", "ciclismo de ruta": "ciclismo", enduro: "ciclismo", hyrox: "hyrox",
+};
+const ISO_FD: Record<string, string> = { Perú: "PE", Ecuador: "EC", Argentina: "AR", Brasil: "BR", Colombia: "CO", Chile: "CL", Bolivia: "BO", México: "MX" };
+/** La fuente da la región, no la localidad. Aquí se precisa cuando el nombre lo deja claro. */
+const SEDE_FD: Record<string, [sede: string, ciudad: string]> = {
+  "Ultra Kuelap 2027": ["Tingo Nuevo, Amazonas, Perú", "Kuélap"],
+  "Cruce de la Laguna Azul 2027": ["Sauce, San Martín, Perú", "Sauce"],
+  "Rioja Trail Run 2027": ["Rioja, San Martín, Perú", "Rioja"],
+  "8K Punta Hermosa 2027": ["Punta Hermosa, Lima, Perú", "Punta Hermosa"],
+};
+async function finisherData(): Promise<Crudo[]> {
+  const html = await bajar("https://finisherdata.com/eventos");
+  const flujo = [...html.matchAll(/self\.__next_f\.push\(\[1,"(.*?)"\]\)/gs)].map((m) => JSON.parse(`"${m[1]}"`) as string).join("");
+  const a = flujo.indexOf('"initialEvents":[') + 16;
+  let prof = 0, b = a, enTexto = false;
+  for (; b < flujo.length; b++) {
+    const c = flujo[b];
+    if (enTexto) { if (c === "\\") b++; else if (c === '"') enTexto = false; continue; }
+    if (c === '"') enTexto = true; else if (c === "[") prof++; else if (c === "]" && --prof === 0) break;
+  }
+  const filas = JSON.parse(flujo.slice(a, b + 1)) as { id: string; name: string; date: string; country: string; city: string; sport: string }[];
+  const enlaces = new Map([...html.matchAll(/https:\/\/finisherdata\.com\/eventos\/[^"\\]+?id_event=(\d+)/g)].map((m) => [m[1], m[0]]));
+  return filas.flatMap((f) => {
+    const categoria = DEPORTE_FD[f.sport.toLowerCase()], iso = ISO_FD[f.country];
+    if (!categoria || !iso) return [];
+    const [sede, ciudad] = SEDE_FD[f.name] ?? [`${f.city}, ${f.country}`, f.city];
+    return [{ nombre: f.name.replace(/\s+20\d\d$/, ""), categoria, inicio: f.date, fin: f.date, sede, ciudad, iso, url: enlaces.get(f.id) ?? "https://finisherdata.com/eventos", fuente: "Finisher Data" }];
+  });
+}
+
+// ── HYROX ──────────────────────────────────────────────────────────────
+/** Código del cartel → ciudad y país, para no depender del nombre del patrocinador. */
+const CIUDAD_HYROX: Record<string, [string, string]> = {
+  "hong-kong": ["Hong Kong", "HK"], noida: ["Noida", "IN"], manchester: ["Manchester", "GB"], osaka: ["Osaka", "JP"], amsterdam: ["Amsterdam", "NL"], verona: ["Verona", "IT"],
+  toulouse: ["Toulouse", "FR"], auckland: ["Auckland", "NZ"], bilbao: ["Bilbao", "ES"], bangkok: ["Bangkok", "TH"], chicago: ["Chicago", "US"], basel: ["Basel", "CH"], cancun: ["Cancún", "MX"],
+  katowice: ["Katowice", "PL"], vienna: ["Viena", "AT"], phoenix: ["Phoenix", "US"], shanghai: ["Shanghai", "CN"], mechelen: ["Mechelen", "BE"], hanoi: ["Hanoi", "VN"], santiago: ["Santiago", "CL"],
+  glasgow: ["Glasgow", "GB"], taipei: ["Taipei", "TW"], "las-vegas": ["Las Vegas", "US"], madrid: ["Madrid", "ES"], guadalajara: ["Guadalajara", "MX"], "buenos-aires": ["Buenos Aires", "AR"],
+  copenhagen: ["Copenhague", "DK"], "cape-town": ["Ciudad del Cabo", "ZA"], "miami-beach": ["Miami Beach", "US"], brisbane: ["Brisbane", "AU"], rotterdam: ["Rotterdam", "NL"], houston: ["Houston", "US"],
+  bari: ["Bari", "IT"], warsaw: ["Varsovia", "PL"], paris: ["París", "FR"], cologne: ["Colonia", "DE"], malaga: ["Málaga", "ES"], nagoya: ["Nagoya", "JP"], helsinki: ["Helsinki", "FI"], monterrey: ["Monterrey", "MX"],
+  ottawa: ["Ottawa", "CA"], atlanta: ["Atlanta", "US"], london: ["Londres", "GB"], krakow: ["Cracovia", "PL"], minneapolis: ["Minneapolis", "US"], "sao-paulo": ["São Paulo", "BR"], lyon: ["Lyon", "FR"],
+  incheon: ["Incheon", "KR"], "san-diego": ["San Diego", "US"], bengaluru: ["Bengaluru", "IN"], cardiff: ["Cardiff", "GB"], portland: ["Portland, Oregon", "US"], leon: ["León, Guanajuato", "MX"], rimini: ["Rímini", "IT"], riga: ["Riga", "LV"],
+  "new-york": ["Nueva York", "US"], gent: ["Gante", "BE"], vancouver: ["Vancouver", "CA"], bogota: ["Bogotá", "CO"], lima: ["Lima", "PE"], puebla: ["Puebla", "MX"],
+};
+const SEDE_HYROX: Record<string, string> = { guadalajara: "Expo Guadalajara", monterrey: "Cintermex, Monterrey", cancun: "Malecón Tajamar, Cancún", "buenos-aires": "La Rural, Buenos Aires" };
+async function hyrox(): Promise<Crudo[]> {
+  const html = await bajar("https://hyrox.com/find-my-race/");
+  return [...html.matchAll(/<article.*?<\/article>/gs)].flatMap(([art]) => {
+    const url = /href="(https:\/\/hyrox\.com\/event\/([^"/]+)\/)"/.exec(art);
+    if (!url || /youngstars/.test(url[2])) return []; // Youngstars es la categoría infantil del mismo fin de semana.
+    const fechas = limpio(art).match(/\d{1,2}\.\s+[A-Z][a-z]{2}\.\s+\d{4}/g)?.map(fechaInglesa) ?? [];
+    const clave = Object.keys(CIUDAD_HYROX).sort((x, y) => y.length - x.length).find((k) => url[2].includes(k));
+    if (!fechas[0] || !clave) { if (fechas[0]) console.warn("HYROX sin ciudad conocida:", url[2]); return []; }
+    const [ciudad, iso] = CIUDAD_HYROX[clave];
+    const mundial = url[2].includes("world-championships");
+    const extra = url[2].includes("grand-palais") ? " Grand Palais" : "";
+    return [{ nombre: mundial ? `HYROX World Championships ${ciudad}` : `HYROX ${ciudad.split(",")[0]}${extra}`, categoria: "hyrox" as const, inicio: fechas[0], fin: fechas[1] ?? fechas[0], sede: SEDE_HYROX[clave] ?? ciudad, ciudad: ciudad.split(",")[0], iso, url: url[1], fuente: "HYROX" }];
+  });
+}
+
+// ── UTMB World Series ──────────────────────────────────────────────────
+const CIUDAD_UTMB: Record<string, string> = { "Vietnam Highlands Trail by UTMB": "Da Lat", "Patagonia BARILOCHE by UTMB": "Bariloche", "Ultra Trail Chattanooga by UTMB": "Chattanooga", "Ultra Trail Whistler by UTMB": "Whistler" };
+async function utmb(): Promise<Crudo[]> {
+  const html = await bajar("https://utmb.world/utmb-world-series-events");
+  const vistos = new Map<string, Crudo>();
+  for (const m of html.matchAll(/\{"continent":"[^"]*","country":"[^"]*","countryCode":"([A-Z]{2})","dateBegin":"([\d-]{10})","dateEnd":"([\d-]{10})".*?"latitude":(-?[\d.]+),"longitude":(-?[\d.]+).*?"placeName":"([^"]*)".*?"title":"([^"]*)".*?"url":"([^"]*)"/gs)) {
+    const ciudad = CIUDAD_UTMB[m[7].replace(/[®™]/g, "").trim()] ?? m[6].split(",")[0].trim();
+    vistos.set(m[7], { nombre: m[7].replace(/[®™]/g, "").replace(/\s+/g, " ").trim(), categoria: "trail", inicio: m[2], fin: m[3], sede: m[6], ciudad, iso: m[1], lat: +m[4], lng: +m[5], url: m[8], fuente: "UTMB World Series" });
+  }
+  return [...vistos.values()];
+}
+
+// ── GFNY ───────────────────────────────────────────────────────────────
+const CIUDAD_GFNY: Record<string, [string, string]> = {
+  "Punta del Este": ["Punta del Este", "UY"], "José Ignacio": ["José Ignacio", "UY"], Villavicencio: ["Villavicencio", "CO"], Cali: ["Cali", "CO"], Miami: ["Miami", "US"], Ventura: ["Ventura, California", "US"],
+  "Walnut Creek": ["Walnut Creek", "US"], "Villard de Lans": ["Villard-de-Lans", "FR"], "Lourdes Tourmalet": ["Lourdes", "FR"], Nyborg: ["Nyborg", "DK"], Bremen: ["Bremen", "DE"], Ottawa: ["Ottawa", "CA"], "Maryland Cambridge": ["Cambridge, Maryland", "US"], "World Championship NYC": ["Nueva York", "US"],
+  Cozumel: ["Cozumel", "MX"], Monterrey: ["Monterrey", "MX"],
+};
+async function gfny(): Promise<Crudo[]> {
+  const html = await bajar("https://www.gfny.com");
+  const vistos = new Map<string, Crudo>();
+  for (const m of html.matchAll(/<a\s+href="([^"]+)"[^>]*class="event">.*?<h3 class="event-title">([^<]+)<\/h3>.*?<p class="event-date">([^<]+)<\/p>/gs)) {
+    const nombre = limpio(m[2]), lugar = CIUDAD_GFNY[nombre.replace(/^GFNY /, "")], inicio = fechaInglesa(m[3]);
+    if (!inicio) continue;
+    if (!lugar) { if (inicio >= hoy) console.warn("GFNY sin ciudad conocida:", nombre, inicio); continue; }
+    vistos.set(nombre, { nombre, categoria: "ciclismo", inicio, fin: inicio, sede: lugar[0], ciudad: lugar[0].split(",")[0], buscar: lugar[0], iso: lugar[1], url: m[1], fuente: "GFNY" });
+  }
+  return [...vistos.values()];
+}
+
+// ── Worlds Marathons (running) ─────────────────────────────────────────
+/** Su mapa tiene 7.000 carreras; solo se consultan las de esta lista, una por segundo. */
+const AJUSTE_WM: Record<string, Partial<Crudo> | null> = {
+  "miami-marathon": { nombre: "Maratón de Miami" },
+  "rome-marathon": { nombre: "Maratón de Roma", ciudad: "Roma", sede: "Roma" },
+  "boston-athletic-association-boston-marathon": { nombre: "Maratón de Boston", ciudad: "Boston", sede: "Copley Square, Boston" },
+  "new-york-city-marathon": { nombre: "Maratón de Nueva York", ciudad: "Nueva York", sede: "Nueva York" },
+  "tokyo-marathon": { nombre: "Maratón de Tokio", ciudad: "Tokio", sede: "Tokio" },
+  "bank-of-america-chicago-marathon": { nombre: "Maratón de Chicago", sede: "Grant Park, Chicago" },
+  "sydney-marathon": { nombre: "Maratón de Sídney", ciudad: "Sídney" },
+  "marathon-lima42k": { nombre: "Maratón Lima 42K", sede: "San Isidro, Lima" },
+  "bogota-international-half-marathon": { nombre: "Media Maratón de Bogotá" },
+  "cancun-half-marathon": { nombre: "Media Maratón de Cancún" },
+  "guayaquil-half-marathon": { nombre: "Media Maratón de Guayaquil" },
+  "maraton-de-la-paz": { nombre: "Maratón de La Paz" },
+  "medio-maraton-valencia-trinidad-alfonso": { nombre: "Medio Maratón Valencia" },
+  "valencia-half-marathon": { nombre: "Medio Maratón Valencia" },
+  "volcano-marathon-easter-island-edition-chile": { nombre: "Volcano Marathon Isla de Pascua", ciudad: "Hanga Roa", sede: "Hanga Roa" },
+  "ultra-machu-picchu-qhapac-nan-the-inca-trail-race": { nombre: "100 Ultra Machu Picchu", ciudad: "Ollantaytambo", sede: "Ollantaytambo" },
+  "patagonia-running-festival": null, // La fuente solo da la región, sin localidad.
+  "tcs-amsterdam-marathon": null, // Cae en sábado y la carrera es siempre domingo: fecha dudosa.
+};
+async function worldsMarathons(): Promise<Crudo[]> {
+  const slugs = JSON.parse(readFileSync(DATA + "worlds-marathons.json", "utf8")) as Record<string, string>;
+  const out: Crudo[] = [];
+  for (const [slug, categoria] of Object.entries(slugs)) {
+    if (AJUSTE_WM[slug] === null) continue;
+    const url = `https://worldsmarathons.com/es/marathon/${slug}`;
+    try {
+      for (const m of (await bajar(url)).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) {
+        if (!/"@type":\s*"(Sports)?Event"/.test(m[1])) continue;
+        const d = JSON.parse(m[1].replace(/[\n\r\t]/g, " "));
+        const dir = d.location?.address ?? {};
+        if (!d.startDate || !dir.addressLocality || !dir.addressCountry) continue;
+        const ciudad = String(dir.addressLocality).replace(/ District$/, "");
+        out.push({ nombre: limpio(d.name), categoria: categoria as Categoria, inicio: d.startDate.slice(0, 10), fin: (d.endDate ?? d.startDate).slice(0, 10), sede: d.location.name ? `${d.location.name}, ${ciudad}` : ciudad, ciudad, iso: dir.addressCountry, url, fuente: "Worlds Marathons", ...AJUSTE_WM[slug] });
+      }
+    } catch (e) { console.warn("Worlds Marathons:", slug, e instanceof Error ? e.message : e); }
+    await espera(1000);
+  }
+  return out;
+}
+
+// ── Ubicación: OpenStreetMap (Nominatim), una consulta por segundo y con caché ──
+type Punto = { lat: number; lng: number };
+const cachePath = DATA + "geocache.json";
+const cache: Record<string, Punto | null> = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, "utf8")) : {};
+async function buscarPunto(texto: string, iso: string): Promise<Punto | null> {
+  const clave = `${iso}:${texto}`;
+  if (clave in cache) return cache[clave];
+  await espera(1100);
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?${new URLSearchParams({ format: "jsonv2", limit: "1", q: texto, ...(iso === "HK" ? {} : { countrycodes: iso.toLowerCase() }) })}`, { headers: { "User-Agent": UA } });
+  if (!r.ok) throw new Error(`Nominatim ${r.status}`);
+  const [p] = (await r.json()) as { lat: string; lon: string }[];
+  return (cache[clave] = p ? { lat: +(+p.lat).toFixed(5), lng: +(+p.lon).toFixed(5) } : null);
+}
+export function km(a: Punto, b: Punto): number {
+  const r = Math.PI / 180, h = Math.sin(((b.lat - a.lat) * r) / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(((b.lng - a.lng) * r) / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
+}
+async function ubicar(e: Crudo): Promise<(Punto & { precision: Evento["precision"] }) | null> {
+  if (e.lat !== undefined && e.lng !== undefined) return { lat: e.lat, lng: e.lng, precision: "sede" };
+  const ciudad = await buscarPunto(e.buscar ?? e.ciudad, e.iso);
+  // "Lima, Perú" no es una sede: es la misma ciudad escrita más larga.
+  if (e.sede !== e.ciudad && e.sede !== e.buscar && !e.sede.startsWith(`${e.ciudad},`)) {
+    const sede = await buscarPunto(e.sede, e.iso);
+    // Una sede a más de 60 km de su ciudad es casi siempre un homónimo.
+    if (sede && (!ciudad || km(sede, ciudad) < 60)) return { ...sede, precision: "sede" };
+  }
+  return ciudad && { ...ciudad, precision: "ciudad" };
+}
+
+// ── Aeropuertos: OurAirports (dominio público) ─────────────────────────
+/** Ciudades con varios aeropuertos: se busca por el código de ciudad, que los incluye todos. */
+const METRO: Record<string, string> = { CGH: "SAO", GRU: "SAO", VCP: "SAO", AEP: "BUE", EZE: "BUE", GIG: "RIO", SDU: "RIO", JFK: "NYC", LGA: "NYC", EWR: "NYC", LHR: "LON", LGW: "LON", LCY: "LON", STN: "LON", LTN: "LON", CDG: "PAR", ORY: "PAR", HND: "TYO", NRT: "TYO", KIX: "OSA", ITM: "OSA", UKB: "OSA", ICN: "SEL", GMP: "SEL", NLU: "MEX", TLC: "MEX", MEX: "MEX", ORD: "CHI", MDW: "CHI", FCO: "ROM", CIA: "ROM", DMK: "BKK", SHA: "SHA", PVG: "SHA", TSA: "TPE", TPE: "TPE", NKM: "NGO", DWC: "DXB", MXP: "MIL", LIN: "MIL", BGY: "MIL" };
+const NOMBRE_METRO: Record<string, string> = { SAO: "São Paulo", BUE: "Buenos Aires", RIO: "Río de Janeiro", NYC: "Nueva York", LON: "Londres", PAR: "París", TYO: "Tokio", OSA: "Osaka", SEL: "Seúl", MEX: "Ciudad de México", CHI: "Chicago", ROM: "Roma", BKK: "Bangkok", SHA: "Shanghái", TPE: "Taipéi", NGO: "Nagoya", DXB: "Dubái", MIL: "Milán", BRU: "Bruselas", BOG: "Bogotá", CLO: "Cali" };
+interface Aeropuerto extends Punto { codigo: string; nombre: string; ciudad: string; iso: string; grande: boolean }
+async function aeropuertos(): Promise<Aeropuerto[]> {
+  const csv = await bajar("https://davidmegginson.github.io/ourairports-data/airports.csv");
+  const celdas = (l: string) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
+  const [cab, ...filas] = csv.split(/\r?\n/);
+  const i = Object.fromEntries(celdas(cab).map((c, n) => [c, n]));
+  return filas.map(celdas).filter((f) => /^[A-Z]{3}$/.test(f[i.iata_code] ?? "") && f[i.scheduled_service] === "yes" && /^(large|medium)_airport$/.test(f[i.type]))
+    .map((f) => ({ codigo: f[i.iata_code], nombre: f[i.name], ciudad: f[i.municipality], iso: f[i.iso_country], lat: +f[i.latitude_deg], lng: +f[i.longitude_deg], grande: f[i.type] === "large_airport" }));
+}
+/**
+ * El más cercano no siempre sirve: puede ser una pista con un vuelo al día o
+ * estar en una isla. Si no está prácticamente en la ciudad, se prefiere el
+ * aeropuerto grande más próximo hasta 150 km.
+ */
+export function elegirAeropuerto(p: Punto, lista: Aeropuerto[]): Evento["aeropuerto"] {
+  const cerca = lista.map((a) => ({ a, d: km(p, a) })).filter((x) => x.d <= 300).sort((x, y) => x.d - y.d);
+  const mejor = cerca[0] && (cerca[0].d < 20 ? cerca[0] : cerca.find((x) => x.a.grande && x.d <= 150) ?? cerca[0]);
+  if (!mejor) return null;
+  const codigo = METRO[mejor.a.codigo] ?? mejor.a.codigo;
+  return { codigo, nombre: NOMBRE_METRO[codigo] ?? (mejor.a.ciudad.replace(/\s*[(,/].*$/, "") || mejor.a.nombre), km: Math.round(mejor.d) };
+}
+
+export const aSlug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/&/g, " y ").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+async function main() {
+  const manual = JSON.parse(readFileSync(DATA + "manual.json", "utf8")) as Crudo[];
+  const previos: Evento[] = existsSync(DATA + "eventos.json") ? JSON.parse(readFileSync(DATA + "eventos.json", "utf8")) : [];
+  const fuentes: [string, () => Promise<Crudo[]>][] = [["Finisher Data", finisherData], ["HYROX", hyrox], ["UTMB World Series", utmb], ["GFNY", gfny], ["Worlds Marathons", worldsMarathons]];
+  const crudos = [...manual], conservar: Evento[] = [];
+  for (const [nombre, leer] of fuentes) {
+    try {
+      const filas = (await leer()).filter((e) => e.fin >= hoy && e.inicio <= limite);
+      if (!filas.length) throw new Error("no devolvió eventos futuros");
+      console.log(`${nombre}: ${filas.length}`); crudos.push(...filas);
+    } catch (e) {
+      // Si una fuente falla se mantienen sus eventos anteriores en vez de vaciar el calendario.
+      const antes = previos.filter((p) => p.fuente === nombre && p.fin >= hoy);
+      console.warn(`⚠ ${nombre}: ${e instanceof Error ? e.message : e}. Se conservan ${antes.length} anteriores.`); conservar.push(...antes);
+    }
+  }
+  const pistas = await aeropuertos(), paises = new Intl.DisplayNames("es", { type: "region" });
+  const out: Evento[] = [...conservar];
+  for (const e of crudos.filter((x) => x.fin >= hoy)) {
+    const p = await ubicar(e);
+    if (!p) { console.warn("Sin ubicación:", e.nombre, e.sede, e.iso); continue; }
+    if (out.some((o) => o.categoria === e.categoria && Math.abs(Date.parse(o.inicio) - Date.parse(e.inicio)) <= 86400000 && km(p, o) < 30)) { console.warn("Repetido:", e.nombre); continue; }
+    let slug = aSlug(`${e.nombre} ${e.inicio.slice(0, 4)}`);
+    if (out.some((o) => o.slug === slug)) slug += `-${e.inicio.slice(5)}`;
+    out.push({ slug, nombre: e.nombre, categoria: e.categoria, inicio: e.inicio, fin: e.fin, ciudad: e.ciudad, pais: e.iso === "HK" ? "Hong Kong" : paises.of(e.iso) ?? e.iso, iso: e.iso, ...p, aeropuerto: elegirAeropuerto(p, pistas), fuente: e.fuente, url: e.url });
+  }
+  out.sort((a, b) => a.inicio.localeCompare(b.inicio) || a.nombre.localeCompare(b.nombre));
+  writeFileSync(DATA + "eventos.json", "[\n" + out.map((e) => JSON.stringify(e)).join(",\n") + "\n]\n");
+  writeFileSync(cachePath, JSON.stringify(cache, null, 1) + "\n");
+  const salida = [...new Map(pistas.filter((a) => a.grande).map((a) => { const c = METRO[a.codigo] ?? a.codigo; return [c, `${NOMBRE_METRO[c] ?? a.ciudad.replace(/\s*[(/].*$/, "")}, ${paises.of(a.iso) ?? a.iso} (${c})`]; })).values()].sort((a, b) => a.localeCompare(b));
+  writeFileSync(fileURLToPath(new URL("../public/aeropuertos.json", import.meta.url)), JSON.stringify(salida) + "\n");
+  console.log(`\n${out.length} eventos → data/eventos.json. Revísalos con git diff antes de publicar.`);
+}
+if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

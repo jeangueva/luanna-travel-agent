@@ -29,7 +29,7 @@ export function urlSegura(valor: unknown): string | null {
 
 /**
  * Envía al viajero o empresa el reporte de auditoría post-reserva:
- * - Si es hotel: botón directo con enlace afiliado (Stay22 / Hotellook Travelpayouts) para capturar el ahorro.
+ * - Si es hotel: botón directo con enlace afiliado (Stay22) para capturar el ahorro.
  * - Si es vuelo: expediente legal listo para exigir el reembolso de tasas aeroportuarias a su tarjeta original.
  */
 export async function enviarReporteAuditoria(

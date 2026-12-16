@@ -38,3 +38,12 @@ export function diasFaltantes(iso: string, desde = new Date()): number {
   const hoy = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate()).getTime();
   return Math.round((objetivo - hoy) / 86400000);
 }
+
+/** "7 mar 2027", "5 – 7 mar 2027" o "30 abr – 2 may 2027". */
+export function rangoFechas(inicio: string, fin: string): string {
+  if (inicio === fin) return fechaCorta(inicio);
+  const [a, b] = [aFechaLocal(inicio), aFechaLocal(fin)];
+  if (a.getFullYear() !== b.getFullYear()) return `${fechaCorta(inicio)} – ${fechaCorta(fin)}`;
+  const mes = a.getMonth() === b.getMonth() ? "" : ` ${MESES[a.getMonth()].slice(0, 3)}`;
+  return `${a.getDate()}${mes} – ${fechaCorta(fin)}`;
+}

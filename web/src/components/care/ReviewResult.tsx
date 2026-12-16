@@ -2,8 +2,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, Hotel, Info, Plane } from 'lucide-react'
 import type { CasoAuditoria } from '@/lib/auditor-engine'
-import { urlHotelesFallback } from '@/lib/afiliados'
-import { TP_MARKER } from '@/lib/config'
+import { urlHoteles } from '@/lib/afiliados'
+import { STAY22_AID } from '@/lib/config'
 import type { Paso } from '@/lib/medicion'
 
 export function ReviewResult({ caso, demo = false, motivo = '', onNew, onPaso }: { caso: CasoAuditoria; demo?: boolean; motivo?: string; onNew?: () => void; onPaso?: (paso: Paso) => void }) {
@@ -18,7 +18,7 @@ export function ReviewResult({ caso, demo = false, motivo = '', onNew, onPaso }:
   const [checkout, setCheckout] = useState(hotel ? caso.checkout : '')
   const [adultos, setAdultos] = useState('2')
   const datesValid = /^\d{4}-\d{2}-\d{2}$/.test(checkin) && /^\d{4}-\d{2}-\d{2}$/.test(checkout) && checkout > checkin
-  const hotelUrl = TP_MARKER ? urlHotelesFallback({ marker: TP_MARKER, ciudad: nombre, checkin, checkout, adultos: Number(adultos) }) : `https://www.booking.com/searchresults.html?${new URLSearchParams({ ss: nombre, checkin, checkout, group_adults: adultos })}`
+  const hotelUrl = urlHoteles({ aid: STAY22_AID, destino: hotel ? caso.ciudad : '', checkin, checkout, adultos: Number(adultos) })
   useEffect(() => { if (confirmado) draftRef.current?.focus() }, [confirmado])
   function preparar() {
     setMensaje(`Hola, equipo de ${nombre}:\n\nLes escribo sobre mi reserva ${referencia || '[código de reserva]'}. ${motivo ? `Mi consulta es: ${motivo}. ` : ''}Quisiera que revisaran mi caso y me indicaran las opciones disponibles.\n\n${hotel ? 'Por favor, confirmen las condiciones de cambio y cancelación, así como el desglose de los cargos de mi reserva.' : 'Por favor, confirmen las condiciones aplicables a mi boleto y si corresponde alguna devolución. De ser así, agradecería conocer el importe, el procedimiento y el plazo estimado.'}\n\nAdjuntaré mi confirmación de reserva y los detalles de lo ocurrido.\n\nGracias por su ayuda.\n[Tu nombre]`)
@@ -89,7 +89,7 @@ export function ReviewResult({ caso, demo = false, motivo = '', onNew, onPaso }:
           {datesValid && nombre.trim()
             ? <a className="care-text-link" href={hotelUrl} target="_blank" rel="noopener noreferrer" onClick={() => onPaso?.('alojamientos')}>Buscar alojamientos <ArrowUpRight size={18} aria-hidden="true" />{fuera}</a>
             : <p className="care-helper" role="status">La salida tiene que ser después de la entrada.</p>}
-          {TP_MARKER && <p className="care-helper">Si reservas desde este enlace, el sitio puede pagarnos una comisión. A ti no te cuesta más.</p>}
+          {STAY22_AID && <p className="care-helper">Si reservas desde este enlace, el sitio puede pagarnos una comisión. A ti no te cuesta más.</p>}
         </details>
       )}
       {onNew && <button className="care-text-link" onClick={onNew}>Revisar otra reserva</button>}

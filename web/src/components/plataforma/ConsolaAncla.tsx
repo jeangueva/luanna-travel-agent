@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, CircleHelp, FileText, Hotel, Info, Loader2, Mail, Plane, Plus, Upload, X } from 'lucide-react'
 import { CASOS_AUDITORIA_DEMO, type CasoAuditoria, type TipoAuditoria } from '@/lib/auditor-engine'
-import { Brand, CONTACTO, Questions } from '@/components/care/Shell'
+import { Brand, CONTACTO, Questions, questionsReserva } from '@/components/care/Shell'
 import { ReviewResult } from '@/components/care/ReviewResult'
 import { medir, type Paso } from '@/lib/medicion'
 
@@ -215,7 +215,7 @@ export function ConsolaAncla({ demo = false, ficha = '' }: { demo?: boolean; fic
           : <div className="care-panel care-empty"><FileText size={32} aria-hidden="true" /><h2>Aún no tienes consultas</h2><p>Cuando revises una reserva, la verás aquí.</p><button className="care-button" onClick={() => navigate('nueva')}>Revisar una reserva</button></div>)}
 
         {view === 'ayuda' && <>
-          <Questions all />
+          <Questions all lista={questionsReserva} />
           <div className="care-panel care-help-panel">
             <h2>¿Tienes otra duda?</h2>
             <p>Escríbenos y te respondemos. Si tu viaje es hoy o mañana, llama primero a tu aerolínea o a tu hotel.</p>

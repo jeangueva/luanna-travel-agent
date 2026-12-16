@@ -1,0 +1,200 @@
+[
+ {
+  "nombre": "IRONMAN 70.3 Pucón",
+  "categoria": "triatlon",
+  "inicio": "2027-01-10",
+  "fin": "2027-01-10",
+  "sede": "Pucón, Chile",
+  "ciudad": "Pucón",
+  "iso": "CL",
+  "url": "https://www.ironman.com/im703-pucon",
+  "fuente": "Publicado en prensa"
+ },
+ {
+  "nombre": "IRONMAN 70.3 Perú",
+  "categoria": "triatlon",
+  "inicio": "2027-04-25",
+  "fin": "2027-04-25",
+  "sede": "Playa Agua Dulce, Chorrillos, Perú",
+  "ciudad": "Lima",
+  "iso": "PE",
+  "url": "https://www.ironman.com/im703-peru",
+  "fuente": "Publicado en prensa"
+ },
+ {
+  "nombre": "Campeonato Americano de Triatlón Antofagasta",
+  "categoria": "triatlon",
+  "inicio": "2027-07-03",
+  "fin": "2027-07-04",
+  "sede": "Antofagasta, Chile",
+  "ciudad": "Antofagasta",
+  "iso": "CL",
+  "url": "https://triathlon.org/events/2027-americas-triathlon-age-group-championships-antofagasta",
+  "fuente": "World Triathlon"
+ },
+ {
+  "nombre": "Oceanman Dubai",
+  "categoria": "natacion",
+  "inicio": "2027-01-23",
+  "fin": "2027-01-24",
+  "sede": "Dubai",
+  "ciudad": "Dubai",
+  "iso": "AE",
+  "url": "https://oceanmanswim.com/races/dubai-2026",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Córdoba",
+  "categoria": "natacion",
+  "inicio": "2027-03-05",
+  "fin": "2027-03-07",
+  "sede": "Córdoba",
+  "ciudad": "Córdoba",
+  "iso": "AR",
+  "url": "https://oceanmanswim.com/races/cordoba-argentina-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Krabi",
+  "categoria": "natacion",
+  "inicio": "2027-03-13",
+  "fin": "2027-03-14",
+  "sede": "Krabi",
+  "ciudad": "Krabi",
+  "iso": "TH",
+  "url": "https://oceanmanswim.com/races/krabi-thailand",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Lima",
+  "categoria": "natacion",
+  "inicio": "2027-03-18",
+  "fin": "2027-03-20",
+  "sede": "Lima",
+  "ciudad": "Lima",
+  "iso": "PE",
+  "url": "https://oceanmanswim.com/races/lima-peru-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Maafushi",
+  "categoria": "natacion",
+  "inicio": "2027-04-08",
+  "fin": "2027-04-10",
+  "sede": "Maafushi",
+  "ciudad": "Maafushi",
+  "iso": "MV",
+  "url": "https://oceanmanswim.com/races/maafushi-maldives-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Ayia Napa",
+  "categoria": "natacion",
+  "inicio": "2027-04-24",
+  "fin": "2027-04-25",
+  "sede": "Ayia Napa",
+  "ciudad": "Ayia Napa",
+  "iso": "CY",
+  "url": "https://oceanmanswim.com/races/ayia-napa-cyprus-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Bohol",
+  "categoria": "natacion",
+  "inicio": "2027-05-14",
+  "fin": "2027-05-16",
+  "sede": "Panglao, Bohol",
+  "ciudad": "Panglao",
+  "iso": "PH",
+  "url": "https://oceanmanswim.com/races/bohol-philippines-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Cattolica",
+  "categoria": "natacion",
+  "inicio": "2027-05-22",
+  "fin": "2027-05-23",
+  "sede": "Cattolica",
+  "ciudad": "Cattolica",
+  "iso": "IT",
+  "url": "https://oceanmanswim.com/races/cattolica-emilia-romagna-italy",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "UltraOceanman Tabarca",
+  "categoria": "natacion",
+  "inicio": "2027-05-28",
+  "fin": "2027-05-29",
+  "sede": "Santa Pola",
+  "ciudad": "Santa Pola",
+  "iso": "ES",
+  "url": "https://oceanmanswim.com/races/ultraoceanmantabarca2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Penghu",
+  "categoria": "natacion",
+  "inicio": "2027-05-28",
+  "fin": "2027-05-30",
+  "sede": "Magong",
+  "ciudad": "Magong",
+  "iso": "TW",
+  "url": "https://oceanmanswim.com/races/penghu-taiwan-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Lago d'Orta",
+  "categoria": "natacion",
+  "inicio": "2027-06-11",
+  "fin": "2027-06-13",
+  "sede": "Orta San Giulio",
+  "ciudad": "Orta San Giulio",
+  "iso": "IT",
+  "url": "https://oceanmanswim.com/races/lagodorta2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Vouliagmeni",
+  "categoria": "natacion",
+  "inicio": "2027-06-18",
+  "fin": "2027-06-20",
+  "sede": "Vouliagmeni",
+  "ciudad": "Vouliagmeni",
+  "iso": "GR",
+  "url": "https://oceanmanswim.com/races/vouliagmeni-greece-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Kota Kinabalu",
+  "categoria": "natacion",
+  "inicio": "2027-09-11",
+  "fin": "2027-09-12",
+  "sede": "Kota Kinabalu",
+  "ciudad": "Kota Kinabalu",
+  "iso": "MY",
+  "url": "https://oceanmanswim.com/races/kota-kinabalu-sabah-malaysia-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Gijón",
+  "categoria": "natacion",
+  "inicio": "2027-09-11",
+  "fin": "2027-09-12",
+  "sede": "Gijón",
+  "ciudad": "Gijón",
+  "iso": "ES",
+  "url": "https://oceanmanswim.com/races/gijon-spain-2027",
+  "fuente": "Oceanman"
+ },
+ {
+  "nombre": "Oceanman Malta",
+  "categoria": "natacion",
+  "inicio": "2027-10-02",
+  "fin": "2027-10-03",
+  "sede": "Għadira Bay",
+  "ciudad": "Għadira Bay",
+  "iso": "MT",
+  "url": "https://oceanmanswim.com/races/malta-2027",
+  "fuente": "Oceanman"
+ }
+]

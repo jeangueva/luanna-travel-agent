@@ -9,14 +9,13 @@
     "start": "vinext start",
     "preview": "vinext start",
     "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eventos": "tsx scripts/importar-eventos.ts"
   },
   "dependencies": {
-    "@mapbox/togeojson": "^0.16.2",
     "@neondatabase/serverless": "^1.1.0",
     "@vinext/cloudflare": "^1.0.0-beta.4",
     "lucide-react": "^0.469.0",
-    "mapbox-gl": "^3.30.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-server-dom-webpack": "^19.2.8",
@@ -24,7 +23,6 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.47.0",
-    "@types/mapbox-gl": "^3.4.1",
     "@types/node": "^22.20.1",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
