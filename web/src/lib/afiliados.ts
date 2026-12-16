@@ -31,6 +31,7 @@ export function urlStay22(args: {
   checkin: string;
   checkout: string;
   titulo?: string;
+  adultos?: number;
 }): string {
   const url = new URL("https://www.stay22.com/embed/gm");
   url.searchParams.set("aid", args.aid);
@@ -41,6 +42,7 @@ export function urlStay22(args: {
   url.searchParams.set("maincolor", "2D5144");
   url.searchParams.set("hidebranding", "true");
   url.searchParams.set("zoom", "14");
+  if (args.adultos) url.searchParams.set("adults", String(args.adultos));
   if (args.titulo) url.searchParams.set("venue", args.titulo);
   return url.toString();
 }
