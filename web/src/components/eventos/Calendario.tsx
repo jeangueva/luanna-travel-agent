@@ -20,9 +20,9 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const d = q.get("deporte") ?? "";
-    if (esCategoria(d)) setDeporte(d);
+    if (esCategoria(d) && eventos.some((e) => e.categoria === d)) setDeporte(d);
     setTexto(q.get("buscar") ?? ""); setPais(q.get("pais") ?? "");
-  }, []);
+  }, [eventos]);
   function aplicar(cambio: { deporte?: Categoria | null; texto?: string; pais?: string }) {
     const v = { deporte, texto, pais, ...cambio };
     setDeporte(v.deporte); setTexto(v.texto); setPais(v.pais); setVisibles(PAGINA);
@@ -33,6 +33,8 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
     window.history.replaceState({}, "", `${window.location.pathname}${q.size ? `?${q}` : ""}`);
   }
 
+  // Un deporte sin fechas no aparece; vuelve solo cuando el calendario tenga alguna.
+  const deportes = useMemo(() => CATEGORIAS.filter((c) => eventos.some((e) => e.categoria === c)), [eventos]);
   const paises = useMemo(() => [...new Set(eventos.map((e) => e.pais))].sort((a, b) => a.localeCompare(b, "es")), [eventos]);
   const sinDeporte = useMemo(() => {
     const palabras = plano(texto).split(/\s+/).filter(Boolean);
@@ -43,7 +45,6 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
     });
   }, [eventos, texto, pais]);
   const lista = deporte ? sinDeporte.filter((e) => e.categoria === deporte) : sinDeporte;
-  const hayDelDeporte = !deporte || eventos.some((e) => e.categoria === deporte);
 
   return (
     <div className="care-calendar">
@@ -65,7 +66,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
 
       <div className="care-sports" role="group" aria-label="Deporte">
         <button type="button" aria-pressed={!deporte} onClick={() => aplicar({ deporte: null })}>Todos</button>
-        {CATEGORIAS.map((c) => (
+        {deportes.map((c) => (
           <button key={c} type="button" aria-pressed={deporte === c} onClick={() => aplicar({ deporte: c })}>
             <IconoDeporte deporte={c} size={18} /> {ETIQUETA_CATEGORIA[c]}
           </button>
@@ -82,9 +83,9 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
         </>
       ) : (
         <div className="care-panel care-empty">
-          {hayDelDeporte
-            ? <><h3>No encontramos competencias así</h3><p>Prueba con otra ciudad u otro deporte.</p><button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", pais: "" })}>Ver todas</button></>
-            : <><h3>Aún no tenemos fechas de {ETIQUETA_CATEGORIA[deporte!].toLowerCase()}</h3><p>¿Conoces una? Escríbenos a <a href="mailto:hola@luanna.app">hola@luanna.app</a> y la agregamos.</p><button type="button" className="care-button" onClick={() => aplicar({ deporte: null })}>Ver otros deportes</button></>}
+          <h3>No encontramos competencias así</h3>
+          <p>Prueba con otra ciudad u otro deporte.</p>
+          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", pais: "" })}>Ver todas</button>
         </div>
       )}
     </div>

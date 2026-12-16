@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { notFound, permanentRedirect } from "next/navigation";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { PaginaCalendario } from "@/components/eventos/PaginaCalendario";
 import { SITE_URL } from "@/lib/config";
+import { proximos } from "@/lib/eventos";
 import { DESCRIPCION_CATEGORIA, ETIQUETA_CATEGORIA, esCategoria } from "@/lib/eventos-types";
 
 export const revalidate = 3600;
@@ -19,5 +20,7 @@ export default async function Page({ params }: Props) {
   const { categoria: c } = await params;
   if (ANTES[c]) permanentRedirect(`/eventos/${ANTES[c]}`);
   if (!esCategoria(c)) notFound();
+  // Temporal: la dirección vuelve a servir cuando haya fechas de ese deporte.
+  if (!proximos(undefined, c).length) redirect("/eventos");
   return <PaginaCalendario titulo={ETIQUETA_CATEGORIA[c]} texto={DESCRIPCION_CATEGORIA[c]} deporte={c} />;
 }

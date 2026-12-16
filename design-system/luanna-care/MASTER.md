@@ -44,7 +44,7 @@ Solo transiciones de color y borde de 160ms. Se desactivan con `prefers-reduced-
 
 ## Navegación
 - **Sitio:** Competencias · Cómo funciona · Ayuda. Legales y "¿Problemas con una reserva?" solo en el pie.
-- **Calendario:** buscador, país y chips por deporte. En móvil los chips se deslizan en una fila. Los filtros van en la URL.
+- **Calendario:** buscador, país y chips por deporte. Un deporte sin fechas no se muestra. En móvil los chips se deslizan en una fila. Los filtros van en la URL.
 - **Ayuda con reservas** (`/plataforma`, `/demo`): Nueva · Mis consultas · Ayuda.
 - La vista y el caso van en la URL (`?vista=`, `?caso=`, `?tipo=`): atrás y adelante funcionan.
 
