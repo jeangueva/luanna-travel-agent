@@ -1,13 +1,15 @@
 # Calendario de competencias
 
-La portada y `/eventos` muestran lo que hay en `web/data/eventos.json`. No hay base de datos: el archivo se genera, se revisa y se publica con el despliegue.
+La portada y `/eventos` muestran lo que hay en `web/data/eventos.json`.
 
-## Actualizarlo
+## Se actualiza solo
 
-```bash
-cd web && npm run eventos   # unos 4 minutos
-git diff data/eventos.json  # revisar altas, bajas y cambios de fecha
-```
+1. Cada día a las 3:00 de Lima, la tarea `.github/workflows/calendario.yml` consulta las fuentes, corre las pruebas y guarda los cambios en `main`. Solo toca los datos del calendario.
+2. El sitio lee ese archivo desde GitHub y refresca sus páginas cada hora. No hace falta desplegar.
+
+Si la tarea falla, GitHub avisa por correo y el sitio sigue con el calendario anterior. Si desaparece de golpe un tercio de los eventos, no se guarda nada.
+
+Para correrla en el momento: pestaña *Actions → Calendario → Run workflow*, o `cd web && npm run eventos` en local.
 
 Si una fuente falla se conservan sus eventos anteriores. Los avisos "sin ciudad conocida" señalan eventos nuevos que hay que agregar a la tabla de ciudades de `web/scripts/importar-eventos.ts`.
 

@@ -14,7 +14,7 @@ const pasos = [
   ["Encuentra tu vuelo", "Dinos desde dónde sales y te llevamos a los vuelos para esas fechas."],
 ];
 
-export default function Page() {
+export default async function Page() {
   return (
     <div className="care">
       <CareHeader />
@@ -25,7 +25,7 @@ export default function Page() {
         </section>
         <section className="care-container care-home-calendar" aria-labelledby="proximas">
           <h2 id="proximas">Próximas competencias</h2>
-          <Calendario eventos={resumir()} />
+          <Calendario eventos={await resumir()} />
         </section>
         <section className="care-container care-section" id="como-funciona" aria-labelledby="como">
           <div className="care-section-head"><h2 id="como">Cómo funciona</h2></div>

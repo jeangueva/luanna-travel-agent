@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/config";
-import { proximos } from "@/lib/eventos";
+import { calendario, proximos } from "@/lib/eventos";
 
 export const revalidate = 3600;
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const eventos = proximos();
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const eventos = proximos(await calendario());
   // Los deportes sin fechas no se anuncian a los buscadores hasta que tengan alguna.
   const deportes = [...new Set(eventos.map((e) => e.categoria))];
   return [

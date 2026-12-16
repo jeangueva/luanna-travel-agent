@@ -9,7 +9,7 @@ import {
   sumarDias,
 } from "../src/lib/fechas.js";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "../src/lib/afiliados.js";
-import { obtenerEvento, proximos, relacionados } from "../src/lib/eventos.js";
+import { calendario, obtenerEvento, proximos, relacionados, validarCalendario } from "../src/lib/eventos.js";
 import { esCategoria, type Evento } from "../src/lib/eventos-types.js";
 import { aSlug, elegirAeropuerto, fechaInglesa, km } from "../scripts/importar-eventos.js";
 import datos from "../data/eventos.json";
@@ -97,11 +97,11 @@ test("el calendario publicado está completo y bien formado", () => {
 });
 
 test("solo se listan eventos vigentes y se encuentran por deporte y slug", () => {
-  const e = proximos("2027-03-01")[0];
-  assert.ok(proximos("2027-03-01").every((x) => x.fin >= "2027-03-01"));
-  assert.equal(obtenerEvento(e.categoria, e.slug)?.nombre, e.nombre);
-  assert.equal(obtenerEvento("acuabike", e.slug), null);
-  assert.ok(relacionados(e, 3, "2027-03-01").every((x) => x.categoria === e.categoria && x.slug !== e.slug));
+  const todos = datos as Evento[], e = proximos(todos, "2027-03-01")[0];
+  assert.ok(proximos(todos, "2027-03-01").every((x) => x.fin >= "2027-03-01"));
+  assert.equal(obtenerEvento(todos, e.categoria, e.slug)?.nombre, e.nombre);
+  assert.equal(obtenerEvento(todos, "acuabike", e.slug), null);
+  assert.ok(relacionados(todos, e, 3, "2027-03-01").every((x) => x.categoria === e.categoria && x.slug !== e.slug));
 });
 
 test("el importador interpreta fechas, nombres y aeropuertos", () => {
@@ -115,4 +115,29 @@ test("el importador interpreta fechas, nombres y aeropuertos", () => {
   assert.equal(elegirAeropuerto({ lat: 0, lng: 0 }, [a("CHI", 0.54, false), a("GRA", 0.9, true)])?.codigo, "GRA");
   assert.equal(elegirAeropuerto({ lat: 0, lng: 0 }, [a("CHI", 0.09, false), a("GRA", 0.9, true)])?.codigo, "CHI");
   assert.equal(elegirAeropuerto({ lat: 0, lng: 0 }, [a("LEJ", 9, true)]), null);
+});
+
+test("el calendario que llega de GitHub se valida antes de mostrarse", () => {
+  const todos = datos as Evento[];
+  assert.equal(validarCalendario(todos).length, todos.length);
+  const malos = [{ ...todos[0], url: "javascript:alert(1)" }, { ...todos[0], slug: "../x" }, { ...todos[0], lat: 999 }, null];
+  assert.equal(validarCalendario([...todos, ...malos]).length, todos.length);
+  assert.throws(() => validarCalendario([]));
+  assert.throws(() => validarCalendario({ error: "404" }));
+});
+
+test("el sitio usa el calendario de GitHub y, si falla, la copia incluida", async () => {
+  const original = globalThis.fetch, reloj = Date.now, aviso = console.warn;
+  const todos = datos as Evento[], nuevo = { ...todos[0], slug: "carrera-nueva-2027", nombre: "Carrera Nueva" };
+  console.warn = () => {};
+  try {
+    globalThis.fetch = async () => { throw new Error("sin red"); };
+    assert.equal((await calendario()).length, todos.length);
+    Date.now = () => reloj() + 6 * 60_000; // Vence la espera tras el fallo.
+    globalThis.fetch = async () => Response.json([...todos, nuevo]);
+    assert.ok((await calendario()).some((e) => e.slug === nuevo.slug));
+    Date.now = () => reloj() + 60 * 60_000;
+    globalThis.fetch = async () => new Response("roto", { status: 500 });
+    assert.ok((await calendario()).some((e) => e.slug === nuevo.slug), "conserva lo último bueno");
+  } finally { globalThis.fetch = original; Date.now = reloj; console.warn = aviso; }
 });

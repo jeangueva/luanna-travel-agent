@@ -1,0 +1,62 @@
+name: Calendario
+
+# Actualiza web/data/eventos.json. El sitio lo lee desde main: no hay que desplegar.
+on:
+  schedule:
+    - cron: "0 8 * * *" # 3:00 en Lima
+  workflow_dispatch:
+  # En un pull request que toca el importador, lo prueba sin guardar nada.
+  pull_request:
+    paths: ["web/scripts/importar-eventos.ts", ".github/workflows/calendario.yml"]
+
+concurrency:
+  group: calendario-${{ github.event_name }}
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts
+      - run: npm run eventos
+      - run: npm test
+
+  actualizar:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # Solo para guardar los datos del calendario.
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: npm ci --ignore-scripts
+      - run: npm run eventos
+      - run: npm test
+      - name: Guardar los datos en main
+        run: |
+          git add data/eventos.json data/geocache.json public/aeropuertos.json
+          git diff --cached --quiet && { echo "Sin cambios hoy."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(calendario): actualización del $(date -u +%F)"
+          git pull --rebase origin main
+          git push origin HEAD:main

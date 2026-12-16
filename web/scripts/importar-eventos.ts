@@ -4,8 +4,8 @@
  *   npm run eventos
  *
  * Solo toma datos de hecho (nombre, fecha, lugar, enlace) y siempre enlaza a la
- * fuente. No copia textos ni imágenes. El resultado se revisa con `git diff`
- * antes de publicarlo: nada llega al sitio sin ese paso.
+ * fuente. No copia textos ni imágenes. Lo corre cada día la tarea de GitHub
+ * .github/workflows/calendario.yml, y el sitio lee el resultado desde ahí.
  *
  * Fuentes que NO se usan: Finishers (sus términos prohíben extraer el
  * calendario), Ahotu (bloquea el acceso) e IRONMAN (bloquea consultas
@@ -255,11 +255,17 @@ async function main() {
     if (out.some((o) => o.slug === slug)) slug += `-${e.inicio.slice(5)}`;
     out.push({ slug, nombre: e.nombre, categoria: e.categoria, inicio: e.inicio, fin: e.fin, ciudad: e.ciudad, pais: e.iso === "HK" ? "Hong Kong" : paises.of(e.iso) ?? e.iso, iso: e.iso, ...p, aeropuerto: elegirAeropuerto(p, pistas), fuente: e.fuente, url: e.url });
   }
+  // Las recién terminadas se conservan 90 días para no romper enlaces compartidos; no salen en las listas.
+  const desde = new Date(Date.parse(hoy) - 90 * 86400000).toISOString().slice(0, 10);
+  out.push(...previos.filter((p) => p.fin < hoy && p.fin >= desde && !out.some((o) => o.slug === p.slug)));
+  // Freno: si de un día para otro desaparece un tercio del calendario, algo cambió en las fuentes.
+  const antes = previos.filter((p) => p.fin >= hoy).length, ahora = out.filter((o) => o.fin >= hoy).length;
+  if (antes && ahora < antes * 0.67) throw new Error(`Solo ${ahora} eventos, antes había ${antes}. No se guarda nada; revisa las fuentes.`);
   out.sort((a, b) => a.inicio.localeCompare(b.inicio) || a.nombre.localeCompare(b.nombre));
   writeFileSync(DATA + "eventos.json", "[\n" + out.map((e) => JSON.stringify(e)).join(",\n") + "\n]\n");
   writeFileSync(cachePath, JSON.stringify(cache, null, 1) + "\n");
   const salida = [...new Map(pistas.filter((a) => a.grande).map((a) => { const c = METRO[a.codigo] ?? a.codigo; return [c, `${NOMBRE_METRO[c] ?? a.ciudad.replace(/\s*[(/].*$/, "")}, ${paises.of(a.iso) ?? a.iso} (${c})`]; })).values()].sort((a, b) => a.localeCompare(b));
   writeFileSync(fileURLToPath(new URL("../public/aeropuertos.json", import.meta.url)), JSON.stringify(salida) + "\n");
-  console.log(`\n${out.length} eventos → data/eventos.json. Revísalos con git diff antes de publicar.`);
+  console.log(`\n${out.length} eventos → data/eventos.json.`);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

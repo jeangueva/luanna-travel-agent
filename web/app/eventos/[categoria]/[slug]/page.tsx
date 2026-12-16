@@ -5,7 +5,7 @@ import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { PlanViaje } from "@/components/eventos/PlanViaje";
 import { TarjetaEvento } from "@/components/eventos/TarjetaEvento";
 import { SITE_URL } from "@/lib/config";
-import { hoyISO, obtenerEvento, relacionados } from "@/lib/eventos";
+import { calendario, hoyISO, obtenerEvento, relacionados } from "@/lib/eventos";
 import { ETIQUETA_CATEGORIA } from "@/lib/eventos-types";
 import { rangoFechas } from "@/lib/fechas";
 
@@ -14,7 +14,7 @@ type Props = { params: Promise<{ categoria: string; slug: string }> };
 
 async function cargar({ params }: Props) {
   const { categoria, slug } = await params;
-  return obtenerEvento(categoria, slug);
+  return obtenerEvento(await calendario(), categoria, slug);
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -29,7 +29,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const e = await cargar(props);
   if (!e) notFound();
-  const hoy = hoyISO(), paso = e.fin < hoy, otros = relacionados(e, 3, hoy);
+  const hoy = hoyISO(), paso = e.fin < hoy, otros = relacionados(await calendario(), e, 3, hoy);
   const datos = {
     "@context": "https://schema.org", "@type": "SportsEvent", name: e.nombre, startDate: e.inicio, endDate: e.fin, sport: ETIQUETA_CATEGORIA[e.categoria],
     eventStatus: "https://schema.org/EventScheduled", url: e.url,
