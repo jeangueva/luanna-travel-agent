@@ -387,8 +387,8 @@
 @keyframes care-rise { from { opacity: 0; transform: translateY(20px); } }
 
 /* La escena: amanecer entre cerros, dibujado en SVG. */
-.care-scene { position: relative; isolation: isolate; overflow: hidden; margin-top: var(--care-8); padding: clamp(10px, 3.4vw, 48px); border-radius: var(--care-radius-scene); box-shadow: 0 40px 80px -50px rgba(59, 33, 22, 0.45); animation: care-rise 0.9s var(--care-ease) 120ms both; }
-.care-scene-sky { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #c9dcec 0%, #e4e2dc 30%, #f5dfc6 62%, #f0c9a6 100%); }
+.care-scene { position: relative; isolation: isolate; margin-top: var(--care-8); padding: clamp(10px, 3.4vw, 48px); border-radius: var(--care-radius-scene); box-shadow: 0 40px 80px -50px rgba(59, 33, 22, 0.45); animation: care-rise 0.9s var(--care-ease) 120ms both; }
+.care-scene-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: linear-gradient(180deg, #c9dcec 0%, #e4e2dc 30%, #f5dfc6 62%, #f0c9a6 100%); }
 .care-scene-sky svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 560px; }
 .care-scene-sun { position: absolute; left: 68%; bottom: 300px; width: 620px; height: 620px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 226, 0.95), rgba(255, 226, 184, 0.45) 30%, transparent 66%); }
 .care-glass {
@@ -401,7 +401,7 @@
 .care .care-glass .care-helper { color: var(--care-text); }
 .care-event-list.entrando li { animation: care-rise 0.6s var(--care-ease) both; animation-delay: calc(250ms + min(var(--i), 11) * 45ms); }
 
-.care-filters { display: grid; grid-template-columns: 1fr 240px; gap: var(--care-3); }
+.care-filters { display: grid; }
 .care-filters input, .care-filters select {
   width: 100%; min-height: var(--care-target); padding: var(--care-3) var(--care-4);
   border: 1px solid var(--care-line-strong); border-radius: var(--care-radius-control);
@@ -465,7 +465,7 @@
 .care-flight { padding: var(--care-6); border-radius: var(--care-radius); background: rgba(255, 253, 249, 0.82); }
 .care-disclosure-line { margin-top: var(--care-6) !important; }
 @media (max-width: 760px) {
-  .care-filters, .care-event-list { grid-template-columns: 1fr; }
+  .care-event-list { grid-template-columns: 1fr; }
   /* Los chips se deslizan en una sola fila para que las competencias se vean sin bajar. */
   .care-sports { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--care-4)); padding: 4px var(--care-4); scrollbar-width: none; }
   .care-home, .care-event-page { width: calc(100% - 2 * var(--care-3)); padding-top: var(--care-6); }
@@ -477,4 +477,36 @@
   .care .care-trip input { padding-inline: var(--care-2); }
   .care-flight { padding: var(--care-4); }
   .care-map { height: 420px; }
+}
+
+/* ── Países: una fila y un panel flotante ─────────────────────────── */
+.care .care-scene-title { margin-bottom: var(--care-4); font-size: clamp(24px, 2.6vw, 32px); }
+.care-countries { position: relative; display: flex; align-items: center; gap: var(--care-2); margin-top: var(--care-2); }
+.care-country-row { display: flex; gap: var(--care-1); min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin-left: -3px; }
+.care .care-country-row button, .care .care-country-more {
+  display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; min-height: 44px; padding: 0 14px;
+  border: 0; border-radius: 999px; background: transparent; font-size: 15px; font-weight: 500; white-space: nowrap; color: var(--care-text);
+}
+.care .care-country-row button:hover { background: rgba(255, 253, 249, 0.75); }
+.care .care-country-row button[aria-pressed='true'] { background: var(--care-soft); color: var(--care-ink); box-shadow: inset 0 0 0 1px var(--care-primary); }
+.care .care-country-more { background: rgba(255, 253, 249, 0.75); box-shadow: inset 0 0 0 1px var(--care-line); }
+.care-country-more svg { transition: transform 200ms; }
+.care-country-more[aria-expanded='true'] svg { transform: rotate(180deg); }
+.care-country-panel {
+  position: absolute; z-index: 20; top: calc(100% + var(--care-2)); left: 0; width: min(760px, 100%);
+  border-radius: var(--care-radius); background: var(--care-surface); box-shadow: 0 30px 70px -24px rgba(40, 20, 10, 0.5), 0 0 0 1px var(--care-line);
+  animation: care-rise 0.25s var(--care-ease) both;
+}
+.care-country-scroll { max-height: clamp(180px, calc(100svh - 660px), 340px); overflow-y: auto; padding: var(--care-4) var(--care-6); overscroll-behavior: contain; }
+.care-country-panel fieldset { border: 0; padding: 0; min-width: 0; }
+.care-country-panel fieldset + fieldset { margin-top: var(--care-4); }
+.care-country-panel legend { margin-bottom: var(--care-1); font-size: var(--care-text-sm); font-weight: 600; color: var(--care-muted); }
+.care-country-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--care-4); }
+.care-country-grid label { display: flex; align-items: center; gap: var(--care-3); min-height: 44px; font-size: var(--care-text-md); line-height: 1.2; cursor: pointer; }
+.care-country-grid input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--care-primary); }
+.care-country-grid small { font-size: var(--care-text-sm); color: var(--care-muted); }
+.care-country-end { display: flex; align-items: center; justify-content: space-between; padding: var(--care-3) var(--care-6); border-top: 1px solid var(--care-line); }
+@media (max-width: 760px) {
+  .care-country-grid { grid-template-columns: 1fr 1fr; }
+  .care-country-scroll, .care-country-end { padding-inline: var(--care-4); }
 }

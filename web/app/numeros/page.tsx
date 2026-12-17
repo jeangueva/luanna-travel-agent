@@ -5,6 +5,8 @@ import { EntrarNumeros, SalirNumeros } from '@/components/care/EntrarNumeros'
 import { claveAdmin, COOKIE_PORTAL, sujetoDeSesion } from '@/lib/portal-auth'
 import { NOMBRE_PASO, PASOS } from '@/lib/medicion'
 import { resumenPasos, type Conteo } from '@/lib/medicion-store'
+import { resumenClics, type ResumenClics } from '@/lib/clics-store'
+import { calendario } from '@/lib/eventos'
 
 export const dynamic = 'force-dynamic'
 export const metadata: Metadata = { title: 'Números', robots: { index: false, follow: false } }
@@ -34,12 +36,35 @@ function Tabla({ titulo, conteo }: { titulo: string; conteo: Conteo }) {
   )
 }
 
+function Calendario({ r, nombres }: { r: ResumenClics; nombres: Map<string, string> }) {
+  const t = r.total
+  const filas: [string, number][] = [['Entraron a la lista', t.portada], ['Abrieron una competencia', t.ver], ['Tocaron el mapa de hoteles', t.mapa], ['Fueron a ver más hoteles', t.hoteles], ['Fueron a buscar vuelos', t.vuelos], ['Fueron a la web oficial', t.web]]
+  return (
+    <>
+      <section className="care-panel">
+        <h2>Competencias</h2>
+        <div className="care-table-wrap"><table className="care-table"><thead><tr><th scope="col">Qué hicieron</th><th scope="col">Visitas</th></tr></thead><tbody>{filas.map(([n, v]) => <tr key={n}><th scope="row">{n}</th><td>{v}</td></tr>)}</tbody></table></div>
+      </section>
+      <section className="care-panel">
+        <h2>Las que más interesan</h2>
+        {r.competencias.length ? <div className="care-table-wrap"><table className="care-table"><thead><tr><th scope="col">Competencia</th><th scope="col">Vistas</th><th scope="col">Mapa</th><th scope="col">Hoteles</th><th scope="col">Vuelos</th></tr></thead><tbody>{r.competencias.map(c => <tr key={c.slug}><th scope="row">{nombres.get(c.slug) ?? c.slug}</th><td>{c.ver}</td><td>{c.mapa}</td><td>{c.hoteles}</td><td>{c.vuelos}</td></tr>)}</tbody></table></div> : <p>Aún no hay visitas.</p>}
+      </section>
+    </>
+  )
+}
+
 export default async function Page() {
   const secret = claveAdmin()
   const esAdmin = sujetoDeSesion((await cookies()).get(COOKIE_PORTAL)?.value, secret) === 'admin'
   let datos: Awaited<ReturnType<typeof resumenPasos>> | null = null
   let fallo = false
-  if (esAdmin) { try { datos = await resumenPasos(30) } catch { fallo = true } }
+  let clics: ResumenClics | null = null
+  let falloClics = false
+  let nombres = new Map<string, string>()
+  if (esAdmin) {
+    try { datos = await resumenPasos(30) } catch { fallo = true }
+    try { clics = await resumenClics(30); nombres = new Map((await calendario()).map(e => [e.slug, e.nombre])) } catch { falloClics = true }
+  }
 
   return (
     <div className="care">
@@ -47,14 +72,16 @@ export default async function Page() {
       <main className="care-narrow care-workspace" id="contenido">
         <div className="care-workspace-heading">
           <h1>Números</h1>
-          <p>Cuántas visitas llegaron a cada paso en los últimos 30 días. Cada visita cuenta una vez por paso.</p>
+          <p>Últimos 30 días. Cada visita cuenta una vez por acción.</p>
         </div>
         {!esAdmin && <EntrarNumeros configurado={Boolean(secret)} />}
-        {fallo && <p className="care-error" role="alert">No pudimos leer los datos. Revisa que la migración 005_care_pasos.sql esté aplicada.</p>}
-        {datos && <div className="care-result">
-          <Tabla titulo="Reservas reales" conteo={datos.real} />
-          <Tabla titulo="Ejemplo (/demo)" conteo={datos.demo} />
-          <p className="care-helper">No se guarda la IP, no se usan cookies y no se guarda nada de la reserva.</p>
+        {falloClics && <p className="care-error" role="alert">Falta aplicar la migración 006_calendario_clics.sql para ver las competencias.</p>}
+        {clics && <div className="care-result"><Calendario r={clics} nombres={nombres} /></div>}
+        {fallo && <p className="care-error" role="alert">Falta aplicar la migración 005_care_pasos.sql para ver la ayuda con reservas.</p>}
+        {datos && <div className="care-result" style={{ marginTop: 'var(--care-6)' }}>
+          <Tabla titulo="Ayuda con reservas" conteo={datos.real} />
+          <Tabla titulo="Ayuda con reservas: ejemplo" conteo={datos.demo} />
+          <p className="care-helper">No se guarda la IP, no se usan cookies y no se guarda nada de la reserva ni la ciudad de salida.</p>
         </div>}
       </main>
     </div>

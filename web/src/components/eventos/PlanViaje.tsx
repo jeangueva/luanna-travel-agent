@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Hotel, Plane } from "lucide-react";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "@/lib/afiliados";
 import { STAY22_AID, TP_MARKER } from "@/lib/config";
+import { contar } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { sumarDias } from "@/lib/fechas";
 
@@ -27,6 +28,13 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
 
   useEffect(() => { try { setOrigen(localStorage.getItem(ORIGEN_GUARDADO) ?? ""); } catch { /* Sin almacenamiento, se escribe de nuevo. */ } }, []);
 
+  // Lo que pasa dentro del mapa es de Stay22; desde fuera solo se sabe que alguien lo tocó.
+  useEffect(() => {
+    const alSalir = () => { if (document.activeElement?.tagName === "IFRAME") contar("mapa", e.slug); };
+    window.addEventListener("blur", alSalir);
+    return () => window.removeEventListener("blur", alSalir);
+  }, [e.slug]);
+
   function cargarAeropuertos() {
     if (pedidos.current) return;
     pedidos.current = true;
@@ -45,6 +53,7 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
     if (codigo === e.aeropuerto!.codigo) { setError("Ya estás en la ciudad de la competencia."); return; }
     setError("");
     try { localStorage.setItem(ORIGEN_GUARDADO, origen); } catch { /* Solo es una comodidad. */ }
+    contar("vuelos", e.slug);
     window.open(urlVuelos({ marker: TP_MARKER, origen: codigo, destino: e.aeropuerto!.codigo, ida: llegada, vuelta: salida, adultos: personas }), "_blank", "noopener");
   }
 
@@ -71,7 +80,7 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
         {fechasBien && <>
           {e.mapa !== null && <div className="care-map"><p className="care-map-loading">Cargando hoteles…</p><iframe title={`Hoteles cerca de ${e.nombre}`} src={urlStay22({ aid: STAY22_AID, ...(e.mapa === "ciudad" ? { direccion: `${e.ciudad}, ${e.pais}` } : e.mapa ?? { lat: e.lat, lng: e.lng }), checkin: llegada, checkout: salida, titulo: e.nombre, adultos: personas })} /></div>}
           {e.mapa !== null && (e.precision === "ciudad" || e.mapa === "ciudad") && <p className="care-helper">Mapa centrado en {e.ciudad}{e.precision === "ciudad" ? ": aún no tenemos la sede exacta" : ""}.</p>}
-          <a className="care-button care-button-secondary care-wide" href={urlHoteles({ aid: STAY22_AID, destino: `${e.ciudad}, ${e.pais}`, checkin: llegada, checkout: salida, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored">{e.mapa === null ? `Ver hoteles en ${e.ciudad}` : "Ver más hoteles"} <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</a>
+          <a className="care-button care-button-secondary care-wide" href={urlHoteles({ aid: STAY22_AID, destino: `${e.ciudad}, ${e.pais}`, checkin: llegada, checkout: salida, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored" onClick={() => contar("hoteles", e.slug)}>{e.mapa === null ? `Ver hoteles en ${e.ciudad}` : "Ver más hoteles"} <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</a>
         </>}
       </div>
 
