@@ -1,14 +1,8 @@
-import { NextResponse } from 'next/server'
 import {
   analizarTextoReservaDeterminista,
   type CasoAuditoria,
 } from '@/lib/auditor-engine'
-import {
-  esEmailValido,
-  guardarAuditoriaEnBoveda,
-  listarAuditoriasBoveda,
-} from '@/lib/auditor-store'
-import { enviarReporteAuditoria } from '@/lib/correo'
+import { guardarAuditoriaEnBoveda } from '@/lib/auditor-store'
 
 const SYSTEM_PROMPT = `Eres el motor forense de auditoría post-reserva de Luanna.
 Recibes el texto, imagen o documento PDF de una confirmación de hotel (Booking, Expedia, etc.) o un boleto aéreo (LATAM, Avianca, etc.).
@@ -48,17 +42,6 @@ function sanearContraPlantilla<T extends Record<string, unknown>>(entrada: unkno
   return out as Partial<T>
 }
 
-export async function GET(req: Request) {
-  const url = new URL(req.url)
-  const email = url.searchParams.get('email') ?? undefined
-  // Sin correo no hay a quién mostrarle: antes esto devolvía toda la bóveda a cualquiera.
-  if (!esEmailValido(email)) {
-    return NextResponse.json({ error: 'Falta el correo de la cuenta.' }, { status: 400 })
-  }
-  const resultado = await listarAuditoriasBoveda(email)
-  return NextResponse.json(resultado)
-}
-
 export async function POST(req: Request) {
   try {
     const body = (await req.json()) as {
@@ -66,17 +49,15 @@ export async function POST(req: Request) {
       archivoBase64?: string
       archivoMime?: string
       archivoNombre?: string
-      email?: string
     }
 
     const texto = (body.texto ?? '').trim()
     const archivoBase64 = (body.archivoBase64 ?? '').trim()
     const archivoMime = (body.archivoMime ?? '').trim() as MimeSoportado
     const archivoNombre = (body.archivoNombre ?? '').trim()
-    const email = (body.email ?? '').trim()
 
     if (!texto && !archivoBase64) {
-      return NextResponse.json(
+      return Response.json(
         { error: 'Pega el texto del voucher o adjunta tu archivo PDF / captura.' },
         { status: 400 }
       )
@@ -171,22 +152,13 @@ export async function POST(req: Request) {
       }
     }
 
-    const { persistidoEnNeon } = await guardarAuditoriaEnBoveda(casoFinal, email)
+    // La reserva se guarda sin dueño y esta ruta no envía correos: no hay forma de
+    // comprobar que un correo recibido aquí sea de quien lo escribe.
+    const { persistidoEnNeon } = await guardarAuditoriaEnBoveda(casoFinal)
 
-    let correoEnviado = false
-    if (esEmailValido(email)) {
-      const envio = await enviarReporteAuditoria(email, casoFinal)
-      correoEnviado = envio.enviado
-    }
-
-    return NextResponse.json({
-      caso: casoFinal,
-      motor,
-      persistidoEnNeon,
-      correoEnviado,
-    })
+    return Response.json({ caso: casoFinal, motor, persistidoEnNeon })
   } catch {
-    return NextResponse.json(
+    return Response.json(
       { error: 'No se pudo procesar la reserva.' },
       { status: 500 }
     )

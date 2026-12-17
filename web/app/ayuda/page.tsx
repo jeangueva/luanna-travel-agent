@@ -7,11 +7,11 @@ export const metadata: Metadata = { title: 'Ayuda' }
 export default function Page() {
   return (
     <div className="care">
-      <CareHeader simple />
+      <CareHeader volver />
       <main id="contenido" className="care-container">
         <div className="care-reading">
           <h1>Ayuda</h1>
-          <p>Qué hace Luanna, qué necesitas y qué depende de tu aerolínea o tu hotel.</p>
+          <p>Respuestas cortas a las dudas más comunes.</p>
           <Questions all />
           <section className="care-panel care-help-panel">
             <h2>¿Tienes otra duda?</h2>

@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown } from 'lucide-react'
+import { ArrowLeft, ChevronDown } from 'lucide-react'
 
 export const CONTACTO = 'hola@luanna.app'
 
@@ -6,18 +6,15 @@ export function Brand() {
   return <a className="care-brand" href="/" aria-label="Luanna, inicio">luanna</a>
 }
 
-/** Cabecera pública. `simple` deja solo la marca y el botón, para páginas de lectura. */
-export function CareHeader({ simple = false }: { simple?: boolean }) {
+/** Marca al centro. `volver` muestra el regreso a la lista, en las páginas interiores. */
+export function CareHeader({ volver = false }: { volver?: boolean }) {
   return (
     <header className="care-header">
       <a className="care-skip" href="#contenido">Saltar al contenido</a>
-      <div className="care-container care-header-inner">
+      <div className="care-container care-header-inner care-header-site">
+        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}</div>
         <Brand />
-        <nav className="care-nav" aria-label="Principal">
-          {!simple && <a className="care-nav-optional" href="/#como-funciona">Cómo funciona</a>}
-          <a className={simple ? undefined : 'care-nav-optional'} href="/ayuda">Ayuda</a>
-          <a className="care-button" href="/plataforma">Empezar <ArrowRight size={18} aria-hidden="true" /></a>
-        </nav>
+        <nav aria-label="Principal"><a className="care-pill" href="/ayuda">Ayuda</a></nav>
       </div>
     </header>
   )
@@ -32,7 +29,7 @@ export function CareFooter() {
           <a href="/ayuda">Ayuda</a>
           <a href="/privacidad">Privacidad</a>
           <a href="/terminos">Términos</a>
-          <a href="/integraciones">Para empresas</a>
+          <a href="/plataforma">¿Problemas con una reserva?</a>
         </nav>
       </div>
     </footer>
@@ -40,6 +37,16 @@ export function CareFooter() {
 }
 
 export const questions = [
+  ['¿Qué hace Luanna?', 'Reúne competencias deportivas y te ayuda a organizar el viaje: alojamiento cerca del evento y vuelos a esa ciudad.'],
+  ['¿Cuánto cuesta?', 'Nada. Si reservas un hotel o un vuelo desde nuestros enlaces, el sitio de reservas puede pagarnos una comisión. A ti no te cuesta más.'],
+  ['¿Puedo inscribirme en la competencia aquí?', 'No. La inscripción se hace en la web del evento; la enlazamos en cada página.'],
+  ['¿Las fechas son seguras?', 'Las tomamos de los organizadores y de calendarios deportivos, pero pueden cambiar. Confírmalas en la web del evento antes de pagar hotel o vuelo.'],
+  ['¿Ustedes eligen los hoteles?', 'No los hemos visitado. Te mostramos los que están cerca del evento, y tú comparas precio, opiniones y condiciones.'],
+  ['¿Quién me atiende si hay un problema con mi reserva?', 'El hotel, la aerolínea o el sitio donde pagaste. Si no sabes qué decirles, en "¿Problemas con una reserva?" te ayudamos a escribirles.'],
+  ['Falta una competencia, ¿la pueden agregar?', `Sí. Escríbenos a ${CONTACTO} con el nombre y la web del evento.`],
+] as const
+
+export const questionsReserva = [
   ['¿Qué hace Luanna por mí?', 'Lee tu reserva contigo, te la resume en palabras simples y te deja listo un mensaje para la aerolínea o el hotel. Tú lo revisas y lo envías.'],
   ['¿Me aseguran que me devuelven el dinero?', 'No. Eso lo decide la aerolínea o el hotel, según tu reserva y las normas de cada país. Lo que sí hacemos es ayudarte a pedirlo de forma clara.'],
   ['¿Cuánto cuesta?', 'Nada. No pedimos tarjeta. Si decides buscar otro alojamiento desde nuestros enlaces, el sitio de reservas puede pagarnos una comisión; a ti no te cuesta más.'],
@@ -48,10 +55,10 @@ export const questions = [
   ['¿Se guardan mis consultas?', 'Por ahora solo mientras tienes la página abierta. Si la recargas, la lista empieza de cero. Copia tu mensaje antes de salir.'],
 ] as const
 
-export function Questions({ all = false }: { all?: boolean }) {
+export function Questions({ all = false, lista = questions }: { all?: boolean; lista?: readonly (readonly [string, string])[] }) {
   return (
     <div className="care-faq">
-      {questions.slice(0, all ? undefined : 4).map(([q, a]) => (
+      {lista.slice(0, all ? undefined : 4).map(([q, a]) => (
         <details key={q}>
           <summary>{q}<ChevronDown size={20} aria-hidden="true" /></summary>
           <p>{a}</p>

@@ -1,4 +1,3 @@
-import { NextResponse } from 'next/server'
 import {
   listarHotelesActivosParaCron,
   marcarRevisionAuditoria,
@@ -15,12 +14,12 @@ export async function POST(req: Request) {
   // Cierra en falso: sin secreto configurado, el cron no corre (antes quedaba abierto a cualquiera).
   const secretEsperado = process.env.REVALIDATE_SECRET || ''
   if (!secretEsperado) {
-    return NextResponse.json({ error: 'REVALIDATE_SECRET no configurado' }, { status: 503 })
+    return Response.json({ error: 'REVALIDATE_SECRET no configurado' }, { status: 503 })
   }
   const authHeader = req.headers.get('authorization') ?? ''
   const tokenRecibido = authHeader.replace(/^Bearer\s+/i, '').trim()
   if (!iguales(tokenRecibido, secretEsperado)) {
-    return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+    return Response.json({ error: 'No autorizado' }, { status: 401 })
   }
 
   const activos = await listarHotelesActivosParaCron()
@@ -40,7 +39,7 @@ export async function POST(req: Request) {
     await marcarRevisionAuditoria(item.id)
   }
 
-  return NextResponse.json({
+  return Response.json({
     ok: true,
     revisados,
     alertasEnviadas,

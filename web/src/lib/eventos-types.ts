@@ -1,70 +1,73 @@
-export const CATEGORIAS = [
-  "triatlon",
-  "aguas_abiertas",
-  "maraton",
-  "ciclismo",
-] as const;
-
+/** Deportes del calendario, en el orden en que se muestran. */
+export const CATEGORIAS = ["running", "trail", "natacion", "ciclismo", "triatlon", "duatlon", "acuatlon", "acuabike", "hyrox"] as const;
 export type Categoria = (typeof CATEGORIAS)[number];
 
 export const ETIQUETA_CATEGORIA: Record<Categoria, string> = {
-  triatlon: "Triatlón",
-  aguas_abiertas: "Aguas abiertas",
-  maraton: "Maratón",
+  running: "Running",
+  trail: "Trail running",
+  natacion: "Natación",
   ciclismo: "Ciclismo",
+  triatlon: "Triatlón",
+  duatlon: "Duatlón",
+  acuatlon: "Acuatlón",
+  acuabike: "Acuabike",
+  hyrox: "HYROX",
 };
 
 export const DESCRIPCION_CATEGORIA: Record<Categoria, string> = {
-  triatlon:
-    "Dónde dormir a distancia caminable del box de transición, para cada triatlón del calendario.",
-  aguas_abiertas:
-    "Travesías en mar y lago, con el alojamiento más cercano a la línea de salida en la playa.",
-  maraton:
-    "Maratones, medias y trail: hoteles a pie del arco de partida y del punto de llegada.",
-  ciclismo:
-    "Granfondos y clásicas de ruta, con la logística de la salida neutralizada resuelta.",
+  running: "Carreras de calle: 10K, medias maratones y maratones.",
+  trail: "Carreras de montaña y ultras.",
+  natacion: "Travesías y competencias en aguas abiertas.",
+  ciclismo: "Granfondos, ruta y bici de montaña.",
+  triatlon: "Natación, bici y carrera, en todas las distancias.",
+  duatlon: "Carrera, bici y carrera.",
+  acuatlon: "Natación y carrera.",
+  acuabike: "Natación y bici.",
+  hyrox: "Carrera y estaciones de fuerza, bajo techo.",
 };
 
 export function esCategoria(value: string): value is Categoria {
   return (CATEGORIAS as readonly string[]).includes(value);
 }
 
-export interface Tramo {
-  tipo: "natacion" | "t1" | "ciclismo" | "t2" | "carrera";
-  nombre: string;
-  gpx_url: string | null;
-}
-
-export interface ClimaProyectado {
-  temp_min: number | null;
-  temp_max: number | null;
-  condicion: string | null;
-}
-
+/** Una fila de data/eventos.json. La genera scripts/importar-eventos.ts. */
 export interface Evento {
-  id: string;
   slug: string;
-  nombre_oficial: string;
+  nombre: string;
   categoria: Categoria;
   /** YYYY-MM-DD */
-  fecha_inicio: string;
-  ciudad_sede: string | null;
-  pais: string | null;
-  latitud_partida: number;
-  longitud_partida: number;
-  ruta_gpx_url: string | null;
-  clima_proyectado: ClimaProyectado | null;
-  fuente_url: string | null;
-  descripcion: string | null;
-  badges: string[];
-  tramos: Tramo[];
+  inicio: string;
+  fin: string;
+  ciudad: string;
+  pais: string;
+  iso: string;
+  lat: number;
+  lng: number;
+  /** 'sede' = punto del evento; 'ciudad' = centro de la ciudad, porque la fuente no da más. */
+  precision: "sede" | "ciudad";
+  /** Punto que acepta el mapa de Stay22, a pocos cientos de metros del real. "ciudad" = solo acepta el nombre de la ciudad. null = no hay mapa. Sin valor = el propio lat/lng. */
+  mapa?: { lat: number; lng: number } | "ciudad" | null;
+  aeropuerto: { codigo: string; nombre: string; km: number } | null;
+  fuente: string;
+  url: string;
 }
 
-/** Colores de trazado por tramo, compartidos entre el mapa y su leyenda. */
-export const COLOR_TRAMO: Record<Tramo["tipo"], string> = {
-  natacion: "#0ea5e9",
-  t1: "#a3a3a3",
-  ciclismo: "#FF4500",
-  t2: "#a3a3a3",
-  carrera: "#16a34a",
-};
+/** Sitios a los que puede enlazar cada fuente. El calendario se publica sin revisión humana. */
+const SITIOS = new Map<string, string[]>(Object.entries({
+  "Finisher Data": ["finisherdata.com"],
+  HYROX: ["hyrox.com"],
+  "UTMB World Series": ["utmb.world", "wser.org"],
+  GFNY: ["gfny.com"],
+  "Worlds Marathons": ["worldsmarathons.com"],
+  Oceanman: ["oceanmanswim.com"],
+  "World Triathlon": ["triathlon.org"],
+  "Publicado en prensa": ["ironman.com"],
+}));
+export function enlacePermitido(url: unknown, fuente: string): boolean {
+  try {
+    const u = new URL(String(url));
+    return u.protocol === "https:" && !u.username && !u.port && (SITIOS.get(fuente) ?? []).some((d) => u.hostname === d || u.hostname.endsWith(`.${d}`));
+  } catch { return false; }
+}
+/** Letras, números y puntuación corriente: ni etiquetas, ni enlaces, ni caracteres invisibles. */
+export const textoSano = (t: unknown): t is string => typeof t === "string" && t.length > 1 && t.length <= 120 && /^[\p{L}\p{M}\p{N} .,:;'’"“”&+\-–—()/!¡°º#]+$/u.test(t) && !/https?:|www\./i.test(t);

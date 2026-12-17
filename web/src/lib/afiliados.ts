@@ -8,13 +8,14 @@ import { sumarDias } from "./fechas";
 export const NOCHES_ANTES = 1;
 export const NOCHES_DESPUES = 1;
 
-export function ventanaEstadia(fechaEvento: string): {
-  checkin: string;
-  checkout: string;
-} {
+/** Hay eventos que duran una semana o más, pero cada persona compite uno o dos días. */
+const DIAS_MAXIMOS = 3;
+
+export function ventanaEstadia(inicio: string, fin = inicio): { checkin: string; checkout: string } {
+  const tope = sumarDias(inicio, DIAS_MAXIMOS - 1);
   return {
-    checkin: sumarDias(fechaEvento, -NOCHES_ANTES),
-    checkout: sumarDias(fechaEvento, NOCHES_DESPUES),
+    checkin: sumarDias(inicio, -NOCHES_ANTES),
+    checkout: sumarDias(fin < tope ? fin : tope, NOCHES_DESPUES),
   };
 }
 
@@ -25,52 +26,41 @@ export function ventanaEstadia(fechaEvento: string): {
  */
 export function urlStay22(args: {
   aid: string;
-  lat: number;
-  lng: number;
+  lat?: number;
+  lng?: number;
+  /** En vez de un punto, cuando Stay22 solo reconoce la ciudad. */
+  direccion?: string;
   checkin: string;
   checkout: string;
   titulo?: string;
+  adultos?: number;
 }): string {
   const url = new URL("https://www.stay22.com/embed/gm");
   url.searchParams.set("aid", args.aid);
-  url.searchParams.set("lat", String(args.lat));
-  url.searchParams.set("lng", String(args.lng));
+  if (args.direccion) url.searchParams.set("address", args.direccion);
+  else { url.searchParams.set("lat", String(args.lat)); url.searchParams.set("lng", String(args.lng)); }
   url.searchParams.set("checkin", args.checkin);
   url.searchParams.set("checkout", args.checkout);
-  url.searchParams.set("maincolor", "FF4500");
+  url.searchParams.set("maincolor", "3B2116");
   url.searchParams.set("hidebranding", "true");
   url.searchParams.set("zoom", "14");
+  if (args.adultos) url.searchParams.set("adults", String(args.adultos));
   if (args.titulo) url.searchParams.set("venue", args.titulo);
   return url.toString();
 }
 
 /**
- * Enlace de hoteles de respaldo, con la misma forma que ya usa el worker de
- * WhatsApp (`buildHotelSearchUrl` en workers/src/tools.ts): tp.media/r con
- * p=4115 envolviendo una búsqueda de Hotellook. Se muestra cuando Stay22 no
- * está configurado, para que la página nunca quede sin ruta de conversión.
+ * Búsqueda de hoteles en Booking a través de Stay22, que la abre con la ciudad,
+ * las fechas y nuestro ID. Reemplaza a Hotellook, cerrado en octubre de 2025.
  */
-export function urlHotelesFallback(args: {
-  marker: string;
-  ciudad: string;
-  checkin: string;
-  checkout: string;
-  adultos?: number;
-}): string {
-  const inner = new URL("https://search.hotellook.com/");
-  inner.searchParams.set("destination", args.ciudad);
-  inner.searchParams.set("checkIn", args.checkin);
-  inner.searchParams.set("checkOut", args.checkout);
-  inner.searchParams.set("adults", String(args.adultos ?? 2));
-  inner.searchParams.set("currency", "usd");
-
-  const wrapped = new URL("https://tp.media/r");
-  wrapped.searchParams.set("marker", args.marker);
-  wrapped.searchParams.set("trs", "");
-  wrapped.searchParams.set("p", "4115");
-  wrapped.searchParams.set("u", inner.toString());
-  wrapped.searchParams.set("campaign_id", "101");
-  return wrapped.toString();
+export function urlHoteles(args: { aid: string; destino: string; checkin: string; checkout: string; adultos?: number }): string {
+  const url = new URL("https://www.stay22.com/allez/booking");
+  url.searchParams.set("aid", args.aid);
+  url.searchParams.set("address", args.destino);
+  url.searchParams.set("checkin", args.checkin);
+  url.searchParams.set("checkout", args.checkout);
+  url.searchParams.set("adults", String(args.adultos ?? 2));
+  return url.toString();
 }
 
 /**

@@ -1,71 +1,26 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import TarjetaEvento from "@/components/eventos/TarjetaEvento";
-import { listarPorCategoria } from "@/lib/eventos";
-import {
-  CATEGORIAS,
-  DESCRIPCION_CATEGORIA,
-  ETIQUETA_CATEGORIA,
-  esCategoria,
-} from "@/lib/eventos-types";
+import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { PaginaCalendario } from "@/components/eventos/PaginaCalendario";
 import { SITE_URL } from "@/lib/config";
+import { calendario, proximos } from "@/lib/eventos";
+import { DESCRIPCION_CATEGORIA, ETIQUETA_CATEGORIA, esCategoria } from "@/lib/eventos-types";
 
 export const revalidate = 3600;
+type Props = { params: Promise<{ categoria: string }> };
+/** Direcciones de la primera versión del calendario. */
+const ANTES: Record<string, string> = { maraton: "running", aguas_abiertas: "natacion" };
 
-export function generateStaticParams() {
-  return CATEGORIAS.map((categoria) => ({ categoria }));
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { categoria: c } = await params;
+  if (!esCategoria(c)) return {};
+  return { title: `${ETIQUETA_CATEGORIA[c]}: próximas competencias`, description: `${DESCRIPCION_CATEGORIA[c]} Con hoteles cerca y vuelos a cada ciudad.`, alternates: { canonical: `${SITE_URL}/eventos/${c}` } };
 }
 
-// Las cuatro categorías son un conjunto cerrado: cualquier otra ruta es un 404,
-// no una página generada bajo demanda.
-export const dynamicParams = false;
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ categoria: string }>;
-}): Promise<Metadata> {
-  const { categoria } = await params;
-  if (!esCategoria(categoria)) return {};
-  return {
-    title: {
-      absolute: `${ETIQUETA_CATEGORIA[categoria]} — calendario y alojamiento | Luanna`,
-    },
-    description: DESCRIPCION_CATEGORIA[categoria],
-    alternates: { canonical: `${SITE_URL}/eventos/${categoria}` },
-  };
-}
-
-export default async function CategoriaPage({
-  params,
-}: {
-  params: Promise<{ categoria: string }>;
-}) {
-  const { categoria } = await params;
-  if (!esCategoria(categoria)) notFound();
-
-  const eventos = await listarPorCategoria(categoria);
-
-  return (
-    <main className="mx-auto max-w-6xl px-4 py-12 md:px-6">
-      <h1 className="font-display text-4xl md:text-5xl">
-        {ETIQUETA_CATEGORIA[categoria]}
-      </h1>
-      <p className="mt-3 max-w-2xl text-luanna-muted">
-        {DESCRIPCION_CATEGORIA[categoria]}
-      </p>
-
-      {eventos.length === 0 ? (
-        <p className="mt-10 text-luanna-muted">
-          Sin eventos publicados en esta categoría por ahora.
-        </p>
-      ) : (
-        <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {eventos.map((e) => (
-            <TarjetaEvento key={e.id} evento={e} />
-          ))}
-        </ul>
-      )}
-    </main>
-  );
+export default async function Page({ params }: Props) {
+  const { categoria: c } = await params;
+  if (ANTES[c]) permanentRedirect(`/eventos/${ANTES[c]}`);
+  if (!esCategoria(c)) notFound();
+  // Temporal: la dirección vuelve a servir cuando haya fechas de ese deporte.
+  if (!proximos(await calendario(), undefined, c).length) redirect("/");
+  return <PaginaCalendario titulo={ETIQUETA_CATEGORIA[c]} deporte={c} />;
 }

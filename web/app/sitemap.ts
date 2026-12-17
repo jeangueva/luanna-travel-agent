@@ -1,29 +1,17 @@
-import type { MetadataRoute } from 'next'
-import { listarPublicados } from '@/lib/eventos'
-import { CATEGORIAS } from '@/lib/eventos-types'
-import { SITE_URL } from '@/lib/config'
+import type { MetadataRoute } from "next";
+import { SITE_URL } from "@/lib/config";
+import { calendario, proximos } from "@/lib/eventos";
 
-export const revalidate = 3600
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const eventos = await listarPublicados(5000)
-
+  const eventos = proximos(await calendario());
+  // Los deportes sin fechas no se anuncian a los buscadores hasta que tengan alguna.
+  const deportes = [...new Set(eventos.map((e) => e.categoria))];
   return [
-    { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1.0 },
-    { url: `${SITE_URL}/ayuda`, changeFrequency: 'monthly', priority: 0.7 },
-    { url: `${SITE_URL}/integraciones`, changeFrequency: 'weekly', priority: 0.85 },
-    { url: `${SITE_URL}/eventos`, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/privacidad`, changeFrequency: 'monthly', priority: 0.4 },
-    { url: `${SITE_URL}/terminos`, changeFrequency: 'monthly', priority: 0.4 },
-    ...CATEGORIAS.map((c) => ({
-      url: `${SITE_URL}/eventos/${c}`,
-      changeFrequency: 'daily' as const,
-      priority: 0.8,
-    })),
-    ...eventos.map((e) => ({
-      url: `${SITE_URL}/eventos/${e.categoria}/${e.slug}`,
-      changeFrequency: 'weekly' as const,
-      priority: 0.7,
-    })),
-  ]
+    { url: `${SITE_URL}/`, changeFrequency: "daily", priority: 1 },
+    ...deportes.map((c) => ({ url: `${SITE_URL}/eventos/${c}`, changeFrequency: "daily" as const, priority: 0.8 })),
+    ...eventos.map((e) => ({ url: `${SITE_URL}/eventos/${e.categoria}/${e.slug}`, changeFrequency: "weekly" as const, priority: 0.7 })),
+    ...["ayuda", "privacidad", "terminos"].map((p) => ({ url: `${SITE_URL}/${p}`, changeFrequency: "monthly" as const, priority: 0.4 })),
+  ];
 }

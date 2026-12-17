@@ -1,133 +1,59 @@
-import { neon } from "@neondatabase/serverless";
-import {
-  esCategoria,
-  type Categoria,
-  type Evento,
-  type Tramo,
-} from "./eventos-types";
+import incluidos from "../../data/eventos.json";
+import { enlacePermitido, esCategoria, textoSano, type Categoria, type Evento } from "./eventos-types";
 
 /**
- * `DATABASE_URL` llega por dos caminos que terminan en el mismo lugar: los
- * archivos .env que vinext carga durante el build (prerender de
- * generateStaticParams) y, en runtime, el secreto de Workers — workerd puebla
- * `process.env` con vars y secrets cuando `nodejs_compat` está activo, que es
- * el caso de web/wrangler.jsonc. Por eso no hace falta un binding aparte.
+ * El calendario vive en GitHub (web/data/eventos.json, rama main). Una tarea
+ * diaria lo actualiza y el sitio lo lee de ahí, así que no hace falta desplegar
+ * para ver fechas nuevas. Si GitHub no responde o el archivo llega mal, se usa
+ * la copia incluida en el último despliegue.
  */
-function databaseUrl(): string | null {
-  return process.env.DATABASE_URL ?? null;
+const ORIGEN = "https://raw.githubusercontent.com/jeangueva/luanna-travel-agent/main/web/data/eventos.json";
+const VIGENCIA_MS = 30 * 60_000;
+const MINIMO = 50;
+
+const FECHA = /^20\d\d-\d\d-\d\d$/;
+function esEvento(x: unknown): x is Evento {
+  const e = x as Evento;
+  return Boolean(e) && typeof e === "object" && typeof e.categoria === "string" && esCategoria(e.categoria)
+    && /^[a-z0-9-]+$/.test(e.slug) && FECHA.test(e.inicio) && FECHA.test(e.fin) && e.fin >= e.inicio
+    && [e.nombre, e.ciudad, e.pais].every(textoSano) && /^[A-Z]{2}$/.test(e.iso)
+    && Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180 && enlacePermitido(e.url, e.fuente)
+    && (!e.mapa || e.mapa === "ciudad" || (Math.abs(e.mapa.lat - e.lat) < 0.05 && Math.abs(e.mapa.lng - e.lng) < 0.05))
+    && (e.aeropuerto === null || (/^[A-Z]{3}$/.test(e.aeropuerto?.codigo) && textoSano(e.aeropuerto.nombre)));
 }
 
-/**
- * El driver de Neon materializa una columna DATE como objeto `Date`, no como
- * texto: `String(fecha)` devuelve "Fri Nov 07 2026 00:00:00 GMT-0500", cuyo
- * `.slice(0, 10)` es "Fri Nov 0". Las consultas ya piden `to_char(...)` para
- * que llegue como texto ISO; esto es la red de seguridad por si alguna futura
- * consulta olvida el cast.
- */
-export function aFechaISO(valor: unknown): string {
-  if (valor instanceof Date) {
-    const mm = String(valor.getMonth() + 1).padStart(2, "0");
-    const dd = String(valor.getDate()).padStart(2, "0");
-    return `${valor.getFullYear()}-${mm}-${dd}`;
-  }
-  return String(valor).slice(0, 10);
+/** Descarta filas mal formadas; si quedan muy pocas, el archivo entero no es de fiar. */
+export function validarCalendario(datos: unknown): Evento[] {
+  const filas = Array.isArray(datos) ? datos.filter(esEvento) : [];
+  if (filas.length < MINIMO) throw new Error(`Calendario con solo ${filas.length} eventos válidos`);
+  return filas;
 }
 
-function toEvento(row: Record<string, unknown>): Evento | null {
-  const categoria = String(row.categoria ?? "");
-  if (!esCategoria(categoria)) return null;
-  return {
-    id: String(row.id),
-    slug: String(row.slug),
-    nombre_oficial: String(row.nombre_oficial),
-    categoria: categoria as Categoria,
-    fecha_inicio: aFechaISO(row.fecha_inicio),
-    ciudad_sede: (row.ciudad_sede as string | null) ?? null,
-    pais: (row.pais as string | null) ?? null,
-    latitud_partida: Number(row.latitud_partida),
-    longitud_partida: Number(row.longitud_partida),
-    ruta_gpx_url: (row.ruta_gpx_url as string | null) ?? null,
-    clima_proyectado: (row.clima_proyectado as Evento["clima_proyectado"]) ?? null,
-    fuente_url: (row.fuente_url as string | null) ?? null,
-    descripcion: (row.descripcion as string | null) ?? null,
-    badges: Array.isArray(row.badges) ? (row.badges as string[]) : [],
-    tramos: Array.isArray(row.tramos) ? (row.tramos as Tramo[]) : [],
-  };
-}
+let memoria: { filas: Evento[]; hasta: number } | null = null;
 
-// `to_char` en vez de la columna cruda: DATE describe un día civil, y dejar
-// que el driver lo convierta a Date arrastra la zona horaria del proceso a un
-// dato que no tiene hora.
-const COLUMNAS = `id, slug, nombre_oficial, categoria,
-  to_char(fecha_inicio, 'YYYY-MM-DD') AS fecha_inicio, ciudad_sede,
-  pais, latitud_partida, longitud_partida, ruta_gpx_url, clima_proyectado,
-  fuente_url, descripcion, badges, tramos`;
-
-/**
- * Sin DATABASE_URL la plataforma devuelve listas vacías en vez de reventar: el
- * build tiene que pasar antes de que existan las credenciales, y una página de
- * categoría sin eventos es un estado legítimo, no un error 500.
- */
-async function consultar(
-  fn: (sql: ReturnType<typeof neon>) => Promise<unknown[]>,
-): Promise<Evento[]> {
-  const url = databaseUrl();
-  if (!url) return [];
+export async function calendario(): Promise<Evento[]> {
+  if (memoria && memoria.hasta > Date.now()) return memoria.filas;
+  let filas: Evento[], ms = VIGENCIA_MS;
   try {
-    const rows = await fn(neon(url));
-    return (rows as Record<string, unknown>[])
-      .map(toEvento)
-      .filter((e): e is Evento => e !== null);
-  } catch (err) {
-    console.error("[eventos] consulta falló", err);
-    return [];
+    const r = await fetch(ORIGEN, { signal: AbortSignal.timeout(4000), next: { revalidate: 1800 } } as RequestInit);
+    if (!r.ok) throw new Error(`GitHub respondió ${r.status}`);
+    filas = validarCalendario(await r.json());
+  } catch (e) {
+    console.warn("calendario:", e instanceof Error ? e.message : e);
+    filas = memoria?.filas ?? (incluidos as Evento[]);
+    ms = 5 * 60_000; // Se reintenta pronto, pero no en cada visita.
   }
+  memoria = { filas, hasta: Date.now() + ms };
+  return filas;
 }
 
-/** Solo eventos futuros: una carrera que ya ocurrió no resuelve ninguna logística. */
-export function listarPublicados(limite = 500): Promise<Evento[]> {
-  return consultar(
-    (sql) =>
-      sql`SELECT ${sql.unsafe(COLUMNAS)} FROM eventos_deportivos
-          WHERE estado_publicacion = 'published' AND fecha_inicio >= CURRENT_DATE
-          ORDER BY fecha_inicio ASC LIMIT ${limite}` as Promise<unknown[]>,
-  );
+export const hoyISO = () => new Date().toISOString().slice(0, 10);
+
+/** Solo lo que aún no empieza, de lo más próximo a lo más lejano. */
+export function proximos(lista: Evento[], hoy = hoyISO(), categoria?: Categoria): Evento[] {
+  return lista.filter((e) => e.inicio >= hoy && (!categoria || e.categoria === categoria));
 }
 
-export function listarPorCategoria(
-  categoria: Categoria,
-  limite = 200,
-): Promise<Evento[]> {
-  return consultar(
-    (sql) =>
-      sql`SELECT ${sql.unsafe(COLUMNAS)} FROM eventos_deportivos
-          WHERE estado_publicacion = 'published'
-            AND categoria = ${categoria}
-            AND fecha_inicio >= CURRENT_DATE
-          ORDER BY fecha_inicio ASC LIMIT ${limite}` as Promise<unknown[]>,
-  );
-}
-
-export async function obtenerEvento(
-  categoria: Categoria,
-  slug: string,
-): Promise<Evento | null> {
-  const filas = await consultar(
-    (sql) =>
-      sql`SELECT ${sql.unsafe(COLUMNAS)} FROM eventos_deportivos
-          WHERE estado_publicacion = 'published'
-            AND categoria = ${categoria}
-            AND slug = ${slug}
-          LIMIT 1` as Promise<unknown[]>,
-  );
-  return filas[0] ?? null;
-}
-
-/** Otros eventos de la misma categoría, para enlazado interno. */
-export async function relacionados(
-  evento: Evento,
-  limite = 3,
-): Promise<Evento[]> {
-  const todos = await listarPorCategoria(evento.categoria, limite + 1);
-  return todos.filter((e) => e.slug !== evento.slug).slice(0, limite);
+export function obtenerEvento(lista: Evento[], categoria: string, slug: string): Evento | null {
+  return lista.find((e) => e.slug === slug && e.categoria === categoria) ?? null;
 }

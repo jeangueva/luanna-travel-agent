@@ -1,0 +1,653 @@
+{
+ "CL:Pucón": {
+  "lat": -39.27312,
+  "lng": -71.97776
+ },
+ "CL:Pucón, Chile": {
+  "lat": -39.27312,
+  "lng": -71.97776
+ },
+ "PE:Lima": {
+  "lat": -12.04598,
+  "lng": -77.03059
+ },
+ "PE:Playa Agua Dulce, Chorrillos, Perú": {
+  "lat": -12.16233,
+  "lng": -77.02695
+ },
+ "CL:Antofagasta": {
+  "lat": -23.64637,
+  "lng": -70.398
+ },
+ "CL:Antofagasta, Chile": {
+  "lat": -23.64637,
+  "lng": -70.398
+ },
+ "AE:Dubai": {
+  "lat": 25.07428,
+  "lng": 55.18856
+ },
+ "AR:Córdoba": {
+  "lat": -31.41669,
+  "lng": -64.18342
+ },
+ "TH:Krabi": {
+  "lat": 8.11117,
+  "lng": 99.10973
+ },
+ "MV:Maafushi": {
+  "lat": 3.94116,
+  "lng": 73.49001
+ },
+ "CY:Ayia Napa": {
+  "lat": 34.98932,
+  "lng": 33.9962
+ },
+ "PH:Panglao": {
+  "lat": 9.57919,
+  "lng": 123.74526
+ },
+ "PH:Panglao, Bohol": {
+  "lat": 9.57919,
+  "lng": 123.74526
+ },
+ "IT:Cattolica": {
+  "lat": 43.96399,
+  "lng": 12.74415
+ },
+ "ES:Santa Pola": {
+  "lat": 38.19236,
+  "lng": -0.55555
+ },
+ "TW:Magong": {
+  "lat": 23.56638,
+  "lng": 119.57849
+ },
+ "IT:Orta San Giulio": {
+  "lat": 45.79808,
+  "lng": 8.40695
+ },
+ "GR:Vouliagmeni": {
+  "lat": 37.81396,
+  "lng": 23.78214
+ },
+ "MY:Kota Kinabalu": {
+  "lat": 5.97801,
+  "lng": 116.0729
+ },
+ "ES:Gijón": {
+  "lat": 43.54494,
+  "lng": -5.66275
+ },
+ "MT:Għadira Bay": {
+  "lat": 35.97077,
+  "lng": 14.35364
+ },
+ "PE:Sauce": {
+  "lat": -6.70933,
+  "lng": -76.21256
+ },
+ "PE:Sauce, San Martín, Perú": {
+  "lat": -6.70933,
+  "lng": -76.21256
+ },
+ "PE:Kuélap": {
+  "lat": -6.41736,
+  "lng": -77.92391
+ },
+ "PE:Tingo Nuevo, Amazonas, Perú": {
+  "lat": -6.37316,
+  "lng": -77.91008
+ },
+ "PE:Lima, Perú": {
+  "lat": -12.04598,
+  "lng": -77.03059
+ },
+ "PE:Punta Hermosa": {
+  "lat": -12.33268,
+  "lng": -76.8257
+ },
+ "PE:Punta Hermosa, Lima, Perú": {
+  "lat": -12.33268,
+  "lng": -76.8257
+ },
+ "PE:Barranca": {
+  "lat": -10.70653,
+  "lng": -77.67479
+ },
+ "PE:Barranca, Perú": {
+  "lat": -10.70653,
+  "lng": -77.67479
+ },
+ "PE:Rioja": {
+  "lat": -5.8798,
+  "lng": -77.42765
+ },
+ "PE:Rioja, San Martín, Perú": {
+  "lat": -5.8798,
+  "lng": -77.42765
+ },
+ "EC:Cuenca": {
+  "lat": -2.89741,
+  "lng": -79.00417
+ },
+ "EC:Cuenca, Ecuador": {
+  "lat": -2.89741,
+  "lng": -79.00417
+ },
+ "FR:París": {
+  "lat": 48.8535,
+  "lng": 2.34839
+ },
+ "BE:Gante": {
+  "lat": 51.05383,
+  "lng": 3.72501
+ },
+ "CA:Vancouver": {
+  "lat": 49.26087,
+  "lng": -123.11395
+ },
+ "FI:Helsinki": {
+  "lat": 60.16662,
+  "lng": 24.94354
+ },
+ "IN:Noida": {
+  "lat": 28.57063,
+  "lng": 77.32721
+ },
+ "GB:Manchester": {
+  "lat": 53.44246,
+  "lng": -2.23245
+ },
+ "JP:Osaka": {
+  "lat": 34.69376,
+  "lng": 135.50145
+ },
+ "NL:Amsterdam": {
+  "lat": 52.37308,
+  "lng": 4.89245
+ },
+ "IT:Verona": {
+  "lat": 45.4425,
+  "lng": 10.98574
+ },
+ "FR:Toulouse": {
+  "lat": 43.60446,
+  "lng": 1.44424
+ },
+ "NZ:Auckland": {
+  "lat": -36.85209,
+  "lng": 174.76318
+ },
+ "ES:Bilbao": {
+  "lat": 43.263,
+  "lng": -2.935
+ },
+ "TH:Bangkok": {
+  "lat": 13.75249,
+  "lng": 100.49351
+ },
+ "US:Chicago": {
+  "lat": 41.87556,
+  "lng": -87.62442
+ },
+ "CH:Basel": {
+  "lat": 47.55811,
+  "lng": 7.58783
+ },
+ "MX:Cancún": {
+  "lat": 21.15275,
+  "lng": -86.84258
+ },
+ "MX:Malecón Tajamar, Cancún": {
+  "lat": 21.14718,
+  "lng": -86.81445
+ },
+ "PL:Katowice": {
+  "lat": 50.21373,
+  "lng": 19.00588
+ },
+ "AT:Viena": {
+  "lat": 48.20835,
+  "lng": 16.3725
+ },
+ "US:Phoenix": {
+  "lat": 33.44844,
+  "lng": -112.07414
+ },
+ "CN:Shanghai": {
+  "lat": 31.23127,
+  "lng": 121.47002
+ },
+ "BE:Mechelen": {
+  "lat": 51.02814,
+  "lng": 4.48035
+ },
+ "VN:Hanoi": {
+  "lat": 21.02833,
+  "lng": 105.85404
+ },
+ "CL:Santiago": {
+  "lat": -33.4377,
+  "lng": -70.65107
+ },
+ "GB:Glasgow": {
+  "lat": 55.86115,
+  "lng": -4.25017
+ },
+ "TW:Taipei": {
+  "lat": 25.03752,
+  "lng": 121.56368
+ },
+ "US:Las Vegas": {
+  "lat": 36.16743,
+  "lng": -115.14841
+ },
+ "ES:Madrid": {
+  "lat": 40.41678,
+  "lng": -3.70351
+ },
+ "MX:Guadalajara": {
+  "lat": 20.67845,
+  "lng": -103.33569
+ },
+ "MX:Expo Guadalajara": {
+  "lat": 20.65311,
+  "lng": -103.39146
+ },
+ "AR:Buenos Aires": {
+  "lat": -34.60956,
+  "lng": -58.38879
+ },
+ "AR:La Rural, Buenos Aires": {
+  "lat": -33.90284,
+  "lng": -60.53358
+ },
+ "DK:Copenhague": {
+  "lat": 55.68672,
+  "lng": 12.57007
+ },
+ "ZA:Ciudad del Cabo": {
+  "lat": -33.92883,
+  "lng": 18.41722
+ },
+ "US:Miami Beach": {
+  "lat": 25.79292,
+  "lng": -80.1353
+ },
+ "AU:Brisbane": {
+  "lat": -27.46896,
+  "lng": 153.0235
+ },
+ "NL:Rotterdam": {
+  "lat": 51.92444,
+  "lng": 4.47775
+ },
+ "US:Houston": {
+  "lat": 29.75894,
+  "lng": -95.3677
+ },
+ "IT:Bari": {
+  "lat": 41.12578,
+  "lng": 16.86203
+ },
+ "PL:Varsovia": {
+  "lat": 52.23196,
+  "lng": 21.00672
+ },
+ "DE:Colonia": {
+  "lat": 50.93836,
+  "lng": 6.95997
+ },
+ "ES:Málaga": {
+  "lat": 36.76479,
+  "lng": -4.4422
+ },
+ "JP:Nagoya": {
+  "lat": 35.1851,
+  "lng": 136.89984
+ },
+ "MX:Monterrey": {
+  "lat": 25.6802,
+  "lng": -100.31526
+ },
+ "MX:Cintermex, Monterrey": {
+  "lat": 25.67859,
+  "lng": -100.28813
+ },
+ "CA:Ottawa": {
+  "lat": 45.42088,
+  "lng": -75.69011
+ },
+ "US:Atlanta": {
+  "lat": 33.75447,
+  "lng": -84.38982
+ },
+ "GB:Londres": {
+  "lat": 51.50745,
+  "lng": -0.12777
+ },
+ "PL:Cracovia": {
+  "lat": 50.06195,
+  "lng": 19.93686
+ },
+ "US:Minneapolis": {
+  "lat": 44.9773,
+  "lng": -93.26547
+ },
+ "BR:São Paulo": {
+  "lat": -23.55065,
+  "lng": -46.63338
+ },
+ "FR:Lyon": {
+  "lat": 45.75781,
+  "lng": 4.83201
+ },
+ "KR:Incheon": {
+  "lat": 37.456,
+  "lng": 126.7052
+ },
+ "US:San Diego": {
+  "lat": 32.71571,
+  "lng": -117.16383
+ },
+ "IN:Bengaluru": {
+  "lat": 12.97679,
+  "lng": 77.59008
+ },
+ "GB:Cardiff": {
+  "lat": 51.48165,
+  "lng": -3.17919
+ },
+ "US:Portland": {
+  "lat": 45.52025,
+  "lng": -122.67419
+ },
+ "US:Portland, Oregon": {
+  "lat": 45.52025,
+  "lng": -122.67419
+ },
+ "MX:León": {
+  "lat": 21.12196,
+  "lng": -101.68298
+ },
+ "MX:León, Guanajuato": {
+  "lat": 21.12196,
+  "lng": -101.68298
+ },
+ "IT:Rímini": {
+  "lat": 43.94654,
+  "lng": 12.63075
+ },
+ "LV:Riga": {
+  "lat": 56.9494,
+  "lng": 24.10518
+ },
+ "US:Nueva York": {
+  "lat": 40.71273,
+  "lng": -74.00602
+ },
+ "UY:Punta del Este": {
+  "lat": -34.96323,
+  "lng": -54.944
+ },
+ "US:Miami": {
+  "lat": 25.77416,
+  "lng": -80.1936
+ },
+ "US:Ventura": {
+  "lat": 34.44582,
+  "lng": -119.07794
+ },
+ "US:Ventura, California": {
+  "lat": 34.44582,
+  "lng": -119.07794
+ },
+ "US:Walnut Creek": {
+  "lat": 37.90207,
+  "lng": -122.06187
+ },
+ "CO:Villavicencio": {
+  "lat": 4.11146,
+  "lng": -73.49678
+ },
+ "FR:Villard-de-Lans": {
+  "lat": 45.07062,
+  "lng": 5.55127
+ },
+ "FR:Lourdes": {
+  "lat": 43.09409,
+  "lng": -0.0465
+ },
+ "CO:Cali": {
+  "lat": 3.41084,
+  "lng": -76.58121
+ },
+ "DK:Nyborg": {
+  "lat": 55.30983,
+  "lng": 10.79766
+ },
+ "DE:Bremen": {
+  "lat": 53.07582,
+  "lng": 8.80716
+ },
+ "US:Cambridge": {
+  "lat": 42.36563,
+  "lng": -71.104
+ },
+ "US:Cambridge, Maryland": {
+  "lat": 38.57005,
+  "lng": -76.07727
+ },
+ "PY:Asunción": {
+  "lat": -25.28005,
+  "lng": -57.63438
+ },
+ "PY:Avenida Costanera, Asunción, Paraguay, Asunción": {
+  "lat": -25.26969,
+  "lng": -57.61297
+ },
+ "CO:Bogotá": {
+  "lat": 4.65338,
+  "lng": -74.08363
+ },
+ "CO:Simón Bolívar Park, Bogotá": {
+  "lat": 4.65875,
+  "lng": -74.09413
+ },
+ "BR:São João da Boa Vista": {
+  "lat": -21.96871,
+  "lng": -46.79692
+ },
+ "BR:São João da Boa Vista, São João da Boa Vista": {
+  "lat": -21.96871,
+  "lng": -46.79692
+ },
+ "GT:Antigua Guatemala": {
+  "lat": 14.55678,
+  "lng": -90.73373
+ },
+ "EC:Guayaquil": {
+  "lat": -2.19006,
+  "lng": -79.88687
+ },
+ "PE:Vilcabamba": {
+  "lat": -13.12037,
+  "lng": -72.97675
+ },
+ "CO:Carrera 42 #9, Cali, Valle del Cauca, Colombia, Cali": {
+  "lat": 3.44746,
+  "lng": -76.49803
+ },
+ "BO:La Paz": {
+  "lat": -16.49555,
+  "lng": -68.13362
+ },
+ "CL:Plaza de la Constitución, Santiago": {
+  "lat": -33.44153,
+  "lng": -70.65413
+ },
+ "MX:Puerto Vallarta": {
+  "lat": 20.64072,
+  "lng": -105.22031
+ },
+ "BR:Porto Alegre": {
+  "lat": -30.10092,
+  "lng": -51.18879
+ },
+ "BR:Porto Alegre,br, Porto Alegre": {
+  "lat": -30.0325,
+  "lng": -51.23038
+ },
+ "BR:Brasília": {
+  "lat": -15.79399,
+  "lng": -47.8828
+ },
+ "BR:Esplanada dos Ministérios - Brasília, DF, Brasil, Brasília": {
+  "lat": -15.79834,
+  "lng": -47.87555
+ },
+ "MX:Monumento a los niños heroes, Guadalajara": {
+  "lat": 20.66626,
+  "lng": -103.39299
+ },
+ "BR:Florianópolis": {
+  "lat": -27.5973,
+  "lng": -48.54961
+ },
+ "BR:Florianópolis,br, Florianópolis": {
+  "lat": -27.5972,
+  "lng": -48.54948
+ },
+ "CL:Magallanes y la Antártica Chilena": {
+  "lat": -53.35275,
+  "lng": -71.55478
+ },
+ "CL:Torres del Paine": {
+  "lat": -51.08272,
+  "lng": -72.92545
+ },
+ "BR:Rio de Janeiro": {
+  "lat": -22.93815,
+  "lng": -43.46384
+ },
+ "BR:Praia de São Conrado, Rio de Janeiro": {
+  "lat": -23.00059,
+  "lng": -43.26879
+ },
+ "BR:Aterro do Flamengo., Rio de Janeiro": {
+  "lat": -22.92761,
+  "lng": -43.17185
+ },
+ "BR:Museu do Futebol, São Paulo": {
+  "lat": -23.54742,
+  "lng": -46.66547
+ },
+ "BR:Salvador": {
+  "lat": -12.98225,
+  "lng": -38.48128
+ },
+ "PE:Cusco": {
+  "lat": -13.51709,
+  "lng": -71.97854
+ },
+ "CL:Valparaíso": {
+  "lat": -33.04585,
+  "lng": -71.61967
+ },
+ "JP:Tokyo": {
+  "lat": 35.67686,
+  "lng": 139.76389
+ },
+ "NL:Olympic Stadium, Amsterdam": {
+  "lat": 52.34344,
+  "lng": 4.85405
+ },
+ "ES:Museo del Prado, Madrid": {
+  "lat": 40.41379,
+  "lng": -3.69204
+ },
+ "ES:Valencia": {
+  "lat": 39.46971,
+  "lng": -0.37634
+ },
+ "ES:Valencia,es, Valencia": {
+  "lat": 39.46971,
+  "lng": -0.37634
+ },
+ "IT:Lazio": {
+  "lat": 41.98016,
+  "lng": 12.7668
+ },
+ "US:Grant Park, Chicago": {
+  "lat": 41.88273,
+  "lng": -87.61873
+ },
+ "US:Hopkinton": {
+  "lat": 42.22889,
+  "lng": -71.51964
+ },
+ "US: American Airlines Arena, 601 Biscayne Blvd., Miami, FL 33131, Miami": {
+  "lat": 25.78136,
+  "lng": -80.18794
+ },
+ "US:New York": {
+  "lat": 40.71273,
+  "lng": -74.00602
+ },
+ "US:Staten Island, New York": {
+  "lat": 40.58346,
+  "lng": -74.1496
+ },
+ "AU:Milsons Point": {
+  "lat": -33.84713,
+  "lng": 151.21152
+ },
+ "AU:Bradfield Park, Milsons Point": {
+  "lat": -33.84891,
+  "lng": 151.21257
+ },
+ "HK:Hong Kong": {
+  "lat": 22.28183,
+  "lng": 114.15828
+ },
+ "MX:Malecón Tajamar, Avenida Rambla Fonatur, Hotel Zone, Cancún, Q Roo, Mexico, Cancún": null,
+ "EC:Puente 5 de Junio, Guayaquil, Ecuador, Guayaquil": null,
+ "PE:Vilcabamba District 08720, Peru, Vilcabamba": null,
+ "PE:San Isidro, Lima": {
+  "lat": -12.0979,
+  "lng": -77.03537
+ },
+ "BO:Plaza del Bicentenario, Av. Villazón, La Paz, Bolivia, La Paz": null,
+ "MX:Puerto Magico, Boulevard Francisco Medina Ascencio, Zona Hotelera Norte, Puerto Vallarta, Jalisco, Mexico, Puerto Vallarta": null,
+ "CL:Porteria Rio Serrano, Torres del Paine": null,
+ "BR:Praia de Placafor, State of Bahia, Brazil, Salvador": null,
+ "PE:Ollantaytambo": {
+  "lat": -13.25865,
+  "lng": -72.2636
+ },
+ "CL:Hanga Roa": {
+  "lat": -27.14812,
+  "lng": -109.42734
+ },
+ "JP:Tokio": {
+  "lat": 35.67686,
+  "lng": 139.76389
+ },
+ "IT:Roma": {
+  "lat": 41.89332,
+  "lng": 12.48293
+ },
+ "US:Boston": {
+  "lat": 42.35883,
+  "lng": -71.05783
+ },
+ "US:Copley Square, Boston": {
+  "lat": 42.34998,
+  "lng": -71.07654
+ },
+ "AU:Sídney": {
+  "lat": -33.86984,
+  "lng": 151.20828
+ }
+}

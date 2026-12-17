@@ -1,4 +1,4 @@
-import { urlHotelesFallback, urlStay22, urlVuelos } from './afiliados'
+import { urlHoteles, urlStay22, urlVuelos } from './afiliados'
 import {
   STAY22_AID,
   TP_MARKER,
@@ -57,7 +57,7 @@ export interface CasoAuditoriaHotel {
   limiteCancelacionGratuita: string
   precioPagadoUsd: number
   tarifaMayoristaDetectadaUsd: number
-  proveedorMayorista: 'Stay22 Geo-Rate' | 'Travelpayouts / Hotellook' | 'LiteAPI Net'
+  proveedorMayorista: 'Stay22 Geo-Rate' | 'Travelpayouts' | 'LiteAPI Net'
   ahorroNetoViajeroUsd: number
   comisionDirectaLuannaUsd: number
   alternativaCercanaNombre: string
@@ -327,7 +327,7 @@ export const CASOS_AUDITORIA_DEMO: CasoAuditoria[] = [
     limiteCancelacionGratuita: '2026-12-16',
     precioPagadoUsd: 895,
     tarifaMayoristaDetectadaUsd: 670,
-    proveedorMayorista: 'Travelpayouts / Hotellook',
+    proveedorMayorista: 'Travelpayouts',
     ahorroNetoViajeroUsd: 225,
     comisionDirectaLuannaUsd: 81,
     alternativaCercanaNombre: 'Estelar Milla de Oro (a 190 m)',
@@ -380,12 +380,11 @@ export function construirEnlaceRebookingAfiliado(caso: CasoAuditoriaHotel): {
   urlMapaStay22: string
   plataformaDestino: string
 } {
-  const markerEfectivo = TP_MARKER || 'luanna_audit_direct'
   const aidEfectivo = STAY22_AID || 'luanna_audit'
 
-  const urlReservaDirecta = urlHotelesFallback({
-    marker: markerEfectivo,
-    ciudad: `${caso.hotelNombre} ${caso.ciudad}`,
+  const urlReservaDirecta = urlHoteles({
+    aid: aidEfectivo,
+    destino: `${caso.hotelNombre} ${caso.ciudad}`,
     checkin: caso.checkin,
     checkout: caso.checkout,
     adultos: 2,
@@ -403,7 +402,7 @@ export function construirEnlaceRebookingAfiliado(caso: CasoAuditoriaHotel): {
   return {
     urlReservaDirecta,
     urlMapaStay22,
-    plataformaDestino: STAY22_AID ? 'Stay22 + Hotellook Mayorista' : 'Hotellook / Travelpayouts',
+    plataformaDestino: 'Stay22',
   }
 }
 

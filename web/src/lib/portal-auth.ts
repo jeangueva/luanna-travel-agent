@@ -1,8 +1,7 @@
-import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHmac, createHash, timingSafeEqual } from 'node:crypto'
 
 export const COOKIE_PORTAL = 'luanna_admin'
 export const DURACION_SESION = 60 * 60 * 24 * 14
-export const DURACION_ENLACE = 60 * 20
 /** Sujeto de la sesión: 'admin' (clave del servidor) o el id de una cuenta. */
 export type Sujeto = 'admin' | string
 
@@ -57,13 +56,3 @@ export function cookieSesion(request: Request, valor: string): string {
 export function mismoOrigen(request: Request): boolean {
   return request.headers.get('origin') === new URL(request.url).origin
 }
-
-export function normalizarEmail(valor: unknown): string | null {
-  if (typeof valor !== 'string') return null
-  const email = valor.trim().toLowerCase()
-  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) ? email : null
-}
-
-export const nuevoToken = () => randomBytes(32).toString('base64url')
-export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
-export const esToken = (t: unknown): t is string => typeof t === 'string' && /^[A-Za-z0-9_-]{43}$/.test(t)
