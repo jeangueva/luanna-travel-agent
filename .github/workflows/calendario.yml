@@ -19,7 +19,7 @@ jobs:
   probar:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: web
@@ -35,7 +35,7 @@ jobs:
   actualizar:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     permissions:
       contents: write # Solo para guardar los datos del calendario.
     defaults:
@@ -53,7 +53,7 @@ jobs:
       - run: npm test
       - name: Guardar los datos en main
         run: |
-          git add data/eventos.json data/geocache.json data/mapas.json public/aeropuertos.json
+          git add data/eventos.json data/geocache.json data/mapas.json data/sedes.json public/aeropuertos.json
           git diff --cached --quiet && { echo "Sin cambios hoy."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

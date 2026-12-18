@@ -66,7 +66,11 @@ const SITIOS = new Map<string, string[]>(Object.entries({
   "Worlds Marathons": ["worldsmarathons.com"],
   Oceanman: ["oceanmanswim.com"],
   "World Triathlon": ["triathlon.org"],
-  "Publicado en prensa": ["ironman.com"],
+  "L'Étape": ["letapeseries.com", "letapeczech.cz", "letapedutourdefrance.com"],
+  XTERRA: ["xterraplanet.com"],
+  "Publicado en prensa": ["ironman.com", "elnuevodia.com", "ntn24.com", "record.com.mx", "verdesmares.com.br"],
+  // Agregadas a mano después de comprobar la fecha en la web del organizador.
+  "Sitio oficial": ["maratondebuenosaires.com", "maratonmedellin.com", "maratonaoficialdebh.com.br", "mediamaratondelsol.com", "prefeitura.poa.br"],
 }));
 export function enlacePermitido(url: unknown, fuente: string): boolean {
   try {

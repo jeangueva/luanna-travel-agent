@@ -661,5 +661,457 @@
  "DE:Berlín": {
   "lat": 52.51739,
   "lng": 13.39513
+ },
+ "MX:Mérida": {
+  "lat": 20.96708,
+  "lng": -89.62374
+ },
+ "MX:Monumento a la Patria, Mérida": {
+  "lat": 20.98963,
+  "lng": -89.61674
+ },
+ "VE:Caracas": {
+  "lat": 10.50609,
+  "lng": -66.9146
+ },
+ "PR:Coamo": null,
+ "BR:Fortaleza": {
+  "lat": -3.79322,
+  "lng": -38.52804
+ },
+ "CO:Barrancabermeja": {
+  "lat": 7.06733,
+  "lng": -73.85256
+ },
+ "BR:Belo Horizonte": {
+  "lat": -19.92273,
+  "lng": -43.94509
+ },
+ "BR:Parque Municipal, Belo Horizonte": {
+  "lat": -19.95825,
+  "lng": -43.93028
+ },
+ "BR:Goiânia": {
+  "lat": -16.64325,
+  "lng": -49.26564
+ },
+ "CR:Las Catalinas": {
+  "lat": 10.48147,
+  "lng": -85.78561
+ },
+ "BR:Estádio Beira-Rio, Porto Alegre": {
+  "lat": -30.06549,
+  "lng": -51.23492
+ },
+ "CO:Medellín": {
+  "lat": 6.26973,
+  "lng": -75.60256
+ },
+ "AR:Avenida Figueroa Alcorta y Dorrego, Buenos Aires": null,
+ "sede:FR:1 Place de la Porte de Versailles, 75015 Paris": {
+  "lat": 48.83246,
+  "lng": 2.28785
+ },
+ "sede:BE:Flanders Expo, Maaltekouter 1, 9051 Gent, Belgium": {
+  "lat": 51.02682,
+  "lng": 3.69202
+ },
+ "sede:CA:1055 Canada Pl Vancouver, BC V6C 0C3": {
+  "lat": 49.28891,
+  "lng": -123.11608
+ },
+ "sede:FI:Messukeskus Helsinki - Expo and Convention Centre, Messuaukio 1 street, ZIP - 00520, Helsinki, Finland": null,
+ "sede:FI:Messukeskus Helsinki, Helsinki": {
+  "lat": 60.2039,
+  "lng": 24.93633
+ },
+ "sede:HK:Asiaworld-Expo, 1 Airport Expo Blvd, Chek Lap Kok, Hong Kong": null,
+ "sede:HK:Asiaworld-Expo, Hong Kong": {
+  "lat": 22.32125,
+  "lng": 113.94297
+ },
+ "sede:IN:IEML (India Expo Mart), Knowledge Park II, Greater Noida, Uttar Pradesh": null,
+ "sede:IN:IEML (India Expo Mart), Noida": null,
+ "sede:IN:Knowledge Park II, Noida": null,
+ "sede:GB:Manchester Central Convention Complex, Windmill Street, M2 3GX": {
+  "lat": 53.47638,
+  "lng": -2.24711
+ },
+ "sede:JP:INTEX Osaka, Suminoe-ku, Osaka, Osaka Prefecture, Japan": {
+  "lat": 34.63726,
+  "lng": 135.42001
+ },
+ "sede:NL:Europaplein 24, 1078 GZ Amsterdam": {
+  "lat": 52.34123,
+  "lng": 4.88991
+ },
+ "sede:IT:Fiera di Verona - Viale del Lavoro, 8, 37135, Verona (VR)": {
+  "lat": 45.41718,
+  "lng": 10.9801
+ },
+ "sede:FR:MEETT Parc des Expositions - Av. Concorde, 31840 Toulouse": null,
+ "sede:FR:MEETT Parc des Expositions, Toulouse": null,
+ "sede:FR:Av. Concorde, Toulouse": null,
+ "sede:NZ:Auckland Showgrounds - 217 Green Lane West, Epsom, Auckland 1051, New Zealand": null,
+ "sede:NZ:Auckland Showgrounds, Auckland": {
+  "lat": -36.89141,
+  "lng": 174.78232
+ },
+ "sede:ES:Azkue Kalea, 1, 48902 San Vicente de Barakaldo, Bizkaia": null,
+ "sede:ES:Azkue Kalea, Bilbao": {
+  "lat": 43.28795,
+  "lng": -2.9902
+ },
+ "sede:TH:Bangkok International Trade & Exhibition Centre - 88 Debaratna Rd, Bang Na Tai, Bang Na, Bangkok 10260, Thailand": null,
+ "sede:TH:Bangkok International Trade & Exhibition Centre, Bangkok": {
+  "lat": 13.6698,
+  "lng": 100.60854
+ },
+ "sede:US:600 E Grand Ave, Chicago, IL 60611": {
+  "lat": 41.89206,
+  "lng": -87.60029
+ },
+ "sede:CH:Messe Basel, Messeplatz 10, 4005 Basel, Switzerland": null,
+ "sede:CH:Messe Basel, Basel": {
+  "lat": 47.56431,
+  "lng": 7.59972
+ },
+ "sede:MX:Av. Rbla. Fonatur, Zona Hotelera, 77500 Cancún, Q.R., México": null,
+ "sede:MX:Av. Rbla. Fonatur, Cancún": null,
+ "sede:MX:Zona Hotelera, Cancún": null,
+ "sede:PL:International Congress Centre, Plac Sławika i Antalla 1 40-163 Katowice, Poland": null,
+ "sede:PL:International Congress Centre, Katowice": {
+  "lat": 50.26625,
+  "lng": 19.02762
+ },
+ "sede:AT:Vienna Congress and Convention Center, Hall A, Trabrennstraße 7, 1020 Vienna, Austria": null,
+ "sede:AT:Vienna Congress and Convention Center, Viena": null,
+ "sede:AT:Hall A, Viena": null,
+ "sede:US:1 Cardinals Drive, Glendale, Arizona, USA": {
+  "lat": 33.5278,
+  "lng": -112.26267
+ },
+ "sede:CN:No. 1099 Guozhan Road, Pudong New Area, Shanghai, China": null,
+ "sede:CN:No. 1099 Guozhan Road, Shanghai": null,
+ "sede:CN:Pudong New Area, Shanghai": {
+  "lat": 31.24078,
+  "lng": 121.59197
+ },
+ "sede:BE:Plattebeekstraat 1, 2800 Mechelen, Belgium": {
+  "lat": 51.02778,
+  "lng": 4.49985
+ },
+ "sede:VN:Vietnam Exposition Center, Tu Lien Bridge Road, Dong Hoi Commune, Dong Anh District, Hanoi, Vietnam": null,
+ "sede:VN:Vietnam Exposition Center, Hanoi": null,
+ "sede:VN:Tu Lien Bridge Road, Hanoi": null,
+ "sede:GB:Scottish Event Campus (SEC), Exhibition Way, Glasgow G3 8YW": null,
+ "sede:GB:Scottish Event Campus (SEC), Glasgow": null,
+ "sede:GB:Exhibition Way, Glasgow": null,
+ "sede:TW:Taipei Nangang Exhibition Centre, Hall 1, No.1, Jingmao 2nd Rd., Nangang District, Taipei City 11568, Taiwan": null,
+ "sede:TW:Taipei Nangang Exhibition Centre, Taipei": null,
+ "sede:TW:Hall 1, Taipei": null,
+ "sede:US:3150 Paradise Rd, Las Vegas, NV 89109": {
+  "lat": 36.13102,
+  "lng": -115.15018
+ },
+ "sede:ES:Av. del Partenón, 5, Barajas, 28042 Madrid": {
+  "lat": 40.46749,
+  "lng": -3.61937
+ },
+ "sede:MX:Av. Mariano Otero 1499, Verde Valle, 44550 Guadalajara, Jal., México": null,
+ "sede:MX:Av. Mariano Otero 1499, Guadalajara": null,
+ "sede:MX:Verde Valle, Guadalajara": null,
+ "sede:AR:Av. Sarmiento 2704, C1425 Cdad. Autónoma de Buenos Aires, Argentina": null,
+ "sede:AR:Av. Sarmiento 2704, Buenos Aires": null,
+ "sede:AR:C1425 Cdad. Autónoma de Buenos Aires, Buenos Aires": null,
+ "sede:DK:Bella Center, Center Blvd. 5, 2300 København, Denmark": null,
+ "sede:DK:Bella Center, Copenhague": null,
+ "sede:DK:Center Blvd. 5, Copenhague": null,
+ "sede:ZA:Convention Square, 1 Lower long street, Cape Town City Centre, Cape Town, 8001": null,
+ "sede:ZA:Convention Square, Ciudad del Cabo": {
+  "lat": -33.91536,
+  "lng": 18.42637
+ },
+ "sede:US:1901 Convention Ctr Dr, Miami Beach, FL 33139, USA": {
+  "lat": 25.79553,
+  "lng": -80.13352
+ },
+ "sede:AU:Brisbane Convention & Exhibition Centre, Merivale St, South Brisbane QLD 4101": null,
+ "sede:AU:Brisbane Convention & Exhibition Centre, Brisbane": null,
+ "sede:AU:Merivale St, Brisbane": null,
+ "sede:NL:Ahoyweg 10, 3084 BA Rotterdam, Netherlands": {
+  "lat": 51.8833,
+  "lng": 4.48837
+ },
+ "sede:US:NRG Park, 1 Fannin St, Houston, TX 77054, USA": null,
+ "sede:US:NRG Park, Houston": {
+  "lat": 29.68428,
+  "lng": -95.40943
+ },
+ "sede:IT:Nuova Fiera del Levante": null,
+ "sede:IT:Nuova Fiera del Levante, Bari": null,
+ "sede:PL:Orlen Narodowy, Prince Józef Poniatowski Avenue 1, Warsaw, 03-901, Poland": null,
+ "sede:PL:Orlen Narodowy, Varsovia": {
+  "lat": 52.23977,
+  "lng": 21.04544
+ },
+ "sede:FR:3 Avenue Winston-Churchill, 75008, Paris": null,
+ "sede:FR:3 Avenue Winston-Churchill, París": null,
+ "sede:FR:75008, París": null,
+ "sede:DE:Koelnmesse/FIBO, Messeplatz 1, Hall 10.1. - Entrance East, 50679 Cologne, Germany": null,
+ "sede:DE:Koelnmesse/FIBO, Colonia": null,
+ "sede:DE:Messeplatz 1, Colonia": {
+  "lat": 50.94827,
+  "lng": 6.98394
+ },
+ "sede:ES:Palacio de Ferias y Congresos, Av. de José Ortega y Gasset, 201, Cruz de Humilladero, 29006 Málaga": {
+  "lat": 36.70605,
+  "lng": -4.45983
+ },
+ "sede:JP:Port Messe Nagoya Exhibition Hall - 3 Chome-2-1 Kinjofuto, Minato Ward, Nagoya, Aichi 455-0848, Japan": null,
+ "sede:JP:Port Messe Nagoya Exhibition Hall, Nagoya": null,
+ "sede:JP:3 Chome-2-1 Kinjofuto, Nagoya": null,
+ "sede:FI:Helsinki Expo and Convention Centre, Messuaukio 1, 00520 Helsinki, Finland": null,
+ "sede:FI:Helsinki Expo and Convention Centre, Helsinki": null,
+ "sede:FI:Messuaukio 1, Helsinki": {
+  "lat": 60.20295,
+  "lng": 24.93644
+ },
+ "sede:MX:Av Fundidora 501, Obrera, 64010 Monterrey, N.L., México": null,
+ "sede:MX:Av Fundidora 501, Monterrey": null,
+ "sede:MX:Obrera, Monterrey": {
+  "lat": 25.67782,
+  "lng": -100.29375
+ },
+ "sede:US:285 Andrew Young International Blvd NW, Atlanta, GA 30313": null,
+ "sede:US:285 Andrew Young International Blvd NW, Atlanta": null,
+ "sede:GB:Olympia London, Hammersmith Road, London, W14 8UX": {
+  "lat": 51.49314,
+  "lng": -0.20871
+ },
+ "sede:PL:EXPO Kraków, Galicyjska 9 street, 31-586 Kraków, Poland": null,
+ "sede:PL:EXPO Kraków, Cracovia": {
+  "lat": 50.05974,
+  "lng": 20.00945
+ },
+ "sede:US:401 Chicago Ave, Minneapolis, MN 55415, USA": {
+  "lat": 44.97362,
+  "lng": -93.25747
+ },
+ "sede:FR:Bd de l'Europe, 69680 Chassieu": null,
+ "sede:FR:Bd de l'Europe, Lyon": null,
+ "sede:FR:69680 Chassieu, Lyon": null,
+ "sede:KR:Songdo Convensia Convention Center - South Korea, Incheon, Yeonsu-gu, Songdo-dong, Central-ro, 123 컨벤시아 M01": null,
+ "sede:KR:Songdo Convensia Convention Center, Incheon": null,
+ "sede:KR:South Korea, Incheon": null,
+ "sede:US:111 Harbor Dr, San Diego, CA 92101, USA": {
+  "lat": 32.70638,
+  "lng": -117.16193
+ },
+ "sede:SG:Singapore National Stadium, 1 Stadium Dr, Singapore 397629": null,
+ "sede:SG:Singapore National Stadium, Singapur": {
+  "lat": 1.30209,
+  "lng": 103.87633
+ },
+ "sede:IN:Bangalore International Exhibition Centre (BIEC) Hall 4 BIEC, 10th Mile, Tumkur Road 562162 Bengaluru": null,
+ "sede:IN:Bangalore International Exhibition Centre (BIEC) Hall 4 BIEC, Bengaluru": null,
+ "sede:IN:10th Mile, Bengaluru": null,
+ "sede:GB:Principality Stadium, Westgate St, Cardiff, CF10 1NS": null,
+ "sede:GB:Principality Stadium, Cardiff": {
+  "lat": 51.47825,
+  "lng": -3.18263
+ },
+ "sede:US:777 NE Martin Luther King Jr Blvd, Portland, OR 97232": {
+  "lat": 45.52758,
+  "lng": -122.6622
+ },
+ "sede:DE:Berlin - Tempelhof Airport, Platz der Luftbrücke 5, 12101 Berlin, Germany": null,
+ "sede:DE:Tempelhof Airport, Berlín": {
+  "lat": 52.4736,
+  "lng": 13.4017
+ },
+ "sede:MX:Blvd. Adolfo López Mateos esquina Boulevard Francisco Villa s/n, Oriental, 37510 León de los Aldama, Gto.": null,
+ "sede:MX:Blvd. Adolfo López Mateos esquina Boulevard Francisco Villa s/n, León": null,
+ "sede:MX:Oriental, León": null,
+ "sede:IT:Fiera di Rimini, Via Costantino il Grande, 47921, Rimini (RN)": {
+  "lat": 44.0724,
+  "lng": 12.52642
+ },
+ "sede:LV:Ķīpsala International Exhibition Centre Ķīpsalas iela 8, Kurzemes rajons, Rīga, LV-1048, Latvia": null,
+ "sede:LV:Ķīpsala International Exhibition Centre Ķīpsalas iela 8, Riga": null,
+ "sede:LV:Kurzemes rajons, Riga": null,
+ "TR:Marmaris": {
+  "lat": 36.85225,
+  "lng": 28.27427
+ },
+ "NO:Trondheim": {
+  "lat": 63.43045,
+  "lng": 10.39521
+ },
+ "PL:Zakopane": {
+  "lat": 49.29691,
+  "lng": 19.95048
+ },
+ "SI:Kranj": {
+  "lat": 46.24329,
+  "lng": 14.35494
+ },
+ "BR:Campos do Jordão": {
+  "lat": -22.69299,
+  "lng": -45.51849
+ },
+ "ES:Tinajo, Lanzarote": null,
+ "ES:Club La Santa, Tinajo": {
+  "lat": 29.11981,
+  "lng": -13.6499
+ },
+ "CL:Valdivia": {
+  "lat": -39.81413,
+  "lng": -73.24599
+ },
+ "JP:Tokyo Station": {
+  "lat": 35.6806,
+  "lng": 139.76497
+ },
+ "IT:Via dei Fori Imperiali, Roma": {
+  "lat": 41.89184,
+  "lng": 12.48965
+ },
+ "US:Tavern on the Green, New York": {
+  "lat": 40.7722,
+  "lng": -73.9776
+ },
+ "BR:Avenida Paulista, São Paulo": {
+  "lat": -23.55609,
+  "lng": -46.66227
+ },
+ "BR:Manaus": {
+  "lat": -3.13163,
+  "lng": -59.9825
+ },
+ "BR:Arena da Amazônia, Manaus": {
+  "lat": -3.08311,
+  "lng": -60.02801
+ },
+ "MX:Aguascalientes": {
+  "lat": 21.88049,
+  "lng": -102.29672
+ },
+ "MX:Avenida Manuel Gómez Morín, Héroes, Aguascalientes, Ags., México, Aguascalientes": null,
+ "BR:Tijucas do Sul": {
+  "lat": -25.92734,
+  "lng": -49.17927
+ },
+ "PR:Coamo, Puerto Rico": {
+  "lat": 18.09607,
+  "lng": -66.35358
+ },
+ "CL:Casablanca, Valparaíso": {
+  "lat": -33.32059,
+  "lng": -71.41008
+ },
+ "GR:Esparta": {
+  "lat": 37.07445,
+  "lng": 22.43018
+ },
+ "GR:Sparta": {
+  "lat": 37.08111,
+  "lng": 22.42485
+ },
+ "BR:Cunha": {
+  "lat": -23.07753,
+  "lng": -44.95674
+ },
+ "CZ:Pardubice": {
+  "lat": 50.03858,
+  "lng": 15.77914
+ },
+ "CZ:Praga": {
+  "lat": 50.08747,
+  "lng": 14.42125
+ },
+ "CZ:Praha": {
+  "lat": 50.08747,
+  "lng": 14.42125
+ },
+ "BR:Serra Negra": {
+  "lat": -22.61265,
+  "lng": -46.69999
+ },
+ "FR:Alpe d'Huez": {
+  "lat": 45.0924,
+  "lng": 6.06994
+ },
+ "SK:Bratislava": {
+  "lat": 48.1435,
+  "lng": 17.10829
+ },
+ "CN:Shanghai New International Expo Centre": {
+  "lat": 31.21185,
+  "lng": 121.56349
+ },
+ "MX:Poliforum León": {
+  "lat": 21.11206,
+  "lng": -101.65542
+ },
+ "AR:La Rural, Palermo, Buenos Aires": {
+  "lat": -34.5784,
+  "lng": -58.42083
+ },
+ "IN:India Expo Mart, Greater Noida": {
+  "lat": 28.46149,
+  "lng": 77.49989
+ },
+ "FR:MEETT, Aussonne": {
+  "lat": 43.66563,
+  "lng": 1.35389
+ },
+ "AT:Messe Wien": {
+  "lat": 48.21505,
+  "lng": 16.40992
+ },
+ "GB:Scottish Event Campus, Glasgow": {
+  "lat": 55.86072,
+  "lng": -4.28802
+ },
+ "AU:Brisbane Convention & Exhibition Centre": {
+  "lat": -27.47638,
+  "lng": 153.0183
+ },
+ "IT:Fiera del Levante, Bari": {
+  "lat": 41.13566,
+  "lng": 16.83898
+ },
+ "US:Georgia World Congress Center": {
+  "lat": 33.76077,
+  "lng": -84.40125
+ },
+ "FR:Eurexpo Lyon": {
+  "lat": 45.73025,
+  "lng": 4.95131
+ },
+ "KR:Songdo Convensia": {
+  "lat": 37.38878,
+  "lng": 126.64674
+ },
+ "IN:Bangalore International Exhibition Centre": {
+  "lat": 13.06033,
+  "lng": 77.47474
+ },
+ "LV:Ķīpsalas iela 8, Rīga": {
+  "lat": 56.95502,
+  "lng": 24.07947
+ },
+ "TW:Taipei Nangang Exhibition Center": {
+  "lat": 25.05526,
+  "lng": 121.61788
+ },
+ "DK:Bella Center": {
+  "lat": 55.63807,
+  "lng": 12.58293
+ },
+ "BR:Parque Municipal, Centro, Belo Horizonte": {
+  "lat": -19.9237,
+  "lng": -43.93366
  }
 }

@@ -89,5 +89,10 @@
  "miami-marathon": "running",
  "new-york-city-marathon": "running",
  "new-york-city-half-marathon": "running",
- "sydney-marathon": "running"
+ "sydney-marathon": "running",
+ "maratona-internacional-de-floripa": "running",
+ "corrida-internacional-de-sao-silvestre": "running",
+ "maratona-de-manaus": "running",
+ "maraton-aguascalientes": "running",
+ "ultramaratona-dos-perdidos": "trail"
 }

@@ -6,6 +6,7 @@ import { claveAdmin, COOKIE_PORTAL, sujetoDeSesion } from '@/lib/portal-auth'
 import { NOMBRE_PASO, PASOS } from '@/lib/medicion'
 import { resumenPasos, type Conteo } from '@/lib/medicion-store'
 import { resumenClics, type ResumenClics } from '@/lib/clics-store'
+import { contarAvisos } from '@/lib/avisos-store'
 import { calendario } from '@/lib/eventos'
 
 export const dynamic = 'force-dynamic'
@@ -38,7 +39,7 @@ function Tabla({ titulo, conteo }: { titulo: string; conteo: Conteo }) {
 
 function Calendario({ r, nombres }: { r: ResumenClics; nombres: Map<string, string> }) {
   const t = r.total
-  const filas: [string, number][] = [['Entraron a la lista', t.portada], ['Abrieron una competencia', t.ver], ['Tocaron el mapa de hoteles', t.mapa], ['Fueron a ver más hoteles', t.hoteles], ['Fueron a buscar vuelos', t.vuelos], ['Fueron a inscribirse o ver detalles', t.web]]
+  const filas: [string, number][] = [['Entraron a la lista', t.portada], ['Abrieron una competencia', t.ver], ['Tocaron el mapa de hoteles', t.mapa], ['Fueron a ver más hoteles', t.hoteles], ['Fueron a buscar vuelos', t.vuelos], ['Fueron a inscribirse o ver detalles', t.web], ['Pidieron avisos', t.avisame], ['Invitaron a su grupo', t.compartir]]
   return (
     <>
       <section className="care-panel">
@@ -60,10 +61,12 @@ export default async function Page() {
   let fallo = false
   let clics: ResumenClics | null = null
   let falloClics = false
+  let avisos: Awaited<ReturnType<typeof contarAvisos>> | null = null
   let nombres = new Map<string, string>()
   if (esAdmin) {
     try { datos = await resumenPasos(30) } catch { fallo = true }
     try { clics = await resumenClics(30); nombres = new Map((await calendario()).map(e => [e.slug, e.nombre])) } catch { falloClics = true }
+    try { avisos = await contarAvisos() } catch { /* Falta la migración 007. */ }
   }
 
   return (
@@ -77,6 +80,11 @@ export default async function Page() {
         {!esAdmin && <EntrarNumeros configurado={Boolean(secret)} />}
         {falloClics && <p className="care-error" role="alert">Falta aplicar la migración 006_calendario_clics.sql para ver las competencias.</p>}
         {clics && <div className="care-result"><Calendario r={clics} nombres={nombres} /></div>}
+        {esAdmin && !avisos && <p className="care-error" role="alert">Falta aplicar la migración 007_calendario_avisos.sql para ver los avisos.</p>}
+        {avisos && <section className="care-panel" style={{ marginTop: 'var(--care-6)' }}>
+          <h2>Esperan avisos</h2>
+          {avisos.length ? <div className="care-table-wrap"><table className="care-table"><thead><tr><th scope="col">Competencia</th><th scope="col">Personas</th></tr></thead><tbody>{avisos.map(a => <tr key={a.slug}><th scope="row">{nombres.get(a.slug) ?? a.slug}</th><td>{a.n}</td></tr>)}</tbody></table></div> : <p>Aún nadie.</p>}
+        </section>}
         {fallo && <p className="care-error" role="alert">Falta aplicar la migración 005_care_pasos.sql para ver la ayuda con reservas.</p>}
         {datos && <div className="care-result" style={{ marginTop: 'var(--care-6)' }}>
           <Tabla titulo="Ayuda con reservas" conteo={datos.real} />

@@ -21,13 +21,22 @@ Si una fuente falla se conservan sus eventos anteriores. Los avisos "sin ciudad 
 | HYROX | HYROX | automática |
 | UTMB World Series | Trail | automática |
 | GFNY | Ciclismo | automática |
+| L'Étape by Tour de France | Ciclismo | automática, solo las que ya tienen fecha |
 | Worlds Marathons | Running | automática, solo las de `data/worlds-marathons.json` |
-| Oceanman, World Triathlon, IRONMAN y sueltos | Natación, triatlón | a mano, en `data/manual.json` |
+| Oceanman, World Triathlon, IRONMAN, XTERRA y sueltos | Varios | a mano, en `data/manual.json` |
 
-Solo se toman datos de hecho (nombre, fecha, lugar, enlace) y siempre se enlaza a la fuente; nunca textos ni imágenes. No se usan Finishers (sus términos prohíben extraer el calendario), Ahotu (bloquea el acceso) ni la web de IRONMAN (bloquea consultas automáticas).
+Solo se toman datos de hecho (nombre, fecha, lugar, enlace) y siempre se enlaza a la fuente; nunca textos ni imágenes. No se usan Finishers (sus términos prohíben extraer el calendario), Ahotu (bloquea el acceso), Asdeporte y RunChile (sus términos no permiten copiar el contenido) ni la web de IRONMAN (bloquea consultas automáticas).
 
 Ubicación: OpenStreetMap (Nominatim), con caché en `data/geocache.json`. Aeropuertos: OurAirports.
-`precision: "ciudad"` significa que la fuente no da la sede exacta; la página lo avisa.
+`precision: "ciudad"` significa que la fuente no da la sede exacta; la página lo avisa. En HYROX se lee la dirección que publica cada evento y se guarda en `data/sedes.json`.
+
+## Avisos por correo
+
+`/api/avisos` guarda correo y competencia (migración `007_calendario_avisos.sql`) y manda un correo para confirmar. La tarea que cada 6 horas llama a `/api/auditar/cron` envía las novedades, entre las 7:00 y las 19:00 de Lima: abre la inscripción, cambia la fecha, o faltan 60 y 21 días. Topes: 5 confirmaciones por correo y 80 en total al día. Sin `RESEND_API_KEY` el botón no aparece.
+
+## Precio de referencia del vuelo
+
+`/api/precio` pregunta a Travelpayouts el menor precio que otros viajeros encontraron para esas fechas o ese mes. Necesita el secreto `TRAVELPAYOUTS_TOKEN`; sin él no se muestra ningún precio. Stay22 no tiene abierto el acceso a su API de precios, así que no se estima el hotel.
 
 ## Ingresos
 
