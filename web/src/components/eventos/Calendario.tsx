@@ -3,18 +3,17 @@ import { useEffect, useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
 import { IconoDeporte } from "./IconoDeporte";
+import { Paises, type Pais } from "./Paises";
 import { TarjetaEvento, type EventoResumen } from "./TarjetaEvento";
 
 const PAGINA = 12;
-const LATAM = "Latinoamérica";
-const ISO_LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
 const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** Buscador, chips por deporte y lista. Los filtros viven en la URL para poder compartirlos. */
 export function Calendario({ eventos, deporteInicial = null }: { eventos: EventoResumen[]; deporteInicial?: Categoria | null }) {
   const [deporte, setDeporte] = useState<Categoria | null>(deporteInicial);
   const [texto, setTexto] = useState("");
-  const [pais, setPais] = useState("");
+  const [paises, setPaises] = useState<string[]>([]);
   const [visibles, setVisibles] = useState(PAGINA);
   // La entrada escalonada es solo al llegar; al filtrar, la lista responde al instante.
   const [entrando, setEntrando] = useState(true);
@@ -24,29 +23,38 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
     const q = new URLSearchParams(window.location.search);
     const d = q.get("deporte") ?? "";
     if (esCategoria(d) && eventos.some((e) => e.categoria === d)) setDeporte(d);
-    setTexto(q.get("buscar") ?? ""); setPais(q.get("pais") ?? "");
+    setTexto(q.get("buscar") ?? ""); setPaises((q.get("pais") ?? "").split(",").filter((p) => eventos.some((e) => e.pais === p)));
   }, [eventos]);
-  function aplicar(cambio: { deporte?: Categoria | null; texto?: string; pais?: string }) {
-    const v = { deporte, texto, pais, ...cambio };
-    setDeporte(v.deporte); setTexto(v.texto); setPais(v.pais); setVisibles(PAGINA);
+  function aplicar(cambio: { deporte?: Categoria | null; texto?: string; paises?: string[] }) {
+    const v = { deporte, texto, paises, ...cambio };
+    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setVisibles(PAGINA);
     const q = new URLSearchParams();
     if (v.deporte && v.deporte !== deporteInicial) q.set("deporte", v.deporte);
     if (v.texto) q.set("buscar", v.texto);
-    if (v.pais) q.set("pais", v.pais);
+    if (v.paises.length) q.set("pais", v.paises.join(","));
     window.history.replaceState({}, "", `${window.location.pathname}${q.size ? `?${q}` : ""}`);
   }
 
   // Un deporte sin fechas no aparece; vuelve solo cuando el calendario tenga alguna.
   const deportes = useMemo(() => CATEGORIAS.filter((c) => eventos.some((e) => e.categoria === c)), [eventos]);
-  const paises = useMemo(() => [...new Set(eventos.map((e) => e.pais))].sort((a, b) => a.localeCompare(b, "es")), [eventos]);
+  // Los países con competencias del deporte elegido, más los que ya estén marcados.
+  const opciones = useMemo(() => {
+    const m = new Map<string, Pais>();
+    for (const e of eventos) {
+      const p = m.get(e.pais) ?? { nombre: e.pais, iso: e.iso, n: 0 };
+      if (!deporte || e.categoria === deporte) p.n++;
+      m.set(e.pais, p);
+    }
+    return [...m.values()].filter((p) => p.n > 0 || paises.includes(p.nombre)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+  }, [eventos, deporte, paises]);
   const sinDeporte = useMemo(() => {
     const palabras = plano(texto).split(/\s+/).filter(Boolean);
     return eventos.filter((e) => {
-      if (pais === LATAM ? !ISO_LATAM.has(e.iso) : pais && e.pais !== pais) return false;
+      if (paises.length && !paises.includes(e.pais)) return false;
       const donde = plano(`${e.nombre} ${e.ciudad} ${e.pais} ${ETIQUETA_CATEGORIA[e.categoria]}`);
       return palabras.every((p) => donde.includes(p));
     });
-  }, [eventos, texto, pais]);
+  }, [eventos, texto, paises]);
   const lista = deporte ? sinDeporte.filter((e) => e.categoria === deporte) : sinDeporte;
 
   return (
@@ -56,14 +64,6 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
           <span className="sr-only">Busca por competencia o ciudad</span>
           <Search size={20} aria-hidden="true" />
           <input type="search" value={texto} onChange={(e) => aplicar({ texto: e.target.value })} placeholder="Competencia o ciudad" />
-        </label>
-        <label>
-          <span className="sr-only">País</span>
-          <select value={pais} onChange={(e) => aplicar({ pais: e.target.value })}>
-            <option value="">Todos los países</option>
-            <option>{LATAM}</option>
-            {paises.map((p) => <option key={p}>{p}</option>)}
-          </select>
         </label>
       </div>
 
@@ -76,6 +76,8 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
         ))}
       </div>
 
+      <Paises paises={opciones} elegidos={paises} onCambio={(p) => aplicar({ paises: p })} />
+
       <p className="sr-only care-count-line" role="status">
         {lista.length === 1 ? "1 competencia" : `${lista.length} competencias`}
       </p>
@@ -87,7 +89,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
       ) : (
         <div className="care-panel care-empty">
           <h3>No hay competencias así</h3>
-          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", pais: "" })}>Ver todas</button>
+          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [] })}>Ver todas</button>
         </div>
       )}
     </div>

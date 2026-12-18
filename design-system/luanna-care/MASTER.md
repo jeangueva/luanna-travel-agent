@@ -45,12 +45,12 @@ Portada y competencia comparten `Escena`: una tarjeta grande (radio 34px) con un
 
 ## Navegación
 - **Sitio:** solo Ayuda. La marca lleva a la portada. Legales y reservas, en el pie.
-- **Calendario:** buscador, país y chips. Un deporte sin fechas no se muestra. Los filtros van en la URL.
+- **Calendario:** buscador, chips por deporte y debajo, los países con el mismo botón simple, en una sola fila que se desliza (varios a la vez, Latinoamérica primero). Sin paneles ni casillas. Un deporte sin fechas no se muestra. Los filtros van en la URL.
 - **Ayuda con reservas** (`/plataforma`, `/demo`): Nueva · Mis consultas · Ayuda.
 - La vista y el caso van en la URL (`?vista=`, `?caso=`, `?tipo=`): atrás y adelante funcionan.
 
 ## Contenido de cada pantalla
-- **Portada:** título, filtros y las competencias. Nada más.
+- **Portada:** título, una línea que dice qué hace Luanna, filtros y las competencias. Nada más.
 - **Competencia:** nombre y fecha, fechas de viaje y dos pestañas grandes: Hoteles (abierta, con el mapa) y Vuelos.
 - **Regla:** todo a un clic. Solo se explica lo que no es obvio o es un término técnico.
 - **Nueva consulta:** 1. vuelo u hotel · 2. qué pasó (opcional) · 3. pegar o subir la confirmación.

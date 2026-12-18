@@ -387,8 +387,8 @@
 @keyframes care-rise { from { opacity: 0; transform: translateY(20px); } }
 
 /* La escena: amanecer entre cerros, dibujado en SVG. */
-.care-scene { position: relative; isolation: isolate; overflow: hidden; margin-top: var(--care-8); padding: clamp(10px, 3.4vw, 48px); border-radius: var(--care-radius-scene); box-shadow: 0 40px 80px -50px rgba(59, 33, 22, 0.45); animation: care-rise 0.9s var(--care-ease) 120ms both; }
-.care-scene-sky { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #c9dcec 0%, #e4e2dc 30%, #f5dfc6 62%, #f0c9a6 100%); }
+.care-scene { position: relative; isolation: isolate; margin-top: var(--care-8); padding: clamp(10px, 3.4vw, 48px); border-radius: var(--care-radius-scene); box-shadow: 0 40px 80px -50px rgba(59, 33, 22, 0.45); animation: care-rise 0.9s var(--care-ease) 120ms both; }
+.care-scene-sky { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; background: linear-gradient(180deg, #c9dcec 0%, #e4e2dc 30%, #f5dfc6 62%, #f0c9a6 100%); }
 .care-scene-sky svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 560px; }
 .care-scene-sun { position: absolute; left: 68%; bottom: 300px; width: 620px; height: 620px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 246, 226, 0.95), rgba(255, 226, 184, 0.45) 30%, transparent 66%); }
 .care-glass {
@@ -401,7 +401,7 @@
 .care .care-glass .care-helper { color: var(--care-text); }
 .care-event-list.entrando li { animation: care-rise 0.6s var(--care-ease) both; animation-delay: calc(250ms + min(var(--i), 11) * 45ms); }
 
-.care-filters { display: grid; grid-template-columns: 1fr 240px; gap: var(--care-3); }
+.care-filters { display: grid; }
 .care-filters input, .care-filters select {
   width: 100%; min-height: var(--care-target); padding: var(--care-3) var(--care-4);
   border: 1px solid var(--care-line-strong); border-radius: var(--care-radius-control);
@@ -465,7 +465,7 @@
 .care-flight { padding: var(--care-6); border-radius: var(--care-radius); background: rgba(255, 253, 249, 0.82); }
 .care-disclosure-line { margin-top: var(--care-6) !important; }
 @media (max-width: 760px) {
-  .care-filters, .care-event-list { grid-template-columns: 1fr; }
+  .care-event-list { grid-template-columns: 1fr; }
   /* Los chips se deslizan en una sola fila para que las competencias se vean sin bajar. */
   .care-sports { flex-wrap: nowrap; overflow-x: auto; margin-inline: calc(-1 * var(--care-4)); padding: 4px var(--care-4); scrollbar-width: none; }
   .care-home, .care-event-page { width: calc(100% - 2 * var(--care-3)); padding-top: var(--care-6); }
@@ -478,3 +478,36 @@
   .care-flight { padding: var(--care-4); }
   .care-map { height: 420px; }
 }
+
+/* ── Países: una fila que se desliza ──────────────────────────────── */
+.care .care-scene-title { margin-bottom: var(--care-4); font-size: clamp(24px, 2.6vw, 32px); }
+.care-countries { position: relative; margin-top: var(--care-2); }
+.care-country-row { flex-wrap: nowrap; margin-top: 0; padding-block: 4px; overflow-x: auto; scrollbar-width: none; }
+/* El borde se desvanece solo hacia donde quedan más países. */
+.care-countries[data-fin='false'] .care-country-row { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 90px), transparent); }
+.care-countries[data-inicio='false'] .care-country-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px); mask-image: linear-gradient(90deg, transparent, #000 90px); }
+.care-countries[data-inicio='false'][data-fin='false'] .care-country-row { -webkit-mask-image: linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); mask-image: linear-gradient(90deg, transparent, #000 90px calc(100% - 90px), transparent); }
+.care .care-country-arrow {
+  position: absolute; top: 4px; display: none; align-items: center; justify-content: center; width: 44px; height: 44px;
+  border: 1px solid var(--care-line); border-radius: 50%; background: var(--care-surface); color: var(--care-ink);
+}
+.care-country-arrow[data-lado='izq'] { left: 0; }
+.care-country-arrow[data-lado='der'] { right: 0; }
+@media (hover: hover) and (pointer: fine) { .care .care-country-arrow { display: inline-flex; } }
+@media (max-width: 760px) { .care-country-row { margin-inline: calc(-1 * var(--care-4)); } }
+
+/* ── Detalle e inscripción ────────────────────────────────────────── */
+.care .care-event-detail { margin-top: var(--care-1); text-align: center; font-size: var(--care-text-md); color: var(--care-muted); }
+.care .care-event-cta { margin-top: var(--care-4); text-align: center; }
+
+/* Fechas en iPhone: el campo nativo trae ancho y alto propios y se salía de la tarjeta. */
+.care input[type='date'] { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; height: var(--care-target); padding-block: 11px; line-height: 24px; text-align: left; }
+.care input[type='date']::-webkit-date-and-time-value { margin: 0; min-height: 24px; line-height: 24px; text-align: left; }
+
+/* ── Ciudad de salida ─────────────────────────────────────────────── */
+.care-combo { position: relative; }
+.care-combo input { display: block; width: 100%; min-height: var(--care-target); margin-top: var(--care-2); padding: var(--care-3) var(--care-4); border: 1px solid var(--care-line-strong); border-radius: var(--care-radius-control); background: var(--care-surface); font-size: var(--care-text-md); }
+.care .care-combo ul { margin-top: var(--care-1); overflow: hidden; border: 1px solid var(--care-line); border-radius: var(--care-radius-control); background: var(--care-surface); }
+.care-combo li { display: flex; align-items: center; min-height: 48px; padding: var(--care-2) var(--care-4); font-size: var(--care-text-md); cursor: pointer; }
+.care-combo li + li { border-top: 1px solid var(--care-line); }
+.care-combo li:hover, .care-combo li[aria-selected='true'] { background: var(--care-soft); }

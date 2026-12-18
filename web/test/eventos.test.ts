@@ -11,7 +11,8 @@ import {
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "../src/lib/afiliados.js";
 import { calendario, obtenerEvento, proximos, validarCalendario } from "../src/lib/eventos.js";
 import { esCategoria, type Evento } from "../src/lib/eventos-types.js";
-import { aSlug, candidatos, elegirAeropuerto, fechaInglesa, km } from "../scripts/importar-eventos.js";
+import { aSlug, candidatos, elegirAeropuerto, enumerar, ofertas, fechaInglesa, km } from "../scripts/importar-eventos.js";
+import { buscarAeropuertos, entender } from "../src/lib/aeropuertos.js";
 import datos from "../data/eventos.json";
 
 test("la fecha se interpreta en calendario local, no en UTC", () => {
@@ -145,4 +146,24 @@ test("los puntos alternativos del mapa quedan a menos de 2,5 km del real", () =>
   const p = { lat: -25.26969, lng: -57.61297 }, c = candidatos(p);
   assert.deepEqual(c[0], p);
   assert.ok(c.every((x) => km(p, x) < 2.5));
+});
+
+test("la ciudad de salida se entiende por nombre, sin tildes o por código", () => {
+  const l = ["Lima, Perú (LIM)", "Limassol, Chipre (XXL)", "Bogotá, Colombia (BOG)", "Ciudad de México, México (MEX)", "San José, Costa Rica (SJO)", "San Juan, Argentina (UAQ)"];
+  assert.deepEqual(buscarAeropuertos(l, "lim").slice(0, 2), [l[0], l[1]]);
+  assert.deepEqual(buscarAeropuertos(l, "bogota"), [l[2]]);
+  assert.deepEqual(buscarAeropuertos(l, "mexico"), [l[3]]);
+  assert.deepEqual(buscarAeropuertos(l, "l"), []);
+  assert.equal(entender(l, "lima"), "LIM");
+  assert.equal(entender(l, "bog"), "BOG");
+  assert.equal(entender(l, l[3]), "MEX");
+  assert.equal(entender(l, "san"), "");
+  assert.equal(entender([], "lim"), "LIM");
+});
+
+test("el importador lee distancias e inscripción abierta", () => {
+  const o = (d: string, n: string) => `{"availability":"http://schema.org/${d}","@type":"Offer","itemOffered":"${n}","price":"1"}`;
+  assert.deepEqual(ofertas(o("InStock", "10K") + o("InStock", "Marathon") + o("SoldOut", "Half Marathon") + o("InStock", "VIP Package")), { distancias: ["maratón", "media maratón", "10K"], abierta: true });
+  assert.deepEqual(ofertas(o("SoldOut", "Marathon")), { distancias: ["maratón"], abierta: false });
+  assert.equal(enumerar(["20K", "50K", "100K"]), "20K, 50K y 100K");
 });

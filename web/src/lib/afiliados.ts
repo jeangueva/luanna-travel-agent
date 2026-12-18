@@ -43,6 +43,8 @@ export function urlStay22(args: {
   url.searchParams.set("checkout", args.checkout);
   url.searchParams.set("maincolor", "3B2116");
   url.searchParams.set("hidebranding", "true");
+  // Fechas, personas y lugar se eligen en nuestra página: un segundo calendario dentro del mapa confunde.
+  for (const p of ["hidecheckinout", "hideguestpicker", "hidesearchbar"]) url.searchParams.set(p, "true");
   url.searchParams.set("zoom", "14");
   if (args.adultos) url.searchParams.set("adults", String(args.adultos));
   if (args.titulo) url.searchParams.set("venue", args.titulo);

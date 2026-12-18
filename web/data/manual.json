@@ -8,7 +8,8 @@
   "ciudad": "Pucón",
   "iso": "CL",
   "url": "https://www.ironman.com/im703-pucon",
-  "fuente": "Publicado en prensa"
+  "fuente": "Publicado en prensa",
+  "detalle": "1,9 km nadando, 90 km en bici y 21 km corriendo"
  },
  {
   "nombre": "IRONMAN 70.3 Perú",
@@ -19,7 +20,8 @@
   "ciudad": "Lima",
   "iso": "PE",
   "url": "https://www.ironman.com/im703-peru",
-  "fuente": "Publicado en prensa"
+  "fuente": "Publicado en prensa",
+  "detalle": "1,9 km nadando, 90 km en bici y 21 km corriendo"
  },
  {
   "nombre": "Campeonato Americano de Triatlón Antofagasta",
@@ -41,7 +43,9 @@
   "ciudad": "Dubai",
   "iso": "AE",
   "url": "https://oceanmanswim.com/races/dubai-2026",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Córdoba",
@@ -52,7 +56,9 @@
   "ciudad": "Córdoba",
   "iso": "AR",
   "url": "https://oceanmanswim.com/races/cordoba-argentina-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Krabi",
@@ -63,7 +69,9 @@
   "ciudad": "Krabi",
   "iso": "TH",
   "url": "https://oceanmanswim.com/races/krabi-thailand",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Lima",
@@ -74,7 +82,9 @@
   "ciudad": "Lima",
   "iso": "PE",
   "url": "https://oceanmanswim.com/races/lima-peru-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Maafushi",
@@ -85,7 +95,9 @@
   "ciudad": "Maafushi",
   "iso": "MV",
   "url": "https://oceanmanswim.com/races/maafushi-maldives-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Ayia Napa",
@@ -96,7 +108,9 @@
   "ciudad": "Ayia Napa",
   "iso": "CY",
   "url": "https://oceanmanswim.com/races/ayia-napa-cyprus-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Bohol",
@@ -107,7 +121,9 @@
   "ciudad": "Panglao",
   "iso": "PH",
   "url": "https://oceanmanswim.com/races/bohol-philippines-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Cattolica",
@@ -118,7 +134,9 @@
   "ciudad": "Cattolica",
   "iso": "IT",
   "url": "https://oceanmanswim.com/races/cattolica-emilia-romagna-italy",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "UltraOceanman Tabarca",
@@ -129,7 +147,8 @@
   "ciudad": "Santa Pola",
   "iso": "ES",
   "url": "https://oceanmanswim.com/races/ultraoceanmantabarca2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Penghu",
@@ -140,7 +159,9 @@
   "ciudad": "Magong",
   "iso": "TW",
   "url": "https://oceanmanswim.com/races/penghu-taiwan-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Lago d'Orta",
@@ -151,7 +172,9 @@
   "ciudad": "Orta San Giulio",
   "iso": "IT",
   "url": "https://oceanmanswim.com/races/lagodorta2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Vouliagmeni",
@@ -162,7 +185,9 @@
   "ciudad": "Vouliagmeni",
   "iso": "GR",
   "url": "https://oceanmanswim.com/races/vouliagmeni-greece-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Kota Kinabalu",
@@ -173,7 +198,9 @@
   "ciudad": "Kota Kinabalu",
   "iso": "MY",
   "url": "https://oceanmanswim.com/races/kota-kinabalu-sabah-malaysia-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Gijón",
@@ -184,7 +211,9 @@
   "ciudad": "Gijón",
   "iso": "ES",
   "url": "https://oceanmanswim.com/races/gijon-spain-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  },
  {
   "nombre": "Oceanman Malta",
@@ -195,6 +224,8 @@
   "ciudad": "Għadira Bay",
   "iso": "MT",
   "url": "https://oceanmanswim.com/races/malta-2027",
-  "fuente": "Oceanman"
+  "fuente": "Oceanman",
+  "detalle": "Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos",
+  "abierta": true
  }
 ]
