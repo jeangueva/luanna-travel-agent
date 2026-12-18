@@ -43,7 +43,9 @@ export default async function Page(props: Props) {
       <main id="contenido" className="care-event-page">
         <Titular>{e.nombre}</Titular>
         <ContarVisita accion="ver" slug={e.slug} />
-        <p className="care-event-meta">{rangoFechas(e.inicio, e.fin)} · {e.ciudad}, {e.pais} · <EnlaceContado accion="web" slug={e.slug} className="care-inline-link" href={e.url} target="_blank" rel="noopener noreferrer">Web oficial<ArrowUpRight size={16} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado></p>
+        <p className="care-event-meta">{rangoFechas(e.inicio, e.fin)} · {e.ciudad}, {e.pais}</p>
+        {e.detalle && <p className="care-event-detail">{e.detalle}</p>}
+        {!paso && <p className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado></p>}
         {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} /></Escena>}
       </main>
       <CareFooter />

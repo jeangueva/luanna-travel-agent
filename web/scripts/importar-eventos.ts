@@ -20,8 +20,10 @@ const UA = "Mozilla/5.0 (compatible; LuannaBot/1.0; +https://luanna.app)";
 const hoy = process.env.HOY ?? new Date().toISOString().slice(0, 10);
 const limite = `${Number(hoy.slice(0, 4)) + 1}-12-31`;
 
-interface Crudo { nombre: string; categoria: Categoria; inicio: string; fin: string; sede: string; ciudad: string; iso: string; url: string; fuente: string; lat?: number; lng?: number; buscar?: string }
+interface Crudo { nombre: string; categoria: Categoria; inicio: string; fin: string; sede: string; ciudad: string; iso: string; url: string; fuente: string; lat?: number; lng?: number; buscar?: string; detalle?: string; abierta?: boolean }
 
+/** ["a", "b", "c"] → "a, b y c" */
+export const enumerar = (x: string[]) => (x.length < 2 ? x.join("") : `${x.slice(0, -1).join(", ")} y ${x[x.length - 1]}`);
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function bajar(url: string): Promise<string> {
   const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(60_000) });
@@ -60,13 +62,13 @@ async function finisherData(): Promise<Crudo[]> {
     if (enTexto) { if (c === "\\") b++; else if (c === '"') enTexto = false; continue; }
     if (c === '"') enTexto = true; else if (c === "[") prof++; else if (c === "]" && --prof === 0) break;
   }
-  const filas = JSON.parse(flujo.slice(a, b + 1)) as { id: string; name: string; date: string; country: string; city: string; sport: string }[];
+  const filas = JSON.parse(flujo.slice(a, b + 1)) as { id: string; name: string; date: string; country: string; city: string; sport: string; services?: { inscriptions?: boolean } }[];
   const enlaces = new Map([...html.matchAll(/https:\/\/finisherdata\.com\/eventos\/[^"\\]+?id_event=(\d+)/g)].map((m) => [m[1], m[0]]));
   return filas.flatMap((f) => {
     const categoria = DEPORTE_FD[f.sport.toLowerCase()], iso = ISO_FD[f.country];
     if (!categoria || !iso) return [];
     const [sede, ciudad] = SEDE_FD[f.name] ?? [`${f.city}, ${f.country}`, f.city];
-    return [{ nombre: f.name.replace(/\s+20\d\d$/, ""), categoria, inicio: f.date, fin: f.date, sede, ciudad, iso, url: enlaces.get(f.id) ?? "https://finisherdata.com/eventos", fuente: "Finisher Data" }];
+    return [{ nombre: f.name.replace(/\s+20\d\d$/, ""), categoria, inicio: f.date, fin: f.date, sede, ciudad, iso, url: enlaces.get(f.id) ?? "https://finisherdata.com/eventos", fuente: "Finisher Data", ...(f.services?.inscriptions ? { abierta: true } : {}) }];
   });
 }
 
@@ -81,7 +83,7 @@ const CIUDAD_HYROX: Record<string, [string, string]> = {
   bari: ["Bari", "IT"], warsaw: ["Varsovia", "PL"], paris: ["París", "FR"], cologne: ["Colonia", "DE"], malaga: ["Málaga", "ES"], nagoya: ["Nagoya", "JP"], helsinki: ["Helsinki", "FI"], monterrey: ["Monterrey", "MX"],
   ottawa: ["Ottawa", "CA"], atlanta: ["Atlanta", "US"], london: ["Londres", "GB"], krakow: ["Cracovia", "PL"], minneapolis: ["Minneapolis", "US"], "sao-paulo": ["São Paulo", "BR"], lyon: ["Lyon", "FR"],
   incheon: ["Incheon", "KR"], "san-diego": ["San Diego", "US"], bengaluru: ["Bengaluru", "IN"], cardiff: ["Cardiff", "GB"], portland: ["Portland, Oregon", "US"], leon: ["León, Guanajuato", "MX"], rimini: ["Rímini", "IT"], riga: ["Riga", "LV"],
-  "new-york": ["Nueva York", "US"], gent: ["Gante", "BE"], vancouver: ["Vancouver", "CA"], bogota: ["Bogotá", "CO"], lima: ["Lima", "PE"], puebla: ["Puebla", "MX"],
+  "new-york": ["Nueva York", "US"], gent: ["Gante", "BE"], vancouver: ["Vancouver", "CA"], bogota: ["Bogotá", "CO"], lima: ["Lima", "PE"], puebla: ["Puebla", "MX"], singapore: ["Singapur", "SG"], berlin: ["Berlín", "DE"],
 };
 const SEDE_HYROX: Record<string, string> = { guadalajara: "Expo Guadalajara", monterrey: "Cintermex, Monterrey", cancun: "Malecón Tajamar, Cancún", "buenos-aires": "La Rural, Buenos Aires" };
 async function hyrox(): Promise<Crudo[]> {
@@ -95,7 +97,7 @@ async function hyrox(): Promise<Crudo[]> {
     const [ciudad, iso] = CIUDAD_HYROX[clave];
     const mundial = url[2].includes("world-championships");
     const extra = url[2].includes("grand-palais") ? " Grand Palais" : "";
-    return [{ nombre: mundial ? `HYROX World Championships ${ciudad}` : `HYROX ${ciudad.split(",")[0]}${extra}`, categoria: "hyrox" as const, inicio: fechas[0], fin: fechas[1] ?? fechas[0], sede: SEDE_HYROX[clave] ?? ciudad, ciudad: ciudad.split(",")[0], iso, url: url[1], fuente: "HYROX" }];
+    return [{ nombre: mundial ? `HYROX World Championships ${ciudad}` : `HYROX ${ciudad.split(",")[0]}${extra}`, categoria: "hyrox" as const, inicio: fechas[0], fin: fechas[1] ?? fechas[0], sede: SEDE_HYROX[clave] ?? ciudad, ciudad: ciudad.split(",")[0], iso, url: url[1], fuente: "HYROX", detalle: "8 km corriendo y 8 estaciones de fuerza", ...(/Buy Tickets/i.test(art) ? { abierta: true } : {}) }];
   });
 }
 
@@ -106,7 +108,9 @@ async function utmb(): Promise<Crudo[]> {
   const vistos = new Map<string, Crudo>();
   for (const m of html.matchAll(/\{"continent":"[^"]*","country":"[^"]*","countryCode":"([A-Z]{2})","dateBegin":"([\d-]{10})","dateEnd":"([\d-]{10})".*?"latitude":(-?[\d.]+),"longitude":(-?[\d.]+).*?"placeName":"([^"]*)".*?"title":"([^"]*)".*?"url":"([^"]*)"/gs)) {
     const ciudad = CIUDAD_UTMB[m[7].replace(/[®™]/g, "").trim()] ?? m[6].split(",")[0].trim();
-    vistos.set(m[7], { nombre: m[7].replace(/[®™]/g, "").replace(/\s+/g, " ").trim(), categoria: "trail", inicio: m[2], fin: m[3], sede: m[6], ciudad, iso: m[1], lat: +m[4], lng: +m[5], url: m[8], fuente: "UTMB World Series" });
+    const categorias = ["ws20KM", "ws50KM", "ws100KM", "ws100M"].filter((c) => /"raceCategories":\[([^\]]*)\]/.exec(m[0])?.[1].includes(`"${c}"`)).map((c) => ({ ws20KM: "20K", ws50KM: "50K", ws100KM: "100K", ws100M: "100 millas" })[c]!);
+    const abierta = html.startsWith('"status":{"open":true', m.index + m[0].length + 1);
+    vistos.set(m[7], { nombre: m[7].replace(/[®™]/g, "").replace(/\s+/g, " ").trim(), categoria: "trail", inicio: m[2], fin: m[3], sede: m[6], ciudad, iso: m[1], lat: +m[4], lng: +m[5], url: m[8], fuente: "UTMB World Series", ...(categorias.length ? { detalle: `Categorías: ${enumerar(categorias)}` } : {}), ...(abierta ? { abierta } : {}) });
   }
   return [...vistos.values()];
 }
@@ -151,6 +155,19 @@ const AJUSTE_WM: Record<string, Partial<Crudo> | null> = {
   "patagonia-running-festival": null, // La fuente solo da la región, sin localidad.
   "tcs-amsterdam-marathon": null, // Cae en sábado y la carrera es siempre domingo: fecha dudosa.
 };
+/** Distancias con inscripción a la venta, de mayor a menor. */
+export function ofertas(pagina: string): { distancias: string[]; abierta: boolean } {
+  const km = new Map<string, number>();
+  let abierta = false;
+  for (const o of pagina.matchAll(/"availability":"[^"]*\/(\w+)"[^{}]*?"itemOffered":"([^"]+)"/g)) {
+    if (o[1] === "InStock") abierta = true;
+    const n = o[2].trim();
+    if (/^marathon$/i.test(n)) km.set("maratón", 42.2);
+    else if (/^half[- ]marathon$/i.test(n)) km.set("media maratón", 21.1);
+    else { const d = /^(\d{1,3}(?:\.\d+)?) ?km?$/i.exec(n); if (d) km.set(`${d[1].replace(".", ",")}K`, +d[1]); }
+  }
+  return { distancias: [...km].sort((a, b) => b[1] - a[1]).map(([n]) => n), abierta };
+}
 async function worldsMarathons(): Promise<Crudo[]> {
   const slugs = JSON.parse(readFileSync(DATA + "worlds-marathons.json", "utf8")) as Record<string, string>;
   const out: Crudo[] = [];
@@ -158,13 +175,14 @@ async function worldsMarathons(): Promise<Crudo[]> {
     if (AJUSTE_WM[slug] === null) continue;
     const url = `https://worldsmarathons.com/es/marathon/${slug}`;
     try {
-      for (const m of (await bajar(url)).matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) {
+      const pagina = await bajar(url), venta = ofertas(pagina);
+      for (const m of pagina.matchAll(/<script type="application\/ld\+json"[^>]*>(.*?)<\/script>/gs)) {
         if (!/"@type":\s*"(Sports)?Event"/.test(m[1])) continue;
         const d = JSON.parse(m[1].replace(/[\n\r\t]/g, " "));
         const dir = d.location?.address ?? {};
         if (!d.startDate || !dir.addressLocality || !dir.addressCountry) continue;
         const ciudad = String(dir.addressLocality).replace(/ District$/, "");
-        out.push({ nombre: limpio(d.name), categoria: categoria as Categoria, inicio: d.startDate.slice(0, 10), fin: (d.endDate ?? d.startDate).slice(0, 10), sede: d.location.name ? `${d.location.name}, ${ciudad}` : ciudad, ciudad, iso: dir.addressCountry, url, fuente: "Worlds Marathons", ...AJUSTE_WM[slug] });
+        out.push({ nombre: limpio(d.name), categoria: categoria as Categoria, inicio: d.startDate.slice(0, 10), fin: (d.endDate ?? d.startDate).slice(0, 10), sede: d.location.name ? `${d.location.name}, ${ciudad}` : ciudad, ciudad, iso: dir.addressCountry, url, fuente: "Worlds Marathons", ...(venta.distancias.length ? { detalle: `Distancias: ${enumerar(venta.distancias)}` } : {}), ...(venta.abierta ? { abierta: true } : {}), ...AJUSTE_WM[slug] });
       }
     } catch (e) { console.warn("Worlds Marathons:", slug, e instanceof Error ? e.message : e); }
     await espera(1000);
@@ -205,6 +223,8 @@ async function ubicar(e: Crudo): Promise<(Punto & { precision: Evento["precision
 /** Ciudades con varios aeropuertos: se busca por el código de ciudad, que los incluye todos. */
 const METRO: Record<string, string> = { CGH: "SAO", GRU: "SAO", VCP: "SAO", AEP: "BUE", EZE: "BUE", GIG: "RIO", SDU: "RIO", JFK: "NYC", LGA: "NYC", EWR: "NYC", LHR: "LON", LGW: "LON", LCY: "LON", STN: "LON", LTN: "LON", CDG: "PAR", ORY: "PAR", HND: "TYO", NRT: "TYO", KIX: "OSA", ITM: "OSA", UKB: "OSA", ICN: "SEL", GMP: "SEL", NLU: "MEX", TLC: "MEX", MEX: "MEX", ORD: "CHI", MDW: "CHI", FCO: "ROM", CIA: "ROM", DMK: "BKK", SHA: "SHA", PVG: "SHA", TSA: "TPE", TPE: "TPE", NKM: "NGO", DWC: "DXB", MXP: "MIL", LIN: "MIL", BGY: "MIL" };
 const NOMBRE_METRO: Record<string, string> = { SAO: "São Paulo", BUE: "Buenos Aires", RIO: "Río de Janeiro", NYC: "Nueva York", LON: "Londres", PAR: "París", TYO: "Tokio", OSA: "Osaka", SEL: "Seúl", MEX: "Ciudad de México", CHI: "Chicago", ROM: "Roma", BKK: "Bangkok", SHA: "Shanghái", TPE: "Taipéi", NGO: "Nagoya", DXB: "Dubái", MIL: "Milán", BRU: "Bruselas", BOG: "Bogotá", CLO: "Cali" };
+/** De aquí sale la mayoría: también se ofrecen los aeropuertos regionales. */
+const LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
 interface Aeropuerto extends Punto { codigo: string; nombre: string; ciudad: string; iso: string; grande: boolean }
 async function aeropuertos(): Promise<Aeropuerto[]> {
   const csv = await bajar("https://davidmegginson.github.io/ourairports-data/airports.csv");
@@ -276,7 +296,7 @@ async function main() {
     if (out.some((o) => o.categoria === e.categoria && Math.abs(Date.parse(o.inicio) - Date.parse(e.inicio)) <= 86400000 && km(p, o) < 30)) { console.warn("Repetido:", e.nombre); continue; }
     let slug = aSlug(`${e.nombre} ${e.inicio.slice(0, 4)}`);
     if (out.some((o) => o.slug === slug)) slug += `-${e.inicio.slice(5)}`;
-    out.push({ slug, nombre: e.nombre, categoria: e.categoria, inicio: e.inicio, fin: e.fin, ciudad: e.ciudad, pais: e.iso === "HK" ? "Hong Kong" : paises.of(e.iso) ?? e.iso, iso: e.iso, ...p, aeropuerto: elegirAeropuerto(p, pistas), fuente: e.fuente, url: e.url });
+    out.push({ slug, nombre: e.nombre, categoria: e.categoria, inicio: e.inicio, fin: e.fin, ciudad: e.ciudad, pais: e.iso === "HK" ? "Hong Kong" : paises.of(e.iso) ?? e.iso, iso: e.iso, ...p, aeropuerto: elegirAeropuerto(p, pistas), fuente: e.fuente, url: e.url, ...(e.detalle ? { detalle: e.detalle } : {}), ...(e.abierta ? { abierta: true } : {}) });
   }
   // Las recién terminadas se conservan 90 días para no romper enlaces compartidos; no salen en las listas.
   const desde = new Date(Date.parse(hoy) - 90 * 86400000).toISOString().slice(0, 10);
@@ -302,7 +322,7 @@ async function main() {
   writeFileSync(DATA + "eventos.json", "[\n" + out.map((e) => JSON.stringify(e)).join(",\n") + "\n]\n");
   writeFileSync(mapasPath, JSON.stringify(mapas).replace(/},/g, "},\n") + "\n");
   writeFileSync(cachePath, JSON.stringify(cache, null, 1) + "\n");
-  const salida = [...new Map(pistas.filter((a) => a.grande).map((a) => { const c = METRO[a.codigo] ?? a.codigo; return [c, `${NOMBRE_METRO[c] ?? a.ciudad.replace(/\s*[(/].*$/, "")}, ${paises.of(a.iso) ?? a.iso} (${c})`]; })).values()].sort((a, b) => a.localeCompare(b));
+  const salida = [...new Map(pistas.filter((a) => a.grande || LATAM.has(a.iso)).map((a) => { const c = METRO[a.codigo] ?? a.codigo; return [c, `${NOMBRE_METRO[c] ?? a.ciudad.replace(/\s*[(/].*$/, "")}, ${paises.of(a.iso) ?? a.iso} (${c})`]; })).values()].sort((a, b) => a.localeCompare(b));
   writeFileSync(fileURLToPath(new URL("../public/aeropuertos.json", import.meta.url)), JSON.stringify(salida) + "\n");
   console.log(`\n${out.length} eventos → data/eventos.json.`);
 }

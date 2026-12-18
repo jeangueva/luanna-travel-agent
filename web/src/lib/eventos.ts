@@ -7,7 +7,8 @@ import { enlacePermitido, esCategoria, textoSano, type Categoria, type Evento } 
  * para ver fechas nuevas. Si GitHub no responde o el archivo llega mal, se usa
  * la copia incluida en el último despliegue.
  */
-const ORIGEN = "https://raw.githubusercontent.com/jeangueva/luanna-travel-agent/main/web/data/eventos.json";
+/** CALENDARIO_URL sirve para probar en local otros datos (una dirección inválida usa la copia incluida). */
+const ORIGEN = process.env.CALENDARIO_URL || "https://raw.githubusercontent.com/jeangueva/luanna-travel-agent/main/web/data/eventos.json";
 const VIGENCIA_MS = 30 * 60_000;
 const MINIMO = 50;
 
@@ -18,6 +19,7 @@ function esEvento(x: unknown): x is Evento {
     && /^[a-z0-9-]+$/.test(e.slug) && FECHA.test(e.inicio) && FECHA.test(e.fin) && e.fin >= e.inicio
     && [e.nombre, e.ciudad, e.pais].every(textoSano) && /^[A-Z]{2}$/.test(e.iso)
     && Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180 && enlacePermitido(e.url, e.fuente)
+    && (e.detalle === undefined || textoSano(e.detalle)) && (e.abierta === undefined || typeof e.abierta === "boolean")
     && (!e.mapa || e.mapa === "ciudad" || (Math.abs(e.mapa.lat - e.lat) < 0.05 && Math.abs(e.mapa.lng - e.lng) < 0.05))
     && (e.aeropuerto === null || (/^[A-Z]{3}$/.test(e.aeropuerto?.codigo) && textoSano(e.aeropuerto.nombre)));
 }

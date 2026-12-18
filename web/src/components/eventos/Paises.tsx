@@ -1,53 +1,40 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 const ISO_LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
-const A_LA_VISTA = 6;
 export interface Pais { nombre: string; iso: string; n: number }
 
-/** Una fila: los países elegidos y los más buscados. El resto, en un panel que no empuja la página. */
+/** Una sola fila de botones, como los deportes. Se puede marcar más de uno. */
 export function Paises({ paises, elegidos, onCambio }: { paises: Pais[]; elegidos: string[]; onCambio: (p: string[]) => void }) {
-  const [abierto, setAbierto] = useState(false);
-  const caja = useRef<HTMLDivElement>(null);
-  const boton = useRef<HTMLButtonElement>(null);
-  const latam = paises.filter((p) => ISO_LATAM.has(p.iso)), resto = paises.filter((p) => !ISO_LATAM.has(p.iso));
-  const primeros = [...latam].sort((a, b) => b.n - a.n).slice(0, A_LA_VISTA).map((p) => p.nombre);
-  const fila = [...primeros, ...elegidos.filter((p) => !primeros.includes(p))];
-  const alternar = (p: string) => onCambio(elegidos.includes(p) ? elegidos.filter((x) => x !== p) : [...elegidos, p]);
+  const fila = useRef<HTMLDivElement>(null);
+  const [extremos, setExtremos] = useState({ inicio: true, fin: true });
+  // Latinoamérica primero y, dentro de cada grupo, los que tienen más competencias.
+  const orden = [...paises].sort((a, b) => Number(ISO_LATAM.has(b.iso)) - Number(ISO_LATAM.has(a.iso)) || b.n - a.n || a.nombre.localeCompare(b.nombre, "es"));
 
+  function medir() {
+    const f = fila.current;
+    if (f) setExtremos({ inicio: f.scrollLeft < 4, fin: f.scrollLeft + f.clientWidth > f.scrollWidth - 4 });
+  }
   useEffect(() => {
-    if (!abierto) return;
-    const fuera = (e: PointerEvent) => { if (!caja.current?.contains(e.target as Node)) setAbierto(false); };
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") { setAbierto(false); boton.current?.focus(); } };
-    document.addEventListener("pointerdown", fuera); document.addEventListener("keydown", tecla);
-    return () => { document.removeEventListener("pointerdown", fuera); document.removeEventListener("keydown", tecla); };
-  }, [abierto]);
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [paises.length]);
+  const mover = (lado: 1 | -1) => fila.current?.scrollBy({ left: lado * fila.current.clientWidth * 0.8, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
-  const grupo = (titulo: string, lista: Pais[]) => lista.length > 0 && (
-    <fieldset>
-      <legend>{titulo}</legend>
-      <div className="care-country-grid">{lista.map((p) => (
-        <label key={p.iso}><input type="checkbox" checked={elegidos.includes(p.nombre)} onChange={() => alternar(p.nombre)} /><span>{p.nombre}</span><small>{p.n}</small></label>
-      ))}</div>
-    </fieldset>
-  );
-
+  // Las flechas son una ayuda para el ratón: con teclado o pantalla táctil la fila ya se recorre sola.
   return (
-    <div className="care-countries" ref={caja}>
-      <div className="care-country-row" role="group" aria-label="Países">
-        {fila.map((p) => <button key={p} type="button" aria-pressed={elegidos.includes(p)} onClick={() => alternar(p)}>{elegidos.includes(p) && <Check size={16} aria-hidden="true" />}{p}</button>)}
+    <div className="care-countries" data-inicio={extremos.inicio} data-fin={extremos.fin}>
+      <div className="care-sports care-country-row" ref={fila} onScroll={medir} role="group" aria-label="Países, puedes elegir varios">
+        <button type="button" aria-pressed={!elegidos.length} onClick={() => onCambio([])}>Todos los países</button>
+        {orden.map((p) => {
+          const si = elegidos.includes(p.nombre);
+          return <button key={p.iso} type="button" aria-pressed={si} onClick={() => onCambio(si ? elegidos.filter((x) => x !== p.nombre) : [...elegidos, p.nombre])}>{p.nombre}</button>;
+        })}
       </div>
-      <button ref={boton} type="button" className="care-country-more" aria-expanded={abierto} aria-controls="todos-los-paises" onClick={() => setAbierto(!abierto)}>{paises.length} países <ChevronDown size={18} aria-hidden="true" /></button>
-      {abierto && (
-        <div id="todos-los-paises" className="care-country-panel" role="dialog" aria-label="Elegir países">
-          <div className="care-country-scroll">{grupo("Latinoamérica", latam)}{grupo("Resto del mundo", resto)}</div>
-          <div className="care-country-end">
-            <button type="button" className="care-text-link" disabled={!elegidos.length} onClick={() => onCambio([])}><X size={16} aria-hidden="true" /> Limpiar</button>
-            <button type="button" className="care-button" onClick={() => { setAbierto(false); boton.current?.focus(); }}>Listo</button>
-          </div>
-        </div>
-      )}
+      {!extremos.inicio && <button type="button" className="care-country-arrow" data-lado="izq" tabIndex={-1} aria-hidden="true" onClick={() => mover(-1)}><ChevronLeft size={20} /></button>}
+      {!extremos.fin && <button type="button" className="care-country-arrow" data-lado="der" tabIndex={-1} aria-hidden="true" onClick={() => mover(1)}><ChevronRight size={20} /></button>}
     </div>
   );
 }

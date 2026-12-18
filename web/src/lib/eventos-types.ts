@@ -49,7 +49,12 @@ export interface Evento {
   mapa?: { lat: number; lng: number } | "ciudad" | null;
   aeropuerto: { codigo: string; nombre: string; km: number } | null;
   fuente: string;
+  /** Página del evento, o la de inscripción si está abierta. */
   url: string;
+  /** Distancias o formato, en una línea. */
+  detalle?: string;
+  /** La fuente dice que ya se puede comprar la inscripción. */
+  abierta?: boolean;
 }
 
 /** Sitios a los que puede enlazar cada fuente. El calendario se publica sin revisión humana. */

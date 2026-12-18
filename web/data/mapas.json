@@ -350,4 +350,10 @@
 "fuente":"Worlds Marathons","url":"https://worldsmarathons.com/es/marathon/boston-athletic-association-boston-marathon"},
 "25.78136,-80.18794":{"slug":"maraton-de-miami-2027","nombre":"Maratón de Miami","categoria":"running","inicio":"2027-01-31","fin":"2027-01-31","ciudad":"Miami","pais":"Estados Unidos","iso":"US","lat":25.78136,"lng":-80.18794,"precision":"sede","aeropuerto":{"codigo":"MIA","nombre":"Miami","km":10},
 "fuente":"Worlds Marathons","url":"https://worldsmarathons.com/es/marathon/miami-marathon"},
-"-33.84891,151.21257":{"lat":-33.85091,"lng":151.21257}}
+"-33.84891,151.21257":{"lat":-33.85091,"lng":151.21257},
+"-2.26125,-80.9238":{"slug":"carrera-navidena-upse-2026","nombre":"CARRERA NAVIDEÑA UPSE","categoria":"running","inicio":"2026-12-18","fin":"2026-12-18","ciudad":"Salinas","pais":"Ecuador","iso":"EC","lat":-2.26125,"lng":-80.9238,"precision":"ciudad","aeropuerto":{"codigo":"SNC","nombre":"Salinas","km":9},
+"fuente":"Finisher Data","url":"https://finisherdata.com/eventos/carrera_navidena_upse_2026?id_event=890"},
+"1.28992,103.85191":{"slug":"hyrox-singapur-2027","nombre":"HYROX Singapur","categoria":"hyrox","inicio":"2027-05-14","fin":"2027-05-16","ciudad":"Singapur","pais":"Singapur","iso":"SG","lat":1.28992,"lng":103.85191,"precision":"ciudad","aeropuerto":{"codigo":"XSP","nombre":"Seletar","km":14},
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-singapore-2/","detalle":"8 km corriendo y 8 estaciones de fuerza"},
+"52.51739,13.39513":{"slug":"hyrox-berlin-2027","nombre":"HYROX Berlín","categoria":"hyrox","inicio":"2027-05-21","fin":"2027-05-30","ciudad":"Berlín","pais":"Alemania","iso":"DE","lat":52.51739,"lng":13.39513,"precision":"ciudad","aeropuerto":{"codigo":"BER","nombre":"Berlin","km":19},
+"fuente":"HYROX","url":"https://hyrox.com/event/gillette-hyrox-berlin/","detalle":"8 km corriendo y 8 estaciones de fuerza"}}
