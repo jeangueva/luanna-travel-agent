@@ -68,7 +68,7 @@ const SITIOS = new Map<string, string[]>(Object.entries({
   "World Triathlon": ["triathlon.org"],
   "L'Étape": ["letapeseries.com", "letapeczech.cz", "letapedutourdefrance.com"],
   XTERRA: ["xterraplanet.com"],
-  "Publicado en prensa": ["ironman.com", "elnuevodia.com", "ntn24.com", "record.com.mx", "verdesmares.com.br"],
+  "Publicado en prensa": ["ironman.com", "elnuevodia.com", "ntn24.com", "laestrella.com.pa", "record.com.mx", "verdesmares.com.br"],
   // Agregadas a mano después de comprobar la fecha en la web del organizador.
   "Sitio oficial": ["maratondebuenosaires.com", "maratonmedellin.com", "maratonaoficialdebh.com.br", "mediamaratondelsol.com", "prefeitura.poa.br"],
 }));

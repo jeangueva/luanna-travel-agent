@@ -363,5 +363,17 @@
   "url": "https://maratondebuenosaires.com/",
   "fuente": "Sitio oficial",
   "detalle": "Distancia: maratón"
+ },
+ {
+  "nombre": "IRONMAN 70.3 Panamá",
+  "categoria": "triatlon",
+  "inicio": "2027-02-28",
+  "fin": "2027-02-28",
+  "sede": "Calzada de Amador, Panamá",
+  "ciudad": "Ciudad de Panamá",
+  "iso": "PA",
+  "url": "https://www.laestrella.com.pa/deportes/ironman-703-panama-2026-deja-impacto-economico-de-5-millones-AN22496464",
+  "fuente": "Publicado en prensa",
+  "detalle": "1,9 km nadando, 90 km en bici y 21 km corriendo"
  }
 ]

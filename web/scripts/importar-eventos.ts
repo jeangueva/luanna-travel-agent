@@ -296,17 +296,19 @@ async function ubicar(e: Crudo): Promise<(Punto & { precision: Evento["precision
 
 // ── Aeropuertos: OurAirports (dominio público) ─────────────────────────
 /** Ciudades con varios aeropuertos: se busca por el código de ciudad, que los incluye todos. */
-const METRO: Record<string, string> = { CGH: "SAO", GRU: "SAO", VCP: "SAO", AEP: "BUE", EZE: "BUE", GIG: "RIO", SDU: "RIO", JFK: "NYC", LGA: "NYC", EWR: "NYC", LHR: "LON", LGW: "LON", LCY: "LON", STN: "LON", LTN: "LON", CDG: "PAR", ORY: "PAR", HND: "TYO", NRT: "TYO", KIX: "OSA", ITM: "OSA", UKB: "OSA", ICN: "SEL", GMP: "SEL", NLU: "MEX", TLC: "MEX", MEX: "MEX", ORD: "CHI", MDW: "CHI", FCO: "ROM", CIA: "ROM", DMK: "BKK", SHA: "SHA", PVG: "SHA", TSA: "TPE", TPE: "TPE", NKM: "NGO", DWC: "DXB", EOH: "MDE", MXP: "MIL", LIN: "MIL", BGY: "MIL" };
-const NOMBRE_METRO: Record<string, string> = { SAO: "São Paulo", BUE: "Buenos Aires", RIO: "Río de Janeiro", NYC: "Nueva York", LON: "Londres", PAR: "París", TYO: "Tokio", OSA: "Osaka", SEL: "Seúl", MEX: "Ciudad de México", CHI: "Chicago", ROM: "Roma", BKK: "Bangkok", SHA: "Shanghái", TPE: "Taipéi", NGO: "Nagoya", DXB: "Dubái", MIL: "Milán", BRU: "Bruselas", BOG: "Bogotá", CLO: "Cali", MDE: "Medellín" };
+const METRO: Record<string, string> = { CGH: "SAO", GRU: "SAO", VCP: "SAO", AEP: "BUE", EZE: "BUE", GIG: "RIO", SDU: "RIO", JFK: "NYC", LGA: "NYC", EWR: "NYC", LHR: "LON", LGW: "LON", LCY: "LON", STN: "LON", LTN: "LON", CDG: "PAR", ORY: "PAR", HND: "TYO", NRT: "TYO", KIX: "OSA", ITM: "OSA", UKB: "OSA", ICN: "SEL", GMP: "SEL", NLU: "MEX", TLC: "MEX", MEX: "MEX", ORD: "CHI", MDW: "CHI", FCO: "ROM", CIA: "ROM", DMK: "BKK", SHA: "SHA", PVG: "SHA", TSA: "TPE", TPE: "TPE", NKM: "NGO", DWC: "DXB", MXP: "MIL", LIN: "MIL", BGY: "MIL" };
+const NOMBRE_METRO: Record<string, string> = { SAO: "São Paulo", BUE: "Buenos Aires", RIO: "Río de Janeiro", NYC: "Nueva York", LON: "Londres", PAR: "París", TYO: "Tokio", OSA: "Osaka", SEL: "Seúl", MEX: "Ciudad de México", CHI: "Chicago", ROM: "Roma", BKK: "Bangkok", SHA: "Shanghái", TPE: "Taipéi", NGO: "Nagoya", DXB: "Dubái", MIL: "Milán", BRU: "Bruselas", BOG: "Bogotá", CLO: "Cali", PTY: "Ciudad de Panamá" };
 /** De aquí sale la mayoría: también se ofrecen los aeropuertos regionales. */
 const LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
+/** Están más cerca de la ciudad, pero casi todos los vuelos llegan al otro: Tocumen y Rionegro. */
+const SECUNDARIOS = new Set(["BLB", "EOH"]);
 interface Aeropuerto extends Punto { codigo: string; nombre: string; ciudad: string; iso: string; grande: boolean }
 async function aeropuertos(): Promise<Aeropuerto[]> {
   const csv = await bajar("https://davidmegginson.github.io/ourairports-data/airports.csv");
   const celdas = (l: string) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
   const [cab, ...filas] = csv.split(/\r?\n/);
   const i = Object.fromEntries(celdas(cab).map((c, n) => [c, n]));
-  return filas.map(celdas).filter((f) => /^[A-Z]{3}$/.test(f[i.iata_code] ?? "") && f[i.scheduled_service] === "yes" && /^(large|medium)_airport$/.test(f[i.type]))
+  return filas.map(celdas).filter((f) => /^[A-Z]{3}$/.test(f[i.iata_code] ?? "") && !SECUNDARIOS.has(f[i.iata_code]) && f[i.scheduled_service] === "yes" && /^(large|medium)_airport$/.test(f[i.type]))
     .map((f) => ({ codigo: f[i.iata_code], nombre: f[i.name], ciudad: f[i.municipality], iso: f[i.iso_country], lat: +f[i.latitude_deg], lng: +f[i.longitude_deg], grande: f[i.type] === "large_airport" }));
 }
 /**

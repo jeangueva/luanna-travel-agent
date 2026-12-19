@@ -1113,5 +1113,13 @@
  "BR:Parque Municipal, Centro, Belo Horizonte": {
   "lat": -19.9237,
   "lng": -43.93366
+ },
+ "PA:Calzada de Amador, Panamá": {
+  "lat": 8.93157,
+  "lng": -79.54518
+ },
+ "PA:Ciudad de Panamá": {
+  "lat": 8.97145,
+  "lng": -79.53418
  }
 }
