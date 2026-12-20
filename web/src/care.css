@@ -619,3 +619,16 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care-row li { min-width: 0; }
 /* Recibe el foco solo para que se lea en voz alta; no es un control. */
 .care .care-aviso-listo:focus-visible { outline: none; }
+
+/* ── Vuelos más baratos ───────────────────────────────────────────── */
+.care-vuelos { margin-top: var(--care-6); }
+.care .care-vuelos h3 { font-size: var(--care-text-lg); font-weight: 600; }
+.care .care-vuelos ul { margin-top: var(--care-1); }
+.care-vuelos li + li { border-top: 1px solid var(--care-line); }
+.care-vuelos a { display: flex; align-items: center; gap: var(--care-2); min-height: 64px; padding-block: var(--care-2); }
+.care-vuelos a > span:first-child { flex: 1; min-width: 0; display: grid; line-height: 1.35; }
+.care-vuelos strong { font-weight: 500; color: var(--care-ink); }
+.care-vuelos small { font-size: var(--care-text-sm); color: var(--care-muted); }
+.care-vuelos b { font-weight: 600; color: var(--care-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.care-vuelos a > svg { flex-shrink: 0; color: var(--care-muted); transition: transform 500ms var(--care-ease); }
+.care-vuelos a:hover > svg { transform: translate(2px, -2px); color: var(--care-accent); }

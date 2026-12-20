@@ -71,27 +71,37 @@ test("pedir avisos exige mismo origen, ficha, correo y competencia reales", asyn
   } finally { globalThis.fetch = red; process.env = antes; }
 });
 
-test("el precio usa las fechas exactas y, si no hay, el mes", async () => {
+test("los vuelos: primero tus fechas, luego los que sirven para la carrera", async () => {
   const antes = { ...process.env }, red = globalThis.fetch;
   const ev = (datos as Evento[]).filter((x) => x.aeropuerto && x.inicio > "2027-06-01")[0];
-  const pedidas: string[] = [];
+  const pedidas: string[] = [], mas = (f: string, n: number) => new Date(Date.parse(f) + n * 864e5).toISOString().slice(0, 10);
+  const v = (price: number, ida: string, vuelta: string, airline = "LA", transfers = 0) => ({ price, airline, transfers, return_transfers: 0, departure_at: `${ida}T08:00:00-05:00`, return_at: `${vuelta}T10:00:00-05:00` });
+  const ida = mas(ev.inicio, -1), vuelta = mas(ev.fin, 1);
+  let delDia: object[] = [];
+  const delMes = [v(420, mas(ev.inicio, -2), vuelta, "??", 1), v(380.4, mas(ev.inicio, -3), vuelta), v(380.4, mas(ev.inicio, -3), vuelta), v(90, ev.inicio, vuelta), v(80, ida, ev.fin), v(0, ida, vuelta), { price: 50 }];
   process.env.TRAVELPAYOUTS_TOKEN = "clave"; process.env.ANCLA_ADMIN_SECRET = "s".repeat(40);
   const buena = crearFicha("calendario")!, desde = ev.aeropuerto!.codigo === "LIM" ? "BOG" : "LIM";
   globalThis.fetch = async (u) => {
     const url = String(u);
     if (!url.includes("travelpayouts")) return Response.json(datos);
     pedidas.push(url);
-    return Response.json({ data: /departure_at=\d{4}-\d\d&/.test(url) ? [{ price: 420 }, { price: 380.4 }, { price: 0 }] : [] });
+    return Response.json({ data: /departure_at=\d{4}-\d\d&/.test(url) ? delMes : delDia });
   };
-  const pedir = (origen: string, extra = {}, ficha = buena) => GET(new Request(`https://luanna.test/api/precio?${new URLSearchParams({ slug: ev.slug, origen, ida: ev.inicio, vuelta: new Date(Date.parse(ev.inicio) + 2 * 864e5).toISOString().slice(0, 10), ...extra })}`, { headers: { "x-ficha": ficha } }));
+  const pedir = (origen: string, extra = {}, ficha = buena) => GET(new Request(`https://luanna.test/api/precio?${new URLSearchParams({ slug: ev.slug, origen, ida, vuelta, ...extra })}`, { headers: { "x-ficha": ficha } }));
   try {
-    assert.deepEqual(await (await pedir(desde)).json(), { precio: { usd: 380, exacto: false } });
+    assert.deepEqual(await (await pedir(desde)).json(), { desde: 380, vuelos: [
+      { usd: 380, aerolinea: "LATAM", ida: mas(ev.inicio, -3), vuelta, escalas: 0 },
+      { usd: 420, aerolinea: "Varias aerolíneas", ida: mas(ev.inicio, -2), vuelta, escalas: 1 }] });
     assert.equal(pedidas.length, 2); assert.ok(!pedidas.some((u) => u.includes("clave")));
     await pedir(desde); assert.equal(pedidas.length, 2);
     assert.equal((await pedir("ZZZ")).status, 400);
     assert.equal((await pedir(desde, {}, "falsa")).status, 403);
     assert.equal((await pedir(desde, { slug: "no-existe" })).status, 400);
     assert.equal((await pedir(desde, { vuelta: "2020-01-01" })).status, 400);
+    delDia = [v(500, ida, vuelta, "CM")];
+    const r = await (await pedir(desde === "BOG" ? "MIA" : "BOG")).json() as { desde: number; vuelos: { usd: number }[] };
+    assert.deepEqual(r.desde, 380);
+    assert.deepEqual(r.vuelos.map((x) => x.usd), [380, 420, 500]);
   } finally { globalThis.fetch = red; process.env = antes; }
 });
 
