@@ -5,6 +5,8 @@ import { Escena, Titular } from "@/components/care/Escena";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { Avisame } from "@/components/eventos/Avisame";
 import { ContarVisita, EnlaceContado } from "@/components/eventos/Contar";
+import { GuiaCarrera } from "@/components/eventos/GuiaCarrera";
+import { Guardar } from "@/components/eventos/Guardar";
 import { PlanViaje } from "@/components/eventos/PlanViaje";
 import { SITE_URL } from "@/lib/config";
 import { correoConfigurado } from "@/lib/correo";
@@ -48,8 +50,9 @@ export default async function Page(props: Props) {
         <ContarVisita accion="ver" slug={e.slug} />
         <p className="care-event-meta">{rangoFechas(e.inicio, e.fin)} · {e.ciudad}, {e.pais}</p>
         {e.detalle && <p className="care-event-detail">{e.detalle}</p>}
-        {!paso && <div className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado>{e.inicio > hoy && correoConfigurado() && <Avisame slug={e.slug} abierta={Boolean(e.abierta)} />}</div>}
-        {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} /></Escena>}
+        {!paso && <div className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado>{e.inicio > hoy && correoConfigurado() && <Avisame slug={e.slug} abierta={Boolean(e.abierta)} />}<Guardar slug={e.slug} /></div>}
+        {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} conAvisos={e.inicio > hoy && correoConfigurado()} /></Escena>}
+        {!paso && <GuiaCarrera evento={e} />}
       </main>
       <CareFooter />
     </div>

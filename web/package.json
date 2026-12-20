@@ -10,7 +10,7 @@
     "preview": "vinext start",
     "test": "tsx --test test/*.test.ts",
     "typecheck": "vinext typegen && tsc --noEmit",
-    "eventos": "tsx scripts/importar-eventos.ts"
+    "eventos": "tsx scripts/importar-eventos.ts && tsx scripts/guia.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

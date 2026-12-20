@@ -9,7 +9,7 @@ export const cargarAeropuertos = () => (pedidos ??= fetch("/aeropuertos.json").t
  * Lista propia en vez de <datalist>: en el iPhone, sobre todo dentro de
  * Instagram o WhatsApp, la nativa puede bloquear el teclado.
  */
-export function CiudadSalida({ valor, onCambio, error }: { valor: string; onCambio: (v: string) => void; error: string }) {
+export function CiudadSalida({ valor, onCambio, error, etiqueta = "¿Desde dónde sales?" }: { valor: string; onCambio: (v: string) => void; error: string; etiqueta?: string }) {
   const [lista, setLista] = useState<string[]>([]);
   const [abierta, setAbierta] = useState(false);
   const [marcada, setMarcada] = useState(-1);
@@ -24,7 +24,7 @@ export function CiudadSalida({ valor, onCambio, error }: { valor: string; onCamb
   }
   return (
     <div className="care-combo">
-      <label className="care-field" htmlFor="origen">¿Desde dónde sales?</label>
+      <label className="care-field" htmlFor="origen">{etiqueta}</label>
       <input id="origen" type="text" role="combobox" inputMode="text" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
         value={valor} placeholder="Tu ciudad" aria-autocomplete="list" aria-expanded={opciones.length > 0} aria-controls="origen-lista" aria-activedescendant={marcada >= 0 && opciones[marcada] ? `origen-${marcada}` : undefined}
         aria-invalid={Boolean(error)} aria-describedby={error ? "origen-error" : undefined}
