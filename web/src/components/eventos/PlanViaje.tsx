@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Hotel, MessageCircle, Plane } from "lucide-react";
+import { ArrowUpRight, Check, Hotel, Link2, MessageCircle, Plane, Users } from "lucide-react";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "@/lib/afiliados";
 import { codigoDe, entender } from "@/lib/aeropuertos";
 import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
@@ -8,6 +8,7 @@ import { contar, ficha } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { rangoFechas, sumarDias } from "@/lib/fechas";
 import type { Vuelos } from "@/lib/precios";
+import { AvisameVuelo } from "./Avisame";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
 import { Personas } from "./Personas";
 
@@ -21,7 +22,7 @@ const escalas = (n: number) => (n === 0 ? "Directo" : n === 1 ? "1 escala" : `${
 type Pestana = (typeof PESTANAS)[number][0];
 
 /** Dos pestañas. Las fechas están encima porque valen para ambas. */
-export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Evento; hoy: string; conPrecios?: boolean }) {
+export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = false }: { evento: Evento; hoy: string; conPrecios?: boolean; conAvisos?: boolean }) {
   const sugerida = ventanaEstadia(e.inicio, e.fin);
   const [pestana, setPestana] = useState<Pestana>("hoteles");
   const [llegada, setLlegada] = useState(sugerida.checkin < hoy ? hoy : sugerida.checkin);
@@ -29,6 +30,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
   const [personas, setPersonas] = useState(1);
   const [origen, setOrigen] = useState("");
   const [error, setError] = useState("");
+  const [deGrupo, setDeGrupo] = useState(false), [copiado, setCopiado] = useState(false);
   const [{ desde, vuelos }, setVuelos] = useState<Vuelos>(SIN_VUELOS);
   const fechasBien = Boolean(llegada && salida && salida > llegada);
   const pestanas = PESTANAS.filter(([id]) => id === "hoteles" || e.aeropuerto);
@@ -38,7 +40,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
   // Quien abre un enlace compartido ve las mismas fechas que le mandaron.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), a = q.get("llegada") ?? "", b = q.get("regreso") ?? "", n = Number(q.get("personas"));
-    if ([a, b].every((f) => /^20\d\d-\d\d-\d\d$/.test(f)) && a >= hoy && b > a && a >= sumarDias(e.inicio, -60) && b <= sumarDias(e.fin, 60)) { setLlegada(a); setSalida(b); }
+    if ([a, b].every((f) => /^20\d\d-\d\d-\d\d$/.test(f)) && a >= hoy && b > a && a >= sumarDias(e.inicio, -60) && b <= sumarDias(e.fin, 60)) { setLlegada(a); setSalida(b); setDeGrupo(true); }
     if (Number.isInteger(n) && n >= 1 && n <= 6) setPersonas(n);
   }, [e.inicio, e.fin, hoy]);
 
@@ -54,7 +56,11 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
     return () => { clearTimeout(t); corte.abort(); };
   }, [conPrecios, codigo, destino, e.slug, llegada, salida, fechasBien]);
 
-  const compartir = `https://wa.me/?text=${encodeURIComponent(`¿Vamos a ${e.nombre}? ${rangoFechas(e.inicio, e.fin)}, ${e.ciudad}.\nHoteles y vuelos, ${rangoFechas(llegada || e.inicio, salida || e.fin)}:\n${SITE_URL}/eventos/${e.categoria}/${e.slug}?${new URLSearchParams({ llegada, regreso: salida, personas: String(personas) })}`)}`;
+  const enlaceGrupo = `${SITE_URL}/eventos/${e.categoria}/${e.slug}?${new URLSearchParams({ llegada, regreso: salida, personas: String(personas) })}`;
+  async function copiar() {
+    try { await navigator.clipboard.writeText(enlaceGrupo); setCopiado(true); setTimeout(() => setCopiado(false), 2500); contar("compartir", e.slug); } catch { /* Queda WhatsApp. */ }
+  }
+  const compartir = `https://wa.me/?text=${encodeURIComponent(`¿Vamos a ${e.nombre}? ${rangoFechas(e.inicio, e.fin)}, ${e.ciudad}.\nHoteles y vuelos, ${rangoFechas(llegada || e.inicio, salida || e.fin)}:\n${enlaceGrupo}`)}`;
 
   // Lo que pasa dentro del mapa es de Stay22; desde fuera solo se sabe que alguien lo tocó.
   useEffect(() => {
@@ -85,6 +91,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
 
   return (
     <>
+      {deGrupo && <p className="care-grupo"><Users size={18} aria-hidden="true" /> Estas son las fechas de tu grupo.</p>}
       <div className="care-trip">
         <label className="care-field">Llegada<input type="date" value={llegada} min={hoy} onChange={(x) => { setLlegada(x.target.value); if (x.target.value && salida <= x.target.value) setSalida(sumarDias(x.target.value, 1)); }} /></label>
         <label className="care-field">Regreso<input type="date" value={salida} min={llegada} onChange={(x) => setSalida(x.target.value)} /></label>
@@ -145,7 +152,11 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
           {e.aeropuerto.km > 40 && <p className="care-helper">Es el aeropuerto más práctico, a unos {e.aeropuerto.km} km de {e.ciudad}.</p>}
         </form>
       </div>}
-      {fechasBien && <a className="care-button care-button-secondary care-wide" href={compartir} target="_blank" rel="noopener noreferrer" onClick={() => contar("compartir", e.slug)}><MessageCircle size={18} aria-hidden="true" /> Invitar por WhatsApp{FUERA}</a>}
+      {conAvisos && pestana === "vuelos" && vuelos.length > 0 && codigo && <AvisameVuelo slug={e.slug} origen={codigo} ciudad={origen.split(",")[0]} />}
+      {fechasBien && <div className="care-invitar">
+        <a className="care-button care-button-secondary" href={compartir} target="_blank" rel="noopener noreferrer" onClick={() => contar("compartir", e.slug)}><MessageCircle size={18} aria-hidden="true" /> Invitar a tu grupo{FUERA}</a>
+        <button type="button" className="care-button care-button-secondary" onClick={copiar}>{copiado ? <><Check size={18} aria-hidden="true" /> Copiado</> : <><Link2 size={18} aria-hidden="true" /> Copiar enlace</>}</button>
+      </div>}
       <p className="care-helper care-disclosure-line">Si reservas desde aquí, podemos ganar una comisión. A ti no te cuesta más.</p>
     </>
   );

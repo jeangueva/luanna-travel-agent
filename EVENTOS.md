@@ -43,3 +43,15 @@ Ubicación: OpenStreetMap (Nominatim), con caché en `data/geocache.json`. Aerop
 Hoteles por Stay22 (`NEXT_PUBLIC_STAY22_AID`) y vuelos por Travelpayouts/Aviasales (`NEXT_PUBLIC_TP_MARKER`). Hotellook cerró en octubre de 2025 y ya no se usa.
 
 La ingesta semanal de `ingest/` (Brave + LLM) es de la versión anterior y no alimenta este calendario.
+
+## Novedades, vuelos que bajan, temporada y guía
+
+Todo funciona sin cuenta. Cada correo lleva a `/avisos/<id>`, donde se cambia, pausa o borra; el id es secreto y es el permiso.
+
+- **Competencias nuevas:** con un deporte o un país elegido, "Avísame de nuevas así" guarda la búsqueda (`calendario_busquedas`, una fila por correo y hasta 5 búsquedas). `calendario_vistos` anota cuándo apareció cada competencia. Sale un correo solo si hay algo nuevo, con 5 como máximo y 14 días entre uno y otro.
+- **Vuelo que baja:** `calendario_vuelos` guarda la ruta y el precio inicial. En cada vuelta se miran las 6 rutas con más tiempo sin revisar; se avisa si baja 10 % o más y no antes de 3 días del aviso anterior.
+- Los tres envíos corren en `/api/auditar/cron`, cada uno aparte. El tope de 80 altas al día es entre todos.
+- **Mi temporada** (`/temporada`) vive en el navegador. El enlace `?c=slug,slug` la lleva a otro equipo.
+- **Antes de viajar:** `scripts/guia.ts` corre después del importador y agrega a cada competencia la altitud (Mapzen, por OpenTopoData) y el clima del mes (CHELSA V2.1, dominio público). Si una fuente falla, el calendario se guarda igual.
+
+Antes de publicar esta parte hay que aplicar `008_calendario_novedades.sql`: sin ella fallan también los avisos de siempre.

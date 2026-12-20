@@ -30,6 +30,9 @@ export function esCategoria(value: string): value is Categoria {
   return (CATEGORIAS as readonly string[]).includes(value);
 }
 
+/** Altitud en metros, temperaturas habituales del mes en °C y lluvia en mm. La calcula scripts/guia.ts. */
+export interface Guia { alt: number; max: number; min: number; lluvia: number }
+
 /** Una fila de data/eventos.json. La genera scripts/importar-eventos.ts. */
 export interface Evento {
   slug: string;
@@ -55,6 +58,7 @@ export interface Evento {
   detalle?: string;
   /** La fuente dice que ya se puede comprar la inscripción. */
   abierta?: boolean;
+  guia?: Guia;
 }
 
 /** Sitios a los que puede enlazar cada fuente. El calendario se publica sin revisión humana. */

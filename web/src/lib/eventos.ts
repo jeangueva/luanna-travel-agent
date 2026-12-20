@@ -21,6 +21,7 @@ function esEvento(x: unknown): x is Evento {
     && Math.abs(e.lat) <= 90 && Math.abs(e.lng) <= 180 && enlacePermitido(e.url, e.fuente)
     && (e.detalle === undefined || textoSano(e.detalle)) && (e.abierta === undefined || typeof e.abierta === "boolean")
     && (!e.mapa || e.mapa === "ciudad" || (Math.abs(e.mapa.lat - e.lat) < 0.05 && Math.abs(e.mapa.lng - e.lng) < 0.05))
+    && (e.guia === undefined || [e.guia?.alt, e.guia?.max, e.guia?.min, e.guia?.lluvia].every(Number.isInteger))
     && (e.aeropuerto === null || (/^[A-Z]{3}$/.test(e.aeropuerto?.codigo) && textoSano(e.aeropuerto.nombre)));
 }
 

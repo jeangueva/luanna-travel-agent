@@ -55,18 +55,18 @@ const meses = (a: string, b: string) => [...new Set([a.slice(0, 7), b.slice(0, 7
  * `pais` es el de salida (ISO, dos letras): sin él, Travelpayouts solo mira las
  * búsquedas hechas en Rusia. Se suman ambas porque cada una ve vuelos distintos.
  */
-export async function buscarVuelos(origen: string, destino: string, ida: string, vuelta: string, carrera: { inicio: string; fin: string }, pais?: string): Promise<Vuelos> {
+export async function buscarVuelos(origen: string, destino: string, ida: string, vuelta: string, carrera: { inicio: string; fin: string }, pais?: string, /** Solo tres consultas: para la tarea programada. */ ligero = false): Promise<Vuelos> {
   const desdeIda = sumarDias(carrera.inicio, -MARGEN), hastaVuelta = sumarDias(carrera.fin, MARGEN), ruta = { origin: origen, destination: destino };
-    const mercados = [...new Set([pais?.toLowerCase() ?? "ru", "ru"])];
+    const mercados = ligero ? [pais?.toLowerCase() ?? "ru"] : [...new Set([pais?.toLowerCase() ?? "ru", "ru"])];
   const base = { one_way: "false", sorting: "price", limit: "1000" }, V3 = "aviasales/v3/prices_for_dates";
-  const mesesIda = meses(desdeIda, sumarDias(carrera.inicio, -1)), mesesVuelta = meses(sumarDias(carrera.fin, 1), hastaVuelta);
+  const mesesIda = ligero ? [ida.slice(0, 7)] : meses(desdeIda, sumarDias(carrera.inicio, -1)), mesesVuelta = ligero ? [vuelta.slice(0, 7)] : meses(sumarDias(carrera.fin, 1), hastaVuelta);
   const sueltos = (origin: string, destination: string, cuando: string[]) => Promise.allSettled(mercados.flatMap((market) => cuando.map((departure_at) => pedir(V3, { origin, destination, departure_at, ...base, one_way: "true", market }))))
     .then((ps) => ps.flatMap((p) => (p.status === "fulfilled" ? p.value : [])));
   const idasP = sueltos(origen, destino, [...new Set([ida.slice(0, 7), ...mesesIda])]), vueltasP = sueltos(destino, origen, [...new Set([vuelta.slice(0, 7), ...mesesVuelta])]);
-  const pares = [[ida, vuelta], ...mesesIda.flatMap((i) => mesesVuelta.map((v) => [i, v]))];
+  const pares = [...(ligero ? [] : [[ida, vuelta]]), ...mesesIda.flatMap((i) => mesesVuelta.map((v) => [i, v]))];
   const partes = await Promise.allSettled([
     ...mercados.flatMap((market) => pares.map(([i, v]) => pedir(V3, { ...ruta, departure_at: i, return_at: v, ...base, market }))),
-    pedir("v2/prices/week-matrix", { ...ruta, depart_date: ida, return_date: vuelta, show_to_affiliates: "false" }),
+    ...(ligero ? [] : [pedir("v2/prices/week-matrix", { ...ruta, depart_date: ida, return_date: vuelta, show_to_affiliates: "false" })]),
   ]);
   const bien = partes.filter((p) => p.status === "fulfilled");
   if (!bien.length) throw (partes[0] as PromiseRejectedResult).reason;

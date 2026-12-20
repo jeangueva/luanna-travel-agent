@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   # En un pull request que toca el importador, lo prueba sin guardar nada.
   pull_request:
-    paths: ["web/scripts/importar-eventos.ts", ".github/workflows/calendario.yml"]
+    paths: ["web/scripts/importar-eventos.ts", "web/scripts/guia.ts", ".github/workflows/calendario.yml"]
 
 concurrency:
   group: calendario-${{ github.event_name }}
@@ -53,7 +53,7 @@ jobs:
       - run: npm test
       - name: Guardar los datos en main
         run: |
-          git add data/eventos.json data/geocache.json data/mapas.json data/sedes.json public/aeropuertos.json
+          git add data/eventos.json data/geocache.json data/guia.json data/mapas.json data/sedes.json public/aeropuertos.json
           git diff --cached --quiet && { echo "Sin cambios hoy."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

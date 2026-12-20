@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { describir, type Filtro } from "@/lib/busquedas";
 import { Escena } from "@/components/care/Escena";
 import { Plus, Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
 import { nombreMes } from "@/lib/fechas";
+import { AvisameNuevas } from "./Avisame";
 import { FilaDeporte } from "./FilaDeporte";
 import { IconoDeporte } from "./IconoDeporte";
 import { Paises, type Pais } from "./Paises";
@@ -21,7 +23,7 @@ const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 const cae = (e: EventoResumen, mes: string) => /^\d{4}-\d\d$/.test(mes) && e.inicio.slice(0, 7) <= mes && e.fin.slice(0, 7) >= mes;
 
 /** Buscador, mes, chips por deporte y lista. Los filtros viven en la URL para poder compartirlos. */
-export function Calendario({ eventos, deporteInicial = null }: { eventos: EventoResumen[]; deporteInicial?: Categoria | null }) {
+export function Calendario({ eventos, deporteInicial = null, conAvisos = false }: { eventos: EventoResumen[]; deporteInicial?: Categoria | null; conAvisos?: boolean }) {
   const [deporte, setDeporte] = useState<Categoria | null>(deporteInicial);
   const [texto, setTexto] = useState("");
   const [paises, setPaises] = useState<string[]>([]);
@@ -81,6 +83,10 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
   // Las filas acompañan a quien explora o no encontró nada; con resultados, estorban.
   const filas = useMemo(() => deportes.filter((c) => c !== deporteInicial).map((c) => ({ c, lista: eventos.filter((e) => e.categoria === c).slice(0, EN_FILA) })), [deportes, deporteInicial, eventos]);
 
+  // Solo con un deporte o un país elegido: un aviso de todo sería ruido.
+  const filtro: Filtro = { deportes: deporte ? [deporte] : [], paises: [...new Set(eventos.filter((e) => paises.includes(e.pais)).map((e) => e.iso))], meses: mes ? [Number(mes.slice(5))] : [] };
+  const avisar = conAvisos && !texto && (deporte || paises.length > 0) && <AvisameNuevas filtro={filtro} resumen={describir(filtro)} />;
+
   return (<>
     <Escena><h2 className="care-scene-title">Próximas competencias</h2><div className="care-calendar">
       <div className="care-filters">
@@ -118,12 +124,13 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
       {lista.length ? (
         <>
           <ul className={`care-event-list${entrando ? " entrando" : ""}`}>{lista.slice(0, visibles).map((e, i) => <li key={e.slug} style={{ "--i": i } as React.CSSProperties}><TarjetaEvento evento={e} /></li>)}</ul>
-          {lista.length > visibles && <p className="care-more"><button type="button" className="care-button care-button-secondary" onClick={() => setExtra(extra + PAGINA)}>Ver más</button></p>}
+          {(lista.length > visibles || avisar) && <div className="care-more">{lista.length > visibles && <button type="button" className="care-button care-button-secondary" onClick={() => setExtra(extra + PAGINA)}>Ver más</button>}{avisar}</div>}
         </>
       ) : (
         <div className="care-panel care-empty">
           <h3>No hay competencias así</h3>
           <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [], mes: "" })}>Ver todas</button>
+          {avisar}
         </div>
       )}
     </div></Escena>

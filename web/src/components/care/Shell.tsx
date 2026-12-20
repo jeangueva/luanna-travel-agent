@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronDown } from 'lucide-react'
+import { ArrowLeft, Bookmark, ChevronDown } from 'lucide-react'
 
 export const CONTACTO = 'hola@luanna.app'
 
@@ -7,12 +7,12 @@ export function Brand() {
 }
 
 /** Marca al centro. `volver` muestra el regreso a la lista, en las páginas interiores. */
-export function CareHeader({ volver = false }: { volver?: boolean }) {
+export function CareHeader({ volver = false, temporada = false }: { volver?: boolean; temporada?: boolean }) {
   return (
     <header className="care-header">
       <a className="care-skip" href="#contenido">Saltar al contenido</a>
       <div className="care-container care-header-inner care-header-site">
-        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}</div>
+        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}{temporada && <a className="care-pill" href="/temporada"><Bookmark size={18} aria-hidden="true" /> Temporada</a>}</div>
         <Brand />
         <nav aria-label="Principal"><a className="care-pill" href="/ayuda">Ayuda</a></nav>
       </div>
@@ -26,6 +26,7 @@ export function CareFooter() {
       <div className="care-container care-footer-inner">
         <span>© {new Date().getFullYear()} Luanna</span>
         <nav aria-label="Información">
+          <a href="/temporada">Mi temporada</a>
           <a href="/ayuda">Ayuda</a>
           <a href="/privacidad">Privacidad</a>
           <a href="/terminos">Términos</a>
