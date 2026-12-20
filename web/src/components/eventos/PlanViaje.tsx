@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Hotel, Plane } from "lucide-react";
+import { ArrowUpRight, Hotel, MessageCircle, Plane } from "lucide-react";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "@/lib/afiliados";
-import { entender } from "@/lib/aeropuertos";
-import { STAY22_AID, TP_MARKER } from "@/lib/config";
+import { codigoDe, entender } from "@/lib/aeropuertos";
+import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
 import { contar } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
-import { sumarDias } from "@/lib/fechas";
+import { rangoFechas, sumarDias } from "@/lib/fechas";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
 
 const FUERA = <span className="sr-only"> (abre otra pestaña)</span>;
@@ -15,7 +15,7 @@ const PESTANAS = [["hoteles", "Hoteles", Hotel], ["vuelos", "Vuelos", Plane]] as
 type Pestana = (typeof PESTANAS)[number][0];
 
 /** Dos pestañas. Las fechas están encima porque valen para ambas. */
-export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
+export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Evento; hoy: string; conPrecios?: boolean }) {
   const sugerida = ventanaEstadia(e.inicio, e.fin);
   const [pestana, setPestana] = useState<Pestana>("hoteles");
   const [llegada, setLlegada] = useState(sugerida.checkin < hoy ? hoy : sugerida.checkin);
@@ -23,10 +23,32 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
   const [personas, setPersonas] = useState(1);
   const [origen, setOrigen] = useState("");
   const [error, setError] = useState("");
+  const [precio, setPrecio] = useState<{ usd: number; exacto: boolean } | null>(null);
   const fechasBien = Boolean(llegada && salida && salida > llegada);
   const pestanas = PESTANAS.filter(([id]) => id === "hoteles" || e.aeropuerto);
 
   useEffect(() => { try { setOrigen(localStorage.getItem(ORIGEN_GUARDADO) ?? ""); } catch { /* Sin almacenamiento, se escribe de nuevo. */ } }, []);
+
+  // Quien abre un enlace compartido ve las mismas fechas que le mandaron.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search), a = q.get("llegada") ?? "", b = q.get("regreso") ?? "", n = Number(q.get("personas"));
+    if ([a, b].every((f) => /^20\d\d-\d\d-\d\d$/.test(f)) && a >= hoy && b > a && a >= sumarDias(e.inicio, -60) && b <= sumarDias(e.fin, 60)) { setLlegada(a); setSalida(b); }
+    if (Number.isInteger(n) && n >= 1 && n <= 6) setPersonas(n);
+  }, [e.inicio, e.fin, hoy]);
+
+  const codigo = codigoDe(origen), destino = e.aeropuerto?.codigo;
+  useEffect(() => {
+    setPrecio(null);
+    if (!conPrecios || !codigo || !destino || codigo === destino || !fechasBien) return;
+    const corte = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/precio?${new URLSearchParams({ slug: e.slug, origen: codigo, ida: llegada, vuelta: salida })}`, { signal: corte.signal })
+        .then((r) => (r.ok ? r.json() : null)).then((d) => setPrecio(d?.precio ?? null)).catch(() => { /* Sin precio se busca igual. */ });
+    }, 350);
+    return () => { clearTimeout(t); corte.abort(); };
+  }, [conPrecios, codigo, destino, e.slug, llegada, salida, fechasBien]);
+
+  const compartir = `https://wa.me/?text=${encodeURIComponent(`¿Vamos a ${e.nombre}? ${rangoFechas(e.inicio, e.fin)}, ${e.ciudad}.\nHoteles y vuelos, ${rangoFechas(llegada || e.inicio, salida || e.fin)}:\n${SITE_URL}/eventos/${e.categoria}/${e.slug}?${new URLSearchParams({ llegada, regreso: salida, personas: String(personas) })}`)}`;
 
   // Lo que pasa dentro del mapa es de Stay22; desde fuera solo se sabe que alguien lo tocó.
   useEffect(() => {
@@ -66,7 +88,7 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
       <div className="care-big-tabs" role="tablist" aria-label="Tu viaje" onKeyDown={conFlechas}>
         {pestanas.map(([id, nombre, Icono]) => (
           <button key={id} type="button" role="tab" id={`pestana-${id}`} aria-controls={`panel-${id}`} aria-selected={pestana === id} tabIndex={pestana === id ? 0 : -1} onClick={() => setPestana(id)}>
-            <Icono size={24} aria-hidden="true" /> {nombre}
+            <Icono size={24} aria-hidden="true" /> <span>{nombre}{id === "vuelos" && precio && <small>US$ {precio.usd.toLocaleString("es-PE")}</small>}</span>
           </button>
         ))}
       </div>
@@ -86,9 +108,11 @@ export function PlanViaje({ evento: e, hoy }: { evento: Evento; hoy: string }) {
         <form className="care-flight" onSubmit={buscarVuelos} noValidate>
           <CiudadSalida valor={origen} onCambio={(v) => { setOrigen(v); setError(""); }} error={error} />
           <button className="care-button care-wide" disabled={!fechasBien}>Ver vuelos a {e.aeropuerto.nombre} <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</button>
+          {precio && <p className="care-helper">Desde US$ {precio.usd.toLocaleString("es-PE")} por persona, ida y vuelta, {precio.exacto ? "en tus fechas" : "en otras fechas de ese mes"}. Es el precio más bajo que encontraron otros viajeros hace poco y puede cambiar.</p>}
           {e.aeropuerto.km > 40 && <p className="care-helper">Es el aeropuerto más práctico, a unos {e.aeropuerto.km} km de {e.ciudad}.</p>}
         </form>
       </div>}
+      {fechasBien && <a className="care-button care-button-secondary care-wide" href={compartir} target="_blank" rel="noopener noreferrer" onClick={() => contar("compartir", e.slug)}><MessageCircle size={18} aria-hidden="true" /> Invitar por WhatsApp{FUERA}</a>}
       <p className="care-helper care-disclosure-line">Si reservas desde aquí, podemos ganar una comisión. A ti no te cuesta más.</p>
     </>
   );

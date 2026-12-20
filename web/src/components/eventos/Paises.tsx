@@ -2,15 +2,12 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-const ISO_LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
 export interface Pais { nombre: string; iso: string; n: number }
 
-/** Una sola fila de botones, como los deportes. Se puede marcar más de uno. */
+/** Una sola fila de botones de la A a la Z, como llegan. Se puede marcar más de uno. */
 export function Paises({ paises, elegidos, onCambio }: { paises: Pais[]; elegidos: string[]; onCambio: (p: string[]) => void }) {
   const fila = useRef<HTMLDivElement>(null);
   const [extremos, setExtremos] = useState({ inicio: true, fin: true });
-  // Latinoamérica primero y, dentro de cada grupo, los que tienen más competencias.
-  const orden = [...paises].sort((a, b) => Number(ISO_LATAM.has(b.iso)) - Number(ISO_LATAM.has(a.iso)) || b.n - a.n || a.nombre.localeCompare(b.nombre, "es"));
 
   function medir() {
     const f = fila.current;
@@ -28,7 +25,7 @@ export function Paises({ paises, elegidos, onCambio }: { paises: Pais[]; elegido
     <div className="care-countries" data-inicio={extremos.inicio} data-fin={extremos.fin}>
       <div className="care-sports care-country-row" ref={fila} onScroll={medir} role="group" aria-label="Países, puedes elegir varios">
         <button type="button" aria-pressed={!elegidos.length} onClick={() => onCambio([])}>Todos los países</button>
-        {orden.map((p) => {
+        {paises.map((p) => {
           const si = elegidos.includes(p.nombre);
           return <button key={p.iso} type="button" aria-pressed={si} onClick={() => onCambio(si ? elegidos.filter((x) => x !== p.nombre) : [...elegidos, p.nombre])}>{p.nombre}</button>;
         })}

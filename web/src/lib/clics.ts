@@ -1,6 +1,6 @@
 /** Medición del calendario (ver migrations/006_calendario_clics.sql). */
 export const AMBITO_CLICS = "calendario";
-export const ACCIONES = ["portada", "ver", "mapa", "hoteles", "vuelos", "web"] as const;
+export const ACCIONES = ["portada", "ver", "mapa", "hoteles", "vuelos", "web", "avisame", "compartir"] as const;
 export type Accion = (typeof ACCIONES)[number];
 export interface Clic { accion: Accion; slug: string; ficha: string }
 
@@ -18,7 +18,7 @@ let pedida: Promise<string> | null = null;
  * Las páginas están en caché, así que la ficha firmada se pide aparte. Dura lo
  * que la pestaña: al pasar de la portada a una competencia sigue siendo la misma visita.
  */
-function ficha(): Promise<string> {
+export function ficha(): Promise<string> {
   return (pedida ??= (async () => {
     try {
       const f = sessionStorage.getItem(GUARDADA);

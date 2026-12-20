@@ -2,6 +2,7 @@ import {
   listarHotelesActivosParaCron,
   marcarRevisionAuditoria,
 } from '@/lib/auditor-store'
+import { enviarNovedades } from '@/lib/avisos-correo'
 import { enviarReporteAuditoria } from '@/lib/correo'
 import { iguales } from '@/lib/portal-auth'
 
@@ -21,6 +22,10 @@ export async function POST(req: Request) {
   if (!iguales(tokenRecibido, secretEsperado)) {
     return Response.json({ error: 'No autorizado' }, { status: 401 })
   }
+
+  // Los avisos de competencias van primero y aparte: si algo falla aquí, lo demás sigue, y al revés.
+  let avisos = 0
+  try { avisos = await enviarNovedades() } catch (e) { console.warn('avisos:', e instanceof Error ? e.message : e) }
 
   const activos = await listarHotelesActivosParaCron()
   let revisados = 0
@@ -43,6 +48,7 @@ export async function POST(req: Request) {
     ok: true,
     revisados,
     alertasEnviadas,
+    avisos,
     timestamp: new Date().toISOString(),
   })
 }
