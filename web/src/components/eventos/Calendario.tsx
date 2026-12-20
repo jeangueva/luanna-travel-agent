@@ -1,13 +1,20 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Escena } from "@/components/care/Escena";
+import { Plus, Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
 import { nombreMes } from "@/lib/fechas";
+import { FilaDeporte } from "./FilaDeporte";
 import { IconoDeporte } from "./IconoDeporte";
 import { Paises, type Pais } from "./Paises";
+import { Opcion, Panel, Selector } from "./Panel";
 import { TarjetaEvento, type EventoResumen } from "./TarjetaEvento";
 
-const PAGINA = 12;
+const PAGINA = 12, EN_FILA = 10;
+/** Sin filtros basta un vistazo: debajo está cada deporte. */
+const DE_ENTRADA = 6;
+/** Los deportes a la vista; el resto queda en "Ver más". */
+const A_LA_VISTA: readonly Categoria[] = ["running", "trail", "natacion", "ciclismo"];
 const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 /** La competencia toca ese mes, aunque empiece a fines del anterior. */
@@ -19,7 +26,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
   const [texto, setTexto] = useState("");
   const [paises, setPaises] = useState<string[]>([]);
   const [mes, setMes] = useState("");
-  const [visibles, setVisibles] = useState(PAGINA);
+  const [extra, setExtra] = useState(0);
   // La entrada escalonada es solo al llegar; al filtrar, la lista responde al instante.
   const [entrando, setEntrando] = useState(true);
   useEffect(() => { const t = setTimeout(() => setEntrando(false), 1600); return () => clearTimeout(t); }, []);
@@ -34,7 +41,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
   }, [eventos]);
   function aplicar(cambio: { deporte?: Categoria | null; texto?: string; paises?: string[]; mes?: string }) {
     const v = { deporte, texto, paises, mes, ...cambio };
-    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setMes(v.mes); setVisibles(PAGINA);
+    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setMes(v.mes); setExtra(0);
     const q = new URLSearchParams();
     if (v.deporte && v.deporte !== deporteInicial) q.set("deporte", v.deporte);
     if (v.texto) q.set("buscar", v.texto);
@@ -67,33 +74,43 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
   }, [eventos, texto, paises, mes]);
   const lista = deporte ? sinDeporte.filter((e) => e.categoria === deporte) : sinDeporte;
 
-  return (
-    <div className="care-calendar">
+  const escondido = deporte && !A_LA_VISTA.includes(deporte) ? deporte : null;
+
+  const sinFiltros = deporte === deporteInicial && !texto && !paises.length && !mes;
+  const visibles = extra + (sinFiltros ? DE_ENTRADA : PAGINA);
+  // Las filas acompañan a quien explora o no encontró nada; con resultados, estorban.
+  const filas = useMemo(() => deportes.filter((c) => c !== deporteInicial).map((c) => ({ c, lista: eventos.filter((e) => e.categoria === c).slice(0, EN_FILA) })), [deportes, deporteInicial, eventos]);
+
+  return (<>
+    <Escena><h2 className="care-scene-title">Próximas competencias</h2><div className="care-calendar">
       <div className="care-filters">
         <label className="care-search">
           <span className="sr-only">Busca por competencia o ciudad</span>
           <Search size={20} aria-hidden="true" />
           <input type="search" value={texto} onChange={(e) => aplicar({ texto: e.target.value })} placeholder="Buscar" />
         </label>
-        <label className="care-month">
-          <span className="sr-only">Mes</span>
-          <select value={mes} onChange={(e) => aplicar({ mes: e.target.value })}>
-            <option value="">Mes</option>
-            {meses.map((m) => <option key={m} value={m}>{nombreMes(m)}</option>)}
-          </select>
-        </label>
+        <Selector titulo="Mes" vacio="Todos los meses" valor={mes} onCambio={(m) => aplicar({ mes: m })} opciones={meses.map((m) => ({ valor: m, nombre: nombreMes(m), corto: nombreMes(m).replace(/^(\S{3})\S*/, "$1") }))} />
+        <Paises paises={opciones} elegidos={paises} total={lista.length} onCambio={(p) => aplicar({ paises: p })} />
       </div>
 
       <div className="care-sports" role="group" aria-label="Deporte">
         <button type="button" aria-pressed={!deporte} onClick={() => aplicar({ deporte: null })}>Todos</button>
-        {deportes.map((c) => (
+        {deportes.filter((c) => A_LA_VISTA.includes(c)).map((c) => (
           <button key={c} type="button" aria-pressed={deporte === c} onClick={() => aplicar({ deporte: c })}>
             <IconoDeporte deporte={c} size={18} /> {ETIQUETA_CATEGORIA[c]}
           </button>
         ))}
+        {deportes.some((c) => !A_LA_VISTA.includes(c)) && (
+          <Panel titulo="Deportes" className="care-sports-more" marcado={Boolean(escondido)} boton={escondido ? <><IconoDeporte deporte={escondido} size={18} /> {ETIQUETA_CATEGORIA[escondido]}</> : <><Plus size={18} aria-hidden="true" /> Ver más</>}>
+            {(cerrar) => (
+              <div className="care-options">
+                <Opcion ancha elegida={!deporte} onClick={() => { aplicar({ deporte: null }); cerrar(); }}>Todos los deportes</Opcion>
+                {deportes.map((c) => <Opcion key={c} elegida={deporte === c} onClick={() => { aplicar({ deporte: c }); cerrar(); }}><IconoDeporte deporte={c} size={20} /> {ETIQUETA_CATEGORIA[c]}</Opcion>)}
+              </div>
+            )}
+          </Panel>
+        )}
       </div>
-
-      <Paises paises={opciones} elegidos={paises} onCambio={(p) => aplicar({ paises: p })} />
 
       <p className="sr-only care-count-line" role="status">
         {lista.length === 1 ? "1 competencia" : `${lista.length} competencias`}
@@ -101,7 +118,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
       {lista.length ? (
         <>
           <ul className={`care-event-list${entrando ? " entrando" : ""}`}>{lista.slice(0, visibles).map((e, i) => <li key={e.slug} style={{ "--i": i } as React.CSSProperties}><TarjetaEvento evento={e} /></li>)}</ul>
-          {lista.length > visibles && <p className="care-more"><button type="button" className="care-button care-button-secondary" onClick={() => setVisibles(visibles + PAGINA)}>Ver más</button></p>}
+          {lista.length > visibles && <p className="care-more"><button type="button" className="care-button care-button-secondary" onClick={() => setExtra(extra + PAGINA)}>Ver más</button></p>}
         </>
       ) : (
         <div className="care-panel care-empty">
@@ -109,6 +126,7 @@ export function Calendario({ eventos, deporteInicial = null }: { eventos: Evento
           <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [], mes: "" })}>Ver todas</button>
         </div>
       )}
-    </div>
-  );
+    </div></Escena>
+    {(sinFiltros || !lista.length) && filas.map(({ c, lista }) => <FilaDeporte key={c} deporte={c} eventos={lista} />)}
+  </>);
 }
