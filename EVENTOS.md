@@ -36,7 +36,7 @@ Ubicación: OpenStreetMap (Nominatim), con caché en `data/geocache.json`. Aerop
 
 ## Precio de referencia del vuelo
 
-`/api/precio` pregunta a Travelpayouts el menor precio que otros viajeros encontraron para esas fechas o ese mes. Necesita el secreto `TRAVELPAYOUTS_TOKEN`; sin él no se muestra ningún precio. Stay22 no tiene abierto el acceso a su API de precios, así que no se estima el hotel.
+`/api/precio` pregunta a Travelpayouts qué vuelos encontraron otros viajeros. Devuelve hasta 5: primero los de las fechas elegidas y luego los del mes que dejan llegar antes de la carrera y volver después. Pide el mercado del país de salida (por defecto Travelpayouts solo mira el ruso) y suma las fechas cercanas. Algunas rutas no tienen datos. Los nombres de aerolíneas están en `web/data/aerolineas.json`. Necesita el secreto `TRAVELPAYOUTS_TOKEN`; sin él no se muestra ningún precio. Stay22 no tiene abierto el acceso a su API de precios, así que no se estima el hotel.
 
 ## Ingresos
 

@@ -7,12 +7,16 @@ import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
 import { contar, ficha } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { rangoFechas, sumarDias } from "@/lib/fechas";
+import type { Vuelos } from "@/lib/precios";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
 import { Personas } from "./Personas";
 
 const FUERA = <span className="sr-only"> (abre otra pestaña)</span>;
 const ORIGEN_GUARDADO = "luanna-origen";
 const PESTANAS = [["hoteles", "Hoteles", Hotel], ["vuelos", "Vuelos", Plane]] as const;
+const SIN_VUELOS: Vuelos = { desde: null, vuelos: [] };
+const sinAnio = (a: string, b: string) => (a.slice(0, 4) === b.slice(0, 4) ? rangoFechas(a, b).replace(/ \d{4}$/, "") : rangoFechas(a, b));
+const escalas = (n: number) => (n === 0 ? "Directo" : n === 1 ? "1 escala" : `${n} escalas`);
 type Pestana = (typeof PESTANAS)[number][0];
 
 /** Dos pestañas. Las fechas están encima porque valen para ambas. */
@@ -24,7 +28,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
   const [personas, setPersonas] = useState(1);
   const [origen, setOrigen] = useState("");
   const [error, setError] = useState("");
-  const [precio, setPrecio] = useState<{ usd: number; exacto: boolean } | null>(null);
+  const [{ desde, vuelos }, setVuelos] = useState<Vuelos>(SIN_VUELOS);
   const fechasBien = Boolean(llegada && salida && salida > llegada);
   const pestanas = PESTANAS.filter(([id]) => id === "hoteles" || e.aeropuerto);
 
@@ -39,12 +43,12 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
 
   const codigo = codigoDe(origen), destino = e.aeropuerto?.codigo;
   useEffect(() => {
-    setPrecio(null);
+    setVuelos(SIN_VUELOS);
     if (!conPrecios || !codigo || !destino || codigo === destino || !fechasBien) return;
     const corte = new AbortController();
     const t = setTimeout(() => {
       ficha().then((f) => fetch(`/api/precio?${new URLSearchParams({ slug: e.slug, origen: codigo, ida: llegada, vuelta: salida })}`, { signal: corte.signal, headers: { "X-Ficha": f } }))
-        .then((r) => (r.ok ? r.json() : null)).then((d) => setPrecio(d?.precio ?? null)).catch(() => { /* Sin precio se busca igual. */ });
+        .then((r) => (r.ok ? r.json() : null)).then((d) => setVuelos(d?.vuelos ? d : SIN_VUELOS)).catch(() => { /* Sin precio se busca igual. */ });
     }, 350);
     return () => { clearTimeout(t); corte.abort(); };
   }, [conPrecios, codigo, destino, e.slug, llegada, salida, fechasBien]);
@@ -89,7 +93,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
       <div className="care-big-tabs" role="tablist" aria-label="Tu viaje" onKeyDown={conFlechas}>
         {pestanas.map(([id, nombre, Icono]) => (
           <button key={id} type="button" role="tab" id={`pestana-${id}`} aria-controls={`panel-${id}`} aria-selected={pestana === id} tabIndex={pestana === id ? 0 : -1} onClick={() => setPestana(id)}>
-            <Icono size={20} aria-hidden="true" /> <span>{nombre}{id === "vuelos" && precio && <small>US$ {precio.usd.toLocaleString("es-PE")}</small>}</span>
+            <Icono size={20} aria-hidden="true" /> <span>{nombre}{id === "vuelos" && desde && <small>Desde US$ {desde.toLocaleString("es-PE")}</small>}</span>
           </button>
         ))}
       </div>
@@ -109,7 +113,19 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
         <form className="care-flight" onSubmit={buscarVuelos} noValidate>
           <CiudadSalida valor={origen} onCambio={(v) => { setOrigen(v); setError(""); }} error={error} />
           <button className="care-button care-wide" disabled={!fechasBien}>Ver vuelos a {e.aeropuerto.nombre} <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</button>
-          {precio && <p className="care-helper">Desde US$ {precio.usd.toLocaleString("es-PE")} por persona, ida y vuelta, {precio.exacto ? "en tus fechas" : "en otras fechas de ese mes"}. Es el precio más bajo que encontraron otros viajeros hace poco y puede cambiar.</p>}
+          {vuelos.length > 0 && <div className="care-vuelos">
+            <h3>Los más baratos</h3>
+            <ul>{vuelos.map((v) => (
+              <li key={`${v.aerolinea}${v.ida}${v.vuelta}${v.escalas}`}>
+                <a href={urlVuelos({ marker: TP_MARKER, origen: codigo!, destino: destino!, ida: v.ida, vuelta: v.vuelta, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored" onClick={() => contar("vuelos", e.slug)}>
+                  <span><strong>{sinAnio(v.ida, v.vuelta)}</strong><small>{v.aerolinea && `${v.aerolinea} · `}{escalas(v.escalas)}{v.ida === llegada && v.vuelta === salida ? " · Tus fechas" : ""}</small></span>
+                  <b>US$ {v.usd.toLocaleString("es-PE")}</b><ArrowUpRight size={18} aria-hidden="true" />{FUERA}
+                </a>
+              </li>
+            ))}</ul>
+            <p className="care-helper">Por persona, ida y vuelta. Son precios que vieron otros viajeros hace poco y pueden cambiar.</p>
+          </div>}
+          {desde && !vuelos.length && <p className="care-helper">Referencia: desde US$ {desde.toLocaleString("es-PE")} por persona, ida y vuelta, en otras fechas de ese mes. Puede cambiar.</p>}
           {e.aeropuerto.km > 40 && <p className="care-helper">Es el aeropuerto más práctico, a unos {e.aeropuerto.km} km de {e.ciudad}.</p>}
         </form>
       </div>}
