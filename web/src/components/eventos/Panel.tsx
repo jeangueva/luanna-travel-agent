@@ -27,6 +27,8 @@ export function Panel({ titulo, className, marcado, boton, children, pie }: {
     d.showModal();
     // Con una opción ya elegida, el panel abre a su altura.
     d.querySelector(".care-sheet-body [aria-pressed='true']")?.scrollIntoView({ block: "nearest" });
+    // En celular no se enfoca el campo: el teclado taparía el panel mientras sube.
+    if (!desdeAbajo()) d.querySelector<HTMLElement>("[data-foco]")?.focus();
   }, [abierto]);
   useEffect(() => () => { if (reloj.current) clearTimeout(reloj.current); }, []);
 
