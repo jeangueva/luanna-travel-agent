@@ -503,7 +503,6 @@
 .care-aviso .care-button { width: 100%; }
 .care-aviso-listo { justify-items: center; text-align: center; }
 .care-aviso-listo strong { font-weight: 600; color: var(--care-ink); overflow-wrap: anywhere; }
-.care-aviso-listo .care-button + .care-button { margin-top: calc(-1 * var(--care-2)); }
 .care-aviso-estado { display: grid; justify-items: center; gap: var(--care-4); text-align: center; }
 
 /* ── Desplegables: desde abajo en celular, al centro en escritorio ─────────── */

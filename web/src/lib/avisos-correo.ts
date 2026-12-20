@@ -21,9 +21,9 @@ function armar(correo: string, id: string, asunto: string, lineas: string[], bot
   };
 }
 
-export function correoConfirmar(correo: string, id: string, e: Evento): Correo {
-  const c = armar(correo, id, `Confirma tus avisos de ${e.nombre}`, ["Un toque y listo", `Pediste avisos de ${e.nombre}, ${rangoFechas(e.inicio, e.fin)} en ${e.ciudad}, ${e.pais}.`], ["Confirmar", enlace(id)], "Si no fuiste tú, ignora este correo y no te escribiremos más.");
-  return c;
+/** Se envía una vez, al activar. Si fue otra persona quien puso este correo, aquí mismo puede darse de baja. */
+export function correoActivado(correo: string, id: string, e: Evento): Correo {
+  return armar(correo, id, `Avisos activados: ${e.nombre}`, ["Avisos activados", `${e.nombre} · ${rangoFechas(e.inicio, e.fin)} · ${e.ciudad}, ${e.pais}`, `Te escribiremos solo ${e.abierta ? "" : "cuando abra la inscripción, "}si cambia la fecha y cuando convenga reservar.`], ["Ver hoteles y vuelos", pagina(e)], "¿No pediste estos avisos?");
 }
 
 export function correoNovedad(correo: string, id: string, e: Evento, motivos: Motivo[]): Correo {

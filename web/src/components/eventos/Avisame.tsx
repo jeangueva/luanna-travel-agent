@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Bell, MailCheck } from "lucide-react";
+import { Bell, BellRing } from "lucide-react";
 import { contar, ficha } from "@/lib/clics";
 import { Panel } from "./Panel";
 
-/** Un botón que abre una ventana con un solo campo. Al enviar, la misma ventana confirma. */
+/** Un botón que abre una ventana con un solo campo. Al enviar, los avisos quedan activos y la misma ventana lo dice. */
 export function Avisame({ slug, abierta }: { slug: string; abierta: boolean }) {
   const [fase, setFase] = useState<"pedir" | "enviando" | "listo">("pedir");
   const [correo, setCorreo] = useState("");
@@ -26,14 +26,13 @@ export function Avisame({ slug, abierta }: { slug: string; abierta: boolean }) {
   }
 
   return (
-    <Panel titulo={fase === "listo" ? "Revisa tu correo" : "Recibe avisos"} className="care-button care-button-secondary" boton={<><Bell size={18} aria-hidden="true" /> Avísame</>}>
+    <Panel titulo={fase === "listo" ? "Avisos activados" : "Recibe avisos"} className="care-button care-button-secondary" boton={<><Bell size={18} aria-hidden="true" /> Avísame</>}>
       {(cerrar) => fase === "listo" ? (
         <div className="care-aviso care-aviso-listo" ref={exito} tabIndex={-1} role="status">
-          <span className="care-icon-box"><MailCheck size={26} aria-hidden="true" /></span>
-          <p>Enviamos un enlace a <strong>{correo.trim()}</strong>. Ábrelo para activar tus avisos.</p>
-          <p className="care-helper">¿No llega? Mira en spam.</p>
+          <span className="care-icon-box"><BellRing size={26} aria-hidden="true" /></span>
+          <p>Listo. Te escribiremos a <strong>{correo.trim()}</strong>.</p>
+          <p className="care-helper">En cada correo puedes dejar de recibirlos.</p>
           <button type="button" className="care-button" onClick={cerrar}>Entendido</button>
-          <button type="button" className="care-button care-button-secondary" onClick={() => setFase("pedir")}>Usar otro correo</button>
         </div>
       ) : (
         <form className="care-aviso" onSubmit={enviar} noValidate>
