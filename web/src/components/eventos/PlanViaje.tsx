@@ -15,6 +15,7 @@ const FUERA = <span className="sr-only"> (abre otra pestaña)</span>;
 const ORIGEN_GUARDADO = "luanna-origen";
 const PESTANAS = [["hoteles", "Hoteles", Hotel], ["vuelos", "Vuelos", Plane]] as const;
 const SIN_VUELOS: Vuelos = { desde: null, vuelos: [] };
+const dolares = (n: number) => `US$\u00a0${n.toLocaleString("es-PE")}`;
 const sinAnio = (a: string, b: string) => (a.slice(0, 4) === b.slice(0, 4) ? rangoFechas(a, b).replace(/ \d{4}$/, "") : rangoFechas(a, b));
 const escalas = (n: number) => (n === 0 ? "Directo" : n === 1 ? "1 escala" : `${n} escalas`);
 type Pestana = (typeof PESTANAS)[number][0];
@@ -115,15 +116,30 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
           <button className="care-button care-wide" disabled={!fechasBien}>Ver vuelos a {e.aeropuerto.nombre} <ArrowUpRight size={18} aria-hidden="true" />{FUERA}</button>
           {vuelos.length > 0 && <div className="care-vuelos">
             <h3>Los más baratos</h3>
-            <ul>{vuelos.map((v) => (
-              <li key={`${v.aerolinea}${v.ida}${v.vuelta}${v.escalas}`}>
-                <a href={urlVuelos({ marker: TP_MARKER, origen: codigo!, destino: destino!, ida: v.ida, vuelta: v.vuelta, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored" onClick={() => contar("vuelos", e.slug)}>
-                  <span><strong>{sinAnio(v.ida, v.vuelta)}</strong><small>{v.aerolinea && `${v.aerolinea} · `}{escalas(v.escalas)}{v.ida === llegada && v.vuelta === salida ? " · Tus fechas" : ""}</small></span>
-                  <b>US$ {v.usd.toLocaleString("es-PE")}</b><ArrowUpRight size={18} aria-hidden="true" />{FUERA}
-                </a>
-              </li>
-            ))}</ul>
-            <p className="care-helper">Por persona, ida y vuelta. Son precios que vieron otros viajeros hace poco y pueden cambiar.</p>
+            <ul>{vuelos.map((v) => {
+              const tuyas = v.ida === llegada && v.vuelta === salida ? " · Tus fechas" : "";
+              const enlace = { target: "_blank", rel: "noopener noreferrer sponsored", onClick: () => contar("vuelos", e.slug) };
+              const buscar = { marker: TP_MARKER, adultos: personas };
+              if (!v.tramos) return (
+                <li key={`${v.aerolinea}${v.ida}${v.vuelta}${v.escalas}`}>
+                  <a className="care-vuelo" href={urlVuelos({ ...buscar, origen: codigo!, destino: destino!, ida: v.ida, vuelta: v.vuelta })} {...enlace}>
+                    <span><strong>{sinAnio(v.ida, v.vuelta)}</strong><small>{v.aerolinea && `${v.aerolinea} · `}{escalas(v.escalas)}{tuyas}</small></span>
+                    <b>{dolares(v.usd)}</b><ArrowUpRight size={18} aria-hidden="true" />{FUERA}
+                  </a>
+                </li>
+              );
+              return (
+                <li key={`tramos${v.ida}${v.vuelta}`}>
+                  <div className="care-vuelo"><span><strong>{sinAnio(v.ida, v.vuelta)}</strong><small>Se compran por separado{tuyas}</small></span><b>{dolares(v.usd)}</b></div>
+                  <div className="care-tramos">{v.tramos.map((t, n) => (
+                    <a key={n} href={urlVuelos({ ...buscar, origen: n ? destino! : codigo!, destino: n ? codigo! : destino!, ida: t.fecha })} {...enlace}>
+                      <span><strong>{n ? "Vuelta" : "Ida"} · {dolares(t.usd)}</strong><small>{t.aerolinea && `${t.aerolinea} · `}{escalas(t.escalas)}</small></span><ArrowUpRight size={16} aria-hidden="true" />{FUERA}
+                    </a>
+                  ))}</div>
+                </li>
+              );
+            })}</ul>
+            <p className="care-helper">Total por persona, ida y vuelta. Son precios que vieron otros viajeros hace poco y pueden cambiar.</p>
           </div>}
           {desde && !vuelos.length && <p className="care-helper">Referencia: desde US$ {desde.toLocaleString("es-PE")} por persona, ida y vuelta, en otras fechas de ese mes. Puede cambiar.</p>}
           {e.aeropuerto.km > 40 && <p className="care-helper">Es el aeropuerto más práctico, a unos {e.aeropuerto.km} km de {e.ciudad}.</p>}

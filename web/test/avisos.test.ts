@@ -77,7 +77,7 @@ test("los vuelos: primero tus fechas, luego los que sirven para la carrera", asy
   const pedidas: string[] = [], mas = (f: string, n: number) => new Date(Date.parse(f) + n * 864e5).toISOString().slice(0, 10);
   const v = (price: number, ida: string, vuelta: string, airline = "LA", transfers = 0) => ({ price, airline, transfers, return_transfers: 0, departure_at: `${ida}T08:00:00-05:00`, return_at: `${vuelta}T10:00:00-05:00` });
   const ida = mas(ev.inicio, -1), vuelta = mas(ev.fin, 1);
-  let delDia: object[] = [], falla = false;
+  let delDia: object[] = [], falla = false, tramos = false;
   const delMes = [v(420, mas(ev.inicio, -2), vuelta, "??", 1), v(380.4, mas(ev.inicio, -3), vuelta), v(380.4, mas(ev.inicio, -3), vuelta), v(90, ev.inicio, vuelta), v(80, ida, ev.fin), v(0, ida, vuelta), { price: 50 }];
   process.env.TRAVELPAYOUTS_TOKEN = "clave"; process.env.ANCLA_ADMIN_SECRET = "s".repeat(40);
   const buena = crearFicha("calendario")!, desde = ev.aeropuerto!.codigo === "LIM" ? "BOG" : "LIM";
@@ -85,6 +85,8 @@ test("los vuelos: primero tus fechas, luego los que sirven para la carrera", asy
     const url = String(u);
     if (!url.includes("travelpayouts")) return Response.json(datos);
     pedidas.push(url);
+    if (url.includes("one_way=true")) return Response.json({ data: !tramos ? [] : url.includes(`origin=${ev.aeropuerto!.codigo}`)
+      ? [v(100, mas(ev.fin, 2), ""), v(60, ev.fin, "")] : [v(120, mas(ev.inicio, -2), "", "CM"), v(150, mas(ev.inicio, -2), ""), v(40, ev.inicio, "")] });
     if (url.includes("week-matrix")) return falla ? new Response(null, { status: 500 }) : Response.json({ data: [{ value: 350, depart_date: ida, return_date: mas(ev.fin, 4), number_of_changes: 1 }, { value: 70, depart_date: mas(ev.inicio, -3), return_date: vuelta, number_of_changes: 0 }] });
     return Response.json({ data: /departure_at=\d{4}-\d\d&/.test(url) ? delMes : delDia });
   };
@@ -94,7 +96,7 @@ test("los vuelos: primero tus fechas, luego los que sirven para la carrera", asy
       { usd: 350, aerolinea: null, ida, vuelta: mas(ev.fin, 4), escalas: 1 },
       { usd: 380, aerolinea: "LATAM", ida: mas(ev.inicio, -3), vuelta, escalas: 0 },
       { usd: 420, aerolinea: null, ida: mas(ev.inicio, -2), vuelta, escalas: 1 }] });
-    const n = pedidas.length; assert.ok(n <= 12 && pedidas.some((u) => u.includes(`market=${desde === "LIM" ? "pe" : "co"}`))); assert.ok(!pedidas.some((u) => u.includes("clave")));
+    const n = pedidas.length; assert.ok(n <= 24 && pedidas.some((u) => u.includes(`market=${desde === "LIM" ? "pe" : "co"}`))); assert.ok(!pedidas.some((u) => u.includes("clave")));
     await pedir(desde); assert.equal(pedidas.length, n);
     assert.equal((await pedir("ZZZ")).status, 400);
     assert.equal((await pedir(desde, {}, "falsa")).status, 403);
@@ -104,6 +106,11 @@ test("los vuelos: primero tus fechas, luego los que sirven para la carrera", asy
     const r = await (await pedir(desde === "BOG" ? "MIA" : "BOG")).json() as { desde: number; vuelos: { usd: number }[] };
     assert.deepEqual(r.desde, 380);
     assert.deepEqual(r.vuelos.map((x) => x.usd), [380, 420, 500]);
+    tramos = true;
+    const t = await (await pedir("MEX")).json() as { vuelos: object[] };
+    assert.deepEqual(t.vuelos[0], { usd: 220, aerolinea: null, ida: mas(ev.inicio, -2), vuelta: mas(ev.fin, 2), escalas: 0, tramos: [
+      { usd: 120, aerolinea: "Copa Airlines", fecha: mas(ev.inicio, -2), escalas: 0 }, { usd: 100, aerolinea: "LATAM", fecha: mas(ev.fin, 2), escalas: 0 }] });
+    assert.equal(t.vuelos.length, 4);
   } finally { globalThis.fetch = red; process.env = antes; }
 });
 
