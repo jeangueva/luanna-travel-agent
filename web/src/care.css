@@ -498,11 +498,11 @@
 .care-filters input { height: 48px; }
 .care-big-tabs button > span { min-width: 0; line-height: 1.15; }
 .care-big-tabs button small { display: block; font-size: var(--care-text-sm); font-weight: 400; letter-spacing: 0; }
-.care-aviso { flex-basis: 100%; max-width: 460px; margin: var(--care-2) auto 0; text-align: left; }
-.care-aviso label { font-size: var(--care-text-md); color: var(--care-text); }
-.care-aviso > div { display: flex; gap: var(--care-2); margin-top: var(--care-2); }
-.care-aviso input { flex: 1; min-width: 0; min-height: var(--care-target); padding: var(--care-3) var(--care-4); border: 1px solid var(--care-line-strong); border-radius: var(--care-radius-control); background: var(--care-surface); font-size: var(--care-text-md); }
-.care .care-aviso-listo { display: inline-flex; align-items: center; gap: var(--care-2); min-height: var(--care-target); margin: 0; font-size: var(--care-text-md); color: var(--care-ink); }
+.care-aviso { display: grid; gap: var(--care-4); padding-inline: var(--care-2); font-size: var(--care-text-md); outline: none; }
+.care .care-aviso :is(p, .care-field) { margin: 0; }
+.care-aviso .care-button { width: 100%; }
+.care-aviso-listo { justify-items: center; text-align: center; }
+.care-aviso-listo strong { font-weight: 600; color: var(--care-ink); overflow-wrap: anywhere; }
 .care-aviso-estado { display: grid; justify-items: center; gap: var(--care-4); text-align: center; }
 
 /* ── Desplegables: desde abajo en celular, al centro en escritorio ─────────── */
@@ -617,3 +617,5 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 }
 .care-mini > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .care-row li { min-width: 0; }
+/* Recibe el foco solo para que se lea en voz alta; no es un control. */
+.care .care-aviso-listo:focus-visible { outline: none; }

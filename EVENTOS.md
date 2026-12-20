@@ -32,7 +32,7 @@ Ubicación: OpenStreetMap (Nominatim), con caché en `data/geocache.json`. Aerop
 
 ## Avisos por correo
 
-`/api/avisos` guarda correo y competencia (migración `007_calendario_avisos.sql`) y manda un correo para confirmar. La tarea que cada 6 horas llama a `/api/auditar/cron` envía las novedades, entre las 7:00 y las 19:00 de Lima: abre la inscripción, cambia la fecha, o faltan 60 y 21 días. Topes: 5 confirmaciones por correo y 80 en total al día. Sin `RESEND_API_KEY` el botón no aparece.
+`/api/avisos` guarda correo y competencia (migración `007_calendario_avisos.sql`) y los avisos quedan activos al momento; manda un correo de bienvenida con el enlace de baja. La tarea que cada 6 horas llama a `/api/auditar/cron` envía las novedades, entre las 7:00 y las 19:00 de Lima: abre la inscripción, cambia la fecha, o faltan 60 y 21 días. Topes: 5 confirmaciones por correo y 80 en total al día. Sin `RESEND_API_KEY` el botón no aparece.
 
 ## Precio de referencia del vuelo
 

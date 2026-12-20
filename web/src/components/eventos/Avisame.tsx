@@ -1,42 +1,49 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { Bell, Check } from "lucide-react";
+import { Bell, BellRing } from "lucide-react";
 import { contar, ficha } from "@/lib/clics";
+import { Panel } from "./Panel";
 
-/** Un botón que se abre en un solo campo. Sin cuenta ni contraseña. */
+/** Un botón que abre una ventana con un solo campo. Al enviar, los avisos quedan activos y la misma ventana lo dice. */
 export function Avisame({ slug, abierta }: { slug: string; abierta: boolean }) {
-  const [fase, setFase] = useState<"cerrado" | "abierto" | "enviando" | "listo">("cerrado");
+  const [fase, setFase] = useState<"pedir" | "enviando" | "listo">("pedir");
   const [correo, setCorreo] = useState("");
   const [error, setError] = useState("");
-  const campo = useRef<HTMLInputElement>(null);
-  const visible = fase === "abierto" || fase === "enviando";
-  useEffect(() => { if (fase === "abierto") campo.current?.focus(); }, [fase]);
+  const campo = useRef<HTMLInputElement>(null), exito = useRef<HTMLDivElement>(null);
+  // El formulario desaparece: el foco pasa al mensaje para que también se escuche.
+  useEffect(() => { if (fase === "listo") exito.current?.focus(); }, [fase]);
 
   async function enviar(ev: React.FormEvent) {
     ev.preventDefault();
+    if (fase === "enviando") return;
     if (!campo.current?.value.trim() || !campo.current.checkValidity()) { setError("Escribe tu correo completo."); campo.current?.focus(); return; }
     setFase("enviando"); setError("");
     try {
       const r = await fetch("/api/avisos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, slug, ficha: await ficha() }) });
       if (!r.ok) throw new Error(String((await r.json().catch(() => ({}))).error ?? ""));
       contar("avisame", slug); setFase("listo");
-    } catch (e) { setError((e instanceof Error && !(e instanceof TypeError) && e.message) || "No pudimos guardar tu aviso. Inténtalo en un rato."); setFase("abierto"); }
+    } catch (e) { setError((e instanceof Error && !(e instanceof TypeError) && e.message) || "No pudimos guardar tu aviso. Inténtalo en un rato."); setFase("pedir"); }
   }
 
-  if (fase === "listo") return <p className="care-aviso-listo" role="status"><Check size={18} aria-hidden="true" /> Revisa tu correo y confirma para activar los avisos.</p>;
   return (
-    <>
-      <button type="button" className="care-button care-button-secondary" aria-expanded={visible} aria-controls="avisame" onClick={() => setFase(visible ? "cerrado" : "abierto")}><Bell size={18} aria-hidden="true" /> Avísame</button>
-      {visible && (
-        <form id="avisame" className="care-aviso" onSubmit={enviar} noValidate>
-          <label htmlFor="correo">{abierta ? "Te escribimos si cambia la fecha y cuando convenga reservar." : "Te escribimos cuando abra la inscripción, si cambia la fecha y cuando convenga reservar."}</label>
-          <div>
-            <input ref={campo} id="correo" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder="tu@correo.com" value={correo} aria-invalid={Boolean(error)} aria-describedby={error ? "correo-error" : undefined} onChange={(e) => { setCorreo(e.target.value); setError(""); }} />
-            <button className="care-button" disabled={fase === "enviando"}>{fase === "enviando" ? "Enviando…" : "Avisarme"}</button>
-          </div>
+    <Panel titulo={fase === "listo" ? "Avisos activados" : "Recibe avisos"} className="care-button care-button-secondary" boton={<><Bell size={18} aria-hidden="true" /> Avísame</>}>
+      {(cerrar) => fase === "listo" ? (
+        <div className="care-aviso care-aviso-listo" ref={exito} tabIndex={-1} role="status">
+          <span className="care-icon-box"><BellRing size={26} aria-hidden="true" /></span>
+          <p>Listo. Te escribiremos a <strong>{correo.trim()}</strong>.</p>
+          <p className="care-helper">En cada correo puedes dejar de recibirlos.</p>
+          <button type="button" className="care-button" onClick={cerrar}>Entendido</button>
+        </div>
+      ) : (
+        <form className="care-aviso" onSubmit={enviar} noValidate>
+          <p>{abierta ? "Te escribimos si cambia la fecha y cuando convenga reservar." : "Te escribimos cuando abra la inscripción, si cambia la fecha y cuando convenga reservar."}</p>
+          <label className="care-field">Tu correo
+            <input ref={campo} data-foco type="email" inputMode="email" autoComplete="email" autoCapitalize="none" required maxLength={254} placeholder="tu@correo.com" value={correo} aria-invalid={Boolean(error)} aria-describedby={error ? "correo-error" : undefined} onChange={(e) => { setCorreo(e.target.value); setError(""); }} />
+          </label>
           {error && <p id="correo-error" className="care-error" role="alert">{error}</p>}
+          <button className="care-button" aria-disabled={fase === "enviando"}>{fase === "enviando" ? "Enviando…" : "Avisarme"}</button>
         </form>
       )}
-    </>
+    </Panel>
   );
 }
