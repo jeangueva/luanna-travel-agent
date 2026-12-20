@@ -118,7 +118,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
             <ul>{vuelos.map((v) => (
               <li key={`${v.aerolinea}${v.ida}${v.vuelta}${v.escalas}`}>
                 <a href={urlVuelos({ marker: TP_MARKER, origen: codigo!, destino: destino!, ida: v.ida, vuelta: v.vuelta, adultos: personas })} target="_blank" rel="noopener noreferrer sponsored" onClick={() => contar("vuelos", e.slug)}>
-                  <span><strong>{sinAnio(v.ida, v.vuelta)}</strong><small>{v.aerolinea} · {escalas(v.escalas)}{v.ida === llegada && v.vuelta === salida ? " · Tus fechas" : ""}</small></span>
+                  <span><strong>{sinAnio(v.ida, v.vuelta)}</strong><small>{v.aerolinea && `${v.aerolinea} · `}{escalas(v.escalas)}{v.ida === llegada && v.vuelta === salida ? " · Tus fechas" : ""}</small></span>
                   <b>US$ {v.usd.toLocaleString("es-PE")}</b><ArrowUpRight size={18} aria-hidden="true" />{FUERA}
                 </a>
               </li>
