@@ -1,4 +1,4 @@
-import { Escena, Titular } from "@/components/care/Escena";
+import { Titular } from "@/components/care/Escena";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { calendario, proximos } from "@/lib/eventos";
 import type { Categoria } from "@/lib/eventos-types";
@@ -17,7 +17,7 @@ export async function PaginaCalendario({ titulo, bajada, deporte }: { titulo: st
         <Titular>{titulo}</Titular>
         {bajada && <p className="care-event-meta">{bajada}</p>}
         <ContarVisita accion="portada" />
-        <Escena><h2 className="care-scene-title">Próximas competencias</h2><Calendario eventos={await resumir()} deporteInicial={deporte} /></Escena>
+        <Calendario eventos={await resumir()} deporteInicial={deporte} />
       </main>
       <CareFooter />
     </div>

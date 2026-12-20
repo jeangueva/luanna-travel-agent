@@ -1,4 +1,5 @@
 'use client'
+import { Personas } from '@/components/eventos/Personas'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Copy, Hotel, Info, Plane } from 'lucide-react'
 import type { CasoAuditoria } from '@/lib/auditor-engine'
@@ -85,7 +86,7 @@ export function ReviewResult({ caso, demo = false, motivo = '', onNew, onPaso }:
             <label className="care-field">Entrada<input type="date" value={checkin} onChange={e => setCheckin(e.target.value)} /></label>
             <label className="care-field">Salida<input type="date" value={checkout} min={checkin} onChange={e => setCheckout(e.target.value)} /></label>
           </div>
-          <label className="care-field">Adultos<select value={adultos} onChange={e => setAdultos(e.target.value)}>{['1', '2', '3', '4', '5', '6'].map(n => <option key={n}>{n}</option>)}</select></label>
+          <Personas titulo="Adultos" valor={Number(adultos)} onCambio={n => setAdultos(String(n))} />
           {datesValid && nombre.trim()
             ? <a className="care-text-link" href={hotelUrl} target="_blank" rel="noopener noreferrer" onClick={() => onPaso?.('alojamientos')}>Buscar alojamientos <ArrowUpRight size={18} aria-hidden="true" />{fuera}</a>
             : <p className="care-helper" role="status">La salida tiene que ser después de la entrada.</p>}

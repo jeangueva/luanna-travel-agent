@@ -8,6 +8,7 @@ import { contar, ficha } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { rangoFechas, sumarDias } from "@/lib/fechas";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
+import { Personas } from "./Personas";
 
 const FUERA = <span className="sr-only"> (abre otra pestaña)</span>;
 const ORIGEN_GUARDADO = "luanna-origen";
@@ -82,13 +83,13 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
       <div className="care-trip">
         <label className="care-field">Llegada<input type="date" value={llegada} min={hoy} onChange={(x) => { setLlegada(x.target.value); if (x.target.value && salida <= x.target.value) setSalida(sumarDias(x.target.value, 1)); }} /></label>
         <label className="care-field">Regreso<input type="date" value={salida} min={llegada} onChange={(x) => setSalida(x.target.value)} /></label>
-        <label className="care-field">Personas<select value={personas} onChange={(x) => setPersonas(+x.target.value)}>{[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}</select></label>
+        <Personas valor={personas} onCambio={setPersonas} />
       </div>
 
       <div className="care-big-tabs" role="tablist" aria-label="Tu viaje" onKeyDown={conFlechas}>
         {pestanas.map(([id, nombre, Icono]) => (
           <button key={id} type="button" role="tab" id={`pestana-${id}`} aria-controls={`panel-${id}`} aria-selected={pestana === id} tabIndex={pestana === id ? 0 : -1} onClick={() => setPestana(id)}>
-            <Icono size={24} aria-hidden="true" /> <span>{nombre}{id === "vuelos" && precio && <small>US$ {precio.usd.toLocaleString("es-PE")}</small>}</span>
+            <Icono size={20} aria-hidden="true" /> <span>{nombre}{id === "vuelos" && precio && <small>US$ {precio.usd.toLocaleString("es-PE")}</small>}</span>
           </button>
         ))}
       </div>
