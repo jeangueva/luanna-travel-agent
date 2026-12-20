@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { buzon, type Aviso, type Estado } from "./avisos";
-import { MAX_FILTROS, type Filtro } from "./busquedas";
+import type { Filtro } from "./busquedas";
 
 function database() {
   const url = process.env.DATABASE_URL;
@@ -39,16 +39,14 @@ const leerAlta = (f: { lleno: boolean; id: string | null }): Nuevo => (f.lleno ?
 
 /** Guarda la búsqueda. Si ese correo ya sigue otras, se suma a ellas (se quedan las 5 últimas) y no se le escribe. */
 export async function apuntarBusqueda(correo: string, f: Filtro, origen: string): Promise<Nuevo> {
+  // Si el correo ya tiene búsquedas, no se tocan: solo quien tiene el enlace
+  // privado puede cambiarlas, pausarlas o reactivarlas.
   const sql = database(), b = buzon(correo), uno = JSON.stringify([f]);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
       SELECT (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day')
         + (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day') + (SELECT count(*) FROM calendario_vuelos WHERE creado > now() - interval '1 day') >= ${POR_DIA}
         OR (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day' AND buzon = ${b}) >= ${POR_CORREO} AS lleno
-    ), otra AS (
-      UPDATE calendario_busquedas SET pausada = false, origen = coalesce(nullif(${origen}, ''), origen),
-        filtros = CASE WHEN filtros @> ${uno}::jsonb THEN filtros WHEN jsonb_array_length(filtros) >= ${MAX_FILTROS} THEN (filtros - 0) || ${uno}::jsonb ELSE filtros || ${uno}::jsonb END
-      WHERE correo = ${correo} AND NOT (SELECT lleno FROM tope)
     ), nueva AS (
       INSERT INTO calendario_busquedas (correo, buzon, filtros, origen)
       SELECT ${correo}, ${b}, ${uno}::jsonb, ${origen} FROM tope WHERE NOT lleno AND NOT EXISTS (SELECT 1 FROM calendario_busquedas WHERE correo = ${correo})
