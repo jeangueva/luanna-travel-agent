@@ -505,7 +505,7 @@
 .care .care-aviso-listo { display: inline-flex; align-items: center; gap: var(--care-2); min-height: var(--care-target); margin: 0; font-size: var(--care-text-md); color: var(--care-ink); }
 .care-aviso-estado { display: grid; justify-items: center; gap: var(--care-4); text-align: center; }
 
-/* ── Desplegables: un botón que abre un panel desde abajo ─────────── */
+/* ── Desplegables: desde abajo en celular, al centro en escritorio ─────────── */
 .care .care-select {
   display: flex; align-items: center; justify-content: space-between; gap: var(--care-2);
   width: 100%; min-width: 0; height: var(--care-target); padding-inline: var(--care-4) var(--care-3);
@@ -554,6 +554,13 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .care-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .care-search { grid-column: 1 / -1; }
 }
+@media (min-width: 761px) {
+  .care-sheet { inset: 0; height: fit-content; max-height: min(680px, 85vh); margin: auto; border-radius: 28px; box-shadow: 0 40px 80px -30px rgba(42, 26, 18, 0.5); animation: care-modal-in 280ms var(--care-ease); }
+  .care-sheet[data-saliendo] { opacity: 0; transform: scale(0.97); transition: opacity 200ms ease-in, transform 200ms ease-in; }
+  .care-sheet-head { padding-top: var(--care-4); touch-action: auto; }
+  .care-sheet-head::before { content: none; }
+}
+@keyframes care-modal-in { from { opacity: 0; transform: scale(0.96); } }
 @media (prefers-reduced-motion: reduce) { .care-sheet::backdrop { animation: none; transition: none; } }
 
 /* ── Personas: − 1 + ──────────────────────────────────────────────── */
