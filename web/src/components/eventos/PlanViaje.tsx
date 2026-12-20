@@ -4,7 +4,7 @@ import { ArrowUpRight, Hotel, MessageCircle, Plane } from "lucide-react";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "@/lib/afiliados";
 import { codigoDe, entender } from "@/lib/aeropuertos";
 import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
-import { contar } from "@/lib/clics";
+import { contar, ficha } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { rangoFechas, sumarDias } from "@/lib/fechas";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
@@ -42,7 +42,7 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false }: { evento: Even
     if (!conPrecios || !codigo || !destino || codigo === destino || !fechasBien) return;
     const corte = new AbortController();
     const t = setTimeout(() => {
-      fetch(`/api/precio?${new URLSearchParams({ slug: e.slug, origen: codigo, ida: llegada, vuelta: salida })}`, { signal: corte.signal })
+      ficha().then((f) => fetch(`/api/precio?${new URLSearchParams({ slug: e.slug, origen: codigo, ida: llegada, vuelta: salida })}`, { signal: corte.signal, headers: { "X-Ficha": f } }))
         .then((r) => (r.ok ? r.json() : null)).then((d) => setPrecio(d?.precio ?? null)).catch(() => { /* Sin precio se busca igual. */ });
     }, 350);
     return () => { clearTimeout(t); corte.abort(); };

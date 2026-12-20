@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { esIdAviso, estadoInicial, novedades, validarCorreo } from "../src/lib/avisos";
+import { buzon, esIdAviso, estadoInicial, novedades, validarCorreo } from "../src/lib/avisos";
 import { correoNovedad } from "../src/lib/avisos-correo";
+import { red64 } from "../src/lib/limite";
 import { nombreMes } from "../src/lib/fechas";
 import { POST } from "../app/api/avisos/route";
 import { GET } from "../app/api/precio/route";
@@ -17,6 +18,13 @@ test("el correo se valida y se normaliza", () => {
   assert.equal(validarCorreo("  Ana@Correo.COM "), "ana@correo.com");
   for (const malo of ["", "ana", "ana@correo", "a b@c.com", "a@b.com,c@d.com", "a@b.com\nbcc: x@y.com", 5, null]) assert.throws(() => validarCorreo(malo));
   assert.ok(esIdAviso(id)); assert.ok(!esIdAviso("1' or 1=1"));
+});
+
+test("los alias de un mismo buzón cuentan juntos", () => {
+  for (const c of ["a.na+1@gmail.com", "ana@googlemail.com", "ana+x+y@gmail.com"]) assert.equal(buzon(c), "ana@gmail.com");
+  assert.equal(buzon("a.na+1@correo.com"), "a.na@correo.com");
+  assert.equal(red64("2001:0db8:0:1:aaaa::1"), red64("2001:db8:0:1:bbbb:1:2:3"));
+  assert.notEqual(red64("2001:db8::1"), red64("2001:db8:0:1::1"));
 });
 
 test("solo se avisa de lo nuevo, una vez", () => {
@@ -67,21 +75,23 @@ test("el precio usa las fechas exactas y, si no hay, el mes", async () => {
   const antes = { ...process.env }, red = globalThis.fetch;
   const ev = (datos as Evento[]).filter((x) => x.aeropuerto && x.inicio > "2027-06-01")[0];
   const pedidas: string[] = [];
-  process.env.TRAVELPAYOUTS_TOKEN = "clave";
+  process.env.TRAVELPAYOUTS_TOKEN = "clave"; process.env.ANCLA_ADMIN_SECRET = "s".repeat(40);
+  const buena = crearFicha("calendario")!, desde = ev.aeropuerto!.codigo === "LIM" ? "BOG" : "LIM";
   globalThis.fetch = async (u) => {
     const url = String(u);
     if (!url.includes("travelpayouts")) return Response.json(datos);
     pedidas.push(url);
     return Response.json({ data: /departure_at=\d{4}-\d\d&/.test(url) ? [{ price: 420 }, { price: 380.4 }, { price: 0 }] : [] });
   };
-  const pedir = (origen: string, extra = {}) => GET(new Request(`https://luanna.test/api/precio?${new URLSearchParams({ slug: ev.slug, origen, ida: ev.inicio, vuelta: new Date(Date.parse(ev.inicio) + 2 * 864e5).toISOString().slice(0, 10), ...extra })}`));
+  const pedir = (origen: string, extra = {}, ficha = buena) => GET(new Request(`https://luanna.test/api/precio?${new URLSearchParams({ slug: ev.slug, origen, ida: ev.inicio, vuelta: new Date(Date.parse(ev.inicio) + 2 * 864e5).toISOString().slice(0, 10), ...extra })}`, { headers: { "x-ficha": ficha } }));
   try {
-    assert.deepEqual(await (await pedir("ZZZ")).json(), { precio: { usd: 380, exacto: false } });
+    assert.deepEqual(await (await pedir(desde)).json(), { precio: { usd: 380, exacto: false } });
     assert.equal(pedidas.length, 2); assert.ok(!pedidas.some((u) => u.includes("clave")));
-    await pedir("ZZZ"); assert.equal(pedidas.length, 2);
-    assert.equal((await pedir("zz")).status, 400);
-    assert.equal((await pedir("ZZZ", { slug: "no-existe" })).status, 400);
-    assert.equal((await pedir("ZZZ", { vuelta: "2020-01-01" })).status, 400);
+    await pedir(desde); assert.equal(pedidas.length, 2);
+    assert.equal((await pedir("ZZZ")).status, 400);
+    assert.equal((await pedir(desde, {}, "falsa")).status, 403);
+    assert.equal((await pedir(desde, { slug: "no-existe" })).status, 400);
+    assert.equal((await pedir(desde, { vuelta: "2020-01-01" })).status, 400);
   } finally { globalThis.fetch = red; process.env = antes; }
 });
 

@@ -1,5 +1,5 @@
 import { neon } from "@neondatabase/serverless";
-import type { Aviso, Estado } from "./avisos";
+import { buzon, type Aviso, type Estado } from "./avisos";
 
 function database() {
   const url = process.env.DATABASE_URL;
@@ -16,7 +16,10 @@ export async function apuntar(correo: string, slug: string, e: Estado): Promise<
     INSERT INTO calendario_avisos (correo, slug, inicio, abierta, recordado)
     SELECT ${correo}, ${slug}, ${e.inicio}, ${e.abierta}, ${e.recordado}
     WHERE (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day') < ${POR_DIA}
-      AND (SELECT count(*) FROM calendario_avisos WHERE correo = ${correo} AND enviado > now() - interval '1 day') < ${POR_CORREO}
+      AND (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day' AND ${buzon(correo)} = (
+        CASE WHEN split_part(correo, '@', 2) IN ('gmail.com', 'googlemail.com')
+          THEN replace(split_part(split_part(correo, '@', 1), '+', 1), '.', '') || '@gmail.com'
+          ELSE split_part(split_part(correo, '@', 1), '+', 1) || '@' || split_part(correo, '@', 2) END)) < ${POR_CORREO}
     ON CONFLICT (correo, slug) DO UPDATE SET enviado = now(), inicio = EXCLUDED.inicio, abierta = EXCLUDED.abierta, recordado = EXCLUDED.recordado
       WHERE calendario_avisos.confirmado IS NULL AND calendario_avisos.enviado < now() - interval '1 hour'
     RETURNING id`;
