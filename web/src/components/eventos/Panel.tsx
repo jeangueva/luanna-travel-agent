@@ -3,12 +3,15 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEve
 import { Check, ChevronDown, X } from "lucide-react";
 
 const SALIDA_MS = 240;
+/** En pantallas grandes es una ventana al centro y no se arrastra. Mismo corte que care.css. */
+const desdeAbajo = () => matchMedia("(max-width: 760px)").matches;
 const sinMovimiento = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Desplegable de Luanna: un botón que abre un panel desde abajo. Usa <dialog>,
+ * Desplegable de Luanna: un botón que abre un panel, desde abajo en celular y al centro
+ * en pantallas grandes. Usa <dialog>,
  * que ya trae el foco atrapado, Escape y el fondo inactivo.
- * Se cierra con la X, tocando fuera, con Escape o arrastrándolo hacia abajo.
+ * Se cierra con la X, tocando fuera, con Escape o, en celular, arrastrándolo hacia abajo.
  */
 export function Panel({ titulo, className, marcado, boton, children, pie }: {
   titulo: string; className: string; marcado?: boolean; boton: ReactNode;
@@ -55,7 +58,7 @@ export function Panel({ titulo, className, marcado, boton, children, pie }: {
           <div className="care-sheet-box">
             <div
               className="care-sheet-head"
-              onPointerDown={(e) => { if ((e.target as Element).closest("button")) return; desde.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
+              onPointerDown={(e) => { if ((e.target as Element).closest("button") || !desdeAbajo()) return; desde.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
               onPointerMove={(e) => { if (desde.current !== null) setBajada(Math.max(0, e.clientY - desde.current)); }}
               onPointerUp={soltar} onPointerCancel={soltar}
             >
