@@ -19,6 +19,12 @@ export function validarCorreo(x: unknown): string {
   return c;
 }
 
+/** El buzón al que llega de verdad: ana+1@ y ana@ son el mismo, y Gmail ignora los puntos. Solo sirve para contar. */
+export function buzon(correo: string): string {
+  const [local, dominio] = correo.split("@"), base = local.split("+")[0];
+  return /^(gmail|googlemail)\.com$/.test(dominio) ? `${base.replace(/\./g, "")}@gmail.com` : `${base}@${dominio}`;
+}
+
 /** Lo que la persona ya está viendo al apuntarse: de eso no se le avisa. */
 export const estadoInicial = (e: Evento, hoy: string): Estado => ({ inicio: e.inicio, abierta: Boolean(e.abierta), recordado: tramo(e.inicio, hoy) });
 
