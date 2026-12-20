@@ -13,19 +13,21 @@ const POR_CORREO = 5, POR_DIA = 80;
 /** Activa el aviso. "ya" si estaba activo (no se le escribe otra vez) y "tope" si se llegó al límite del día. */
 export async function apuntar(correo: string, slug: string, e: Estado): Promise<{ id: string } | "ya" | "tope"> {
   const sql = database();
-  const r = await sql`
-    INSERT INTO calendario_avisos (correo, slug, inicio, abierta, recordado, confirmado)
-    SELECT ${correo}, ${slug}, ${e.inicio}, ${e.abierta}, ${e.recordado}, now()
-    WHERE (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day') < ${POR_DIA}
-      AND (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day' AND ${buzon(correo)} = (
+  // El tope se mira antes y vale igual para todos: la respuesta no delata si ese correo ya estaba apuntado.
+  const [{ lleno }] = await sql`
+    SELECT (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+      OR (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day' AND ${buzon(correo)} = (
         CASE WHEN split_part(correo, '@', 2) IN ('gmail.com', 'googlemail.com')
           THEN replace(split_part(split_part(correo, '@', 1), '+', 1), '.', '') || '@gmail.com'
-          ELSE split_part(split_part(correo, '@', 1), '+', 1) || '@' || split_part(correo, '@', 2) END)) < ${POR_CORREO}
+          ELSE split_part(split_part(correo, '@', 1), '+', 1) || '@' || split_part(correo, '@', 2) END)) >= ${POR_CORREO} AS lleno`;
+  if (lleno) return "tope";
+  const r = await sql`
+    INSERT INTO calendario_avisos (correo, slug, inicio, abierta, recordado, confirmado)
+    VALUES (${correo}, ${slug}, ${e.inicio}, ${e.abierta}, ${e.recordado}, now())
     ON CONFLICT (correo, slug) DO UPDATE SET enviado = now(), confirmado = now(), inicio = EXCLUDED.inicio, abierta = EXCLUDED.abierta, recordado = EXCLUDED.recordado
       WHERE calendario_avisos.confirmado IS NULL
     RETURNING id`;
-  if (r[0]) return { id: r[0].id };
-  return (await sql`SELECT 1 FROM calendario_avisos WHERE correo = ${correo} AND slug = ${slug}`).length ? "ya" : "tope";
+  return r[0] ? { id: r[0].id } : "ya";
 }
 export async function buscarAviso(id: string): Promise<{ slug: string } | null> {
   const r = await database()`SELECT slug FROM calendario_avisos WHERE id = ${id}`;
