@@ -6,7 +6,7 @@ import {
 } from './auditor-engine'
 
 /** Envío de correo con Resend (https://resend.com). Requiere RESEND_API_KEY. */
-export const REMITENTE = 'Luanna <hola@luanna.app>'
+export const REMITENTE = 'Luanna <team@luanna.app>'
 
 export function correoConfigurado(): boolean {
   return Boolean(process.env.RESEND_API_KEY)
