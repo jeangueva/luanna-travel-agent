@@ -1,6 +1,6 @@
 import { ArrowLeft, Bookmark, ChevronDown } from 'lucide-react'
 
-export const CONTACTO = 'hola@luanna.app'
+export const CONTACTO = 'team@luanna.app'
 
 export function Brand() {
   return <a className="care-brand" href="/" aria-label="Luanna, inicio">luanna</a>
