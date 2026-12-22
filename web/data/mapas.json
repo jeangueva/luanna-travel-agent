@@ -490,4 +490,6 @@
 "25.05526,121.61788":{"lat":25.05526,"lng":121.61788},
 "55.63807,12.58293":{"lat":55.63807,"lng":12.58293},
 "-19.9237,-43.93366":{"lat":-19.9257,"lng":-43.93366},
-"8.93157,-79.54518":{"lat":8.9521,"lng":-79.5349}}
+"8.93157,-79.54518":{"lat":8.9521,"lng":-79.5349},
+"27.5173,-107.827":{"slug":"chihuahua-by-utmb-2027","nombre":"Chihuahua by UTMB","categoria":"trail","inicio":"2027-09-24","fin":"2027-09-26","ciudad":"Chihuahua","pais":"México","iso":"MX","lat":27.5173,"lng":-107.827,"precision":"sede","aeropuerto":{"codigo":"CEN","nombre":"Ciudad Obregón","km":198},
+"fuente":"UTMB World Series","url":"https://chihuahua.utmb.world","detalle":"Categorías: 20K, 50K y 100K"}}
