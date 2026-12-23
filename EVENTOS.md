@@ -62,7 +62,7 @@ Antes de publicar esta parte hay que aplicar `008_calendario_novedades.sql`: sin
 - **Calendario** (`src/lib/ics.ts`, `/api/calendario?c=slug,slug`): días completos y UID fijo (`slug@luanna.app`), así una fecha que cambia se mueve en vez de duplicarse. Mi temporada se suscribe con `webcal://` y se refresca cada 12 h.
 - **Cerca de ti, sin avión** (`CercaDeTi.tsx`): 450 km en línea recta desde el aeropuerto de tu ciudad. Las posiciones salen de OurAirports en `public/aeropuertos-pos.json`, que escribe el importador.
 - **Páginas por país**: `/eventos/<deporte>/<país>` (ej. `/eventos/trail/chile`) usa la misma ruta que una competencia; las competencias terminan en año y no chocan. Van en el sitemap.
-- **Agrega tu competencia** (`/agregar`): se guarda en `calendario_propuestas` (migración 009) y llega un correo a team@luanna.app con el enlace secreto `/propuestas/<id>` para aprobar o rechazar. El importador lee las aprobadas de `/api/propuestas` como fuente "Organizador"; su web se acepta sin lista de dominios porque la aprobó una persona. Tope: 25 al día, 5 por correo.
+- **Agrega tu competencia** (`/agregar`): se guarda en `calendario_propuestas` (migraciones 009 y 010) y llega un correo a team@luanna.app con el enlace secreto `/propuestas/<id>` para aprobar o rechazar. El importador lee las aprobadas de `/api/propuestas` como fuente "Organizador"; su web se acepta sin lista de dominios porque la aprobó una persona. Tope: 25 al día y 5 por buzón real (ana+1@gmail.com cuenta como ana@gmail.com).
 - **Viajar con la bici** (`/viajar-con-bici`, `src/lib/bici.ts`): cómo cobra cada aerolínea, desde sus páginas oficiales. Revisar cada pocos meses.
 
 Antes de publicar esta parte hay que aplicar `009_calendario_propuestas.sql`.

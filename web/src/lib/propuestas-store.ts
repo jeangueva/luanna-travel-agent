@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { buzon } from "./avisos";
 import type { Propuesta } from "./propuestas";
 
 function database() {
@@ -6,19 +7,21 @@ function database() {
   if (!url) throw new Error("DATABASE_URL no configurada");
   return neon(url);
 }
-/** Para que nadie llene la bandeja de team@ en un día. */
+/** Para que nadie llene la bandeja de team@ en un día. Por persona se cuenta el buzón real, no cómo se escribió. */
 const POR_DIA = 25, POR_CORREO = 5;
 export interface Guardada extends Propuesta { id: string; estado: "pendiente" | "aprobada" | "rechazada" }
 
 /** null si hoy ya se llegó al tope. */
 export async function guardarPropuesta(p: Propuesta): Promise<string | null> {
-  const [fila] = await database()`
-    INSERT INTO calendario_propuestas (nombre, categoria, inicio, fin, ciudad, iso, url, detalle, correo)
-    SELECT ${p.nombre}, ${p.categoria}, ${p.inicio}, ${p.fin}, ${p.ciudad}, ${p.iso}, ${p.url}, ${p.detalle}, ${p.correo}
+  const sql = database(), b = buzon(p.correo);
+  // El candado evita que dos envíos a la vez se cuelen por encima del tope.
+  const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7009)`, sql`
+    INSERT INTO calendario_propuestas (nombre, categoria, inicio, fin, ciudad, iso, url, detalle, correo, buzon)
+    SELECT ${p.nombre}, ${p.categoria}, ${p.inicio}, ${p.fin}, ${p.ciudad}, ${p.iso}, ${p.url}, ${p.detalle}, ${p.correo}, ${b}
     WHERE (SELECT count(*) FROM calendario_propuestas WHERE creado > now() - interval '1 day') < ${POR_DIA}
-      AND (SELECT count(*) FROM calendario_propuestas WHERE creado > now() - interval '1 day' AND correo = ${p.correo}) < ${POR_CORREO}
-    RETURNING id`;
-  return (fila as { id: string } | undefined)?.id ?? null;
+      AND (SELECT count(*) FROM calendario_propuestas WHERE creado > now() - interval '1 day' AND buzon = ${b}) < ${POR_CORREO}
+    RETURNING id`], { isolationLevel: "ReadCommitted" });
+  return (filas[0] as { id: string } | undefined)?.id ?? null;
 }
 export async function buscarPropuesta(id: string): Promise<Guardada | null> {
   const [f] = await database()`SELECT id, nombre, categoria, inicio, fin, ciudad, iso, url, detalle, correo, estado FROM calendario_propuestas WHERE id = ${id}`;
