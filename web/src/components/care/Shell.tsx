@@ -1,4 +1,5 @@
 import { ArrowLeft, Bookmark, ChevronDown } from 'lucide-react'
+import { Apoyanos } from './Apoyanos'
 
 export const CONTACTO = 'team@luanna.app'
 
@@ -14,7 +15,7 @@ export function CareHeader({ volver = false, temporada = false }: { volver?: boo
       <div className="care-container care-header-inner care-header-site">
         <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}{temporada && <a className="care-pill" href="/temporada"><Bookmark size={18} aria-hidden="true" /> Temporada</a>}</div>
         <Brand />
-        <nav aria-label="Principal"><a className="care-pill" href="/ayuda">Ayuda</a></nav>
+        <nav aria-label="Principal" className="care-menu"><Apoyanos /><a className="care-pill" href="/ayuda">Ayuda</a></nav>
       </div>
     </header>
   )
