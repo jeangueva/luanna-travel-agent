@@ -39,7 +39,7 @@ function Tabla({ titulo, conteo }: { titulo: string; conteo: Conteo }) {
 
 function Calendario({ r, nombres }: { r: ResumenClics; nombres: Map<string, string> }) {
   const t = r.total
-  const filas: [string, number][] = [['Entraron a la lista', t.portada], ['Abrieron una competencia', t.ver], ['Tocaron el mapa de hoteles', t.mapa], ['Fueron a ver más hoteles', t.hoteles], ['Fueron a buscar vuelos', t.vuelos], ['Fueron a inscribirse o ver detalles', t.web], ['Pidieron avisos', t.avisame], ['Invitaron a su grupo', t.compartir]]
+  const filas: [string, number][] = [['Entraron a la lista', t.portada], ['Abrieron una competencia', t.ver], ['Tocaron el mapa de hoteles', t.mapa], ['Fueron a ver más hoteles', t.hoteles], ['Fueron a buscar vuelos', t.vuelos], ['Fueron a inscribirse o ver detalles', t.web], ['Pidieron avisos', t.avisame], ['Invitaron a su grupo', t.compartir], ['Añadieron al calendario', t.calendario]]
   return (
     <>
       <section className="care-panel">

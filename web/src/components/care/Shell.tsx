@@ -27,6 +27,7 @@ export function CareFooter() {
         <span>© {new Date().getFullYear()} Luanna</span>
         <nav aria-label="Información">
           <a href="/temporada">Mi temporada</a>
+          <a href="/agregar">Agrega tu competencia</a>
           <a href="/ayuda">Ayuda</a>
           <a href="/privacidad">Privacidad</a>
           <a href="/terminos">Términos</a>

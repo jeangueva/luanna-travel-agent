@@ -6,6 +6,7 @@ import { Plus, Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
 import { nombreMes } from "@/lib/fechas";
 import { AvisameNuevas } from "./Avisame";
+import { CercaDeTi, RADIO_KM, cercaDe, km, type Cerca } from "./CercaDeTi";
 import { FilaDeporte } from "./FilaDeporte";
 import { IconoDeporte } from "./IconoDeporte";
 import { Paises, type Pais } from "./Paises";
@@ -29,6 +30,7 @@ export function Calendario({ eventos, deporteInicial = null, conAvisos = false }
   const [paises, setPaises] = useState<string[]>([]);
   const [mes, setMes] = useState("");
   const [extra, setExtra] = useState(0);
+  const [cerca, setCerca] = useState<Cerca | null>(null);
   // La entrada escalonada es solo al llegar; al filtrar, la lista responde al instante.
   const [entrando, setEntrando] = useState(true);
   useEffect(() => { const t = setTimeout(() => setEntrando(false), 1600); return () => clearTimeout(t); }, []);
@@ -40,15 +42,18 @@ export function Calendario({ eventos, deporteInicial = null, conAvisos = false }
     const m = q.get("mes") ?? "";
     if (eventos.some((e) => cae(e, m))) setMes(m);
     setTexto(q.get("buscar") ?? ""); setPaises((q.get("pais") ?? "").split(",").filter((p) => eventos.some((e) => e.pais === p)));
+    const c = q.get("cerca") ?? "";
+    if (/^[A-Z]{3}$/.test(c)) void cercaDe(`(${c})`).then((x) => x && setCerca(x));
   }, [eventos]);
-  function aplicar(cambio: { deporte?: Categoria | null; texto?: string; paises?: string[]; mes?: string }) {
-    const v = { deporte, texto, paises, mes, ...cambio };
-    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setMes(v.mes); setExtra(0);
+  function aplicar(cambio: { deporte?: Categoria | null; texto?: string; paises?: string[]; mes?: string; cerca?: Cerca | null }) {
+    const v = { deporte, texto, paises, mes, cerca, ...cambio };
+    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setMes(v.mes); setCerca(v.cerca); setExtra(0);
     const q = new URLSearchParams();
     if (v.deporte && v.deporte !== deporteInicial) q.set("deporte", v.deporte);
     if (v.texto) q.set("buscar", v.texto);
     if (v.paises.length) q.set("pais", v.paises.join(","));
     if (v.mes) q.set("mes", v.mes);
+    if (v.cerca) q.set("cerca", v.cerca.codigo);
     window.history.replaceState({}, "", `${window.location.pathname}${q.size ? `?${q}` : ""}`);
   }
 
@@ -65,20 +70,26 @@ export function Calendario({ eventos, deporteInicial = null, conAvisos = false }
     }
     return [...m.values()].filter((p) => p.n > 0 || paises.includes(p.nombre)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
   }, [eventos, deporte, paises, mes]);
+  const distancia = useMemo(() => new Map(cerca ? eventos.filter((e) => e.lat !== undefined).map((e) => [e.slug, km(cerca.pos, [e.lat!, e.lng!])]) : []), [eventos, cerca]);
   const sinDeporte = useMemo(() => {
     const palabras = plano(texto).split(/\s+/).filter(Boolean);
-    return eventos.filter((e) => {
+    const lista = eventos.filter((e) => {
+      if (cerca && !((distancia.get(e.slug) ?? Infinity) <= RADIO_KM)) return false;
       if (paises.length && !paises.includes(e.pais)) return false;
       if (mes && !cae(e, mes)) return false;
       const donde = plano(`${e.nombre} ${e.ciudad} ${e.pais} ${ETIQUETA_CATEGORIA[e.categoria]}`);
       return palabras.every((p) => donde.includes(p));
     });
-  }, [eventos, texto, paises, mes]);
+    // Por franjas de 50 km: dentro de cada una sigue el orden por fecha.
+    const franja = (e: EventoResumen) => { const d = distancia.get(e.slug)!; return d < 30 ? 0 : Math.ceil(d / 50); };
+    return cerca ? lista.sort((a, b) => franja(a) - franja(b)) : lista;
+  }, [eventos, texto, paises, mes, cerca, distancia]);
+  const nota = (e: EventoResumen) => { const d = distancia.get(e.slug); return cerca && d !== undefined ? (d < 30 ? "en tu ciudad" : `a ${Math.round(d / 10) * 10} km`) : undefined; };
   const lista = deporte ? sinDeporte.filter((e) => e.categoria === deporte) : sinDeporte;
 
   const escondido = deporte && !A_LA_VISTA.includes(deporte) ? deporte : null;
 
-  const sinFiltros = deporte === deporteInicial && !texto && !paises.length && !mes;
+  const sinFiltros = deporte === deporteInicial && !texto && !paises.length && !mes && !cerca;
   const visibles = extra + (sinFiltros ? DE_ENTRADA : PAGINA);
   // Las filas acompañan a quien explora o no encontró nada; con resultados, estorban.
   const filas = useMemo(() => deportes.filter((c) => c !== deporteInicial).map((c) => ({ c, lista: eventos.filter((e) => e.categoria === c).slice(0, EN_FILA) })), [deportes, deporteInicial, eventos]);
@@ -118,18 +129,20 @@ export function Calendario({ eventos, deporteInicial = null, conAvisos = false }
         )}
       </div>
 
+      <div className="care-cerca-fila"><CercaDeTi cerca={cerca} onCambio={(c) => aplicar({ cerca: c })} /></div>
+
       <p className="sr-only care-count-line" role="status">
         {lista.length === 1 ? "1 competencia" : `${lista.length} competencias`}
       </p>
       {lista.length ? (
         <>
-          <ul className={`care-event-list${entrando ? " entrando" : ""}`}>{lista.slice(0, visibles).map((e, i) => <li key={e.slug} style={{ "--i": i } as React.CSSProperties}><TarjetaEvento evento={e} /></li>)}</ul>
+          <ul className={`care-event-list${entrando ? " entrando" : ""}`}>{lista.slice(0, visibles).map((e, i) => <li key={e.slug} style={{ "--i": i } as React.CSSProperties}><TarjetaEvento evento={e} nota={nota(e)} /></li>)}</ul>
           {(lista.length > visibles || avisar) && <div className="care-more">{lista.length > visibles && <button type="button" className="care-button care-button-secondary" onClick={() => setExtra(extra + PAGINA)}>Ver más</button>}{avisar}</div>}
         </>
       ) : (
         <div className="care-panel care-empty">
           <h3>No hay competencias así</h3>
-          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [], mes: "" })}>Ver todas</button>
+          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [], mes: "", cerca: null })}>Ver todas</button>
           {avisar}
         </div>
       )}

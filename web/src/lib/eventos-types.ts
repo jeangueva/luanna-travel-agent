@@ -79,7 +79,10 @@ const SITIOS = new Map<string, string[]>(Object.entries({
 export function enlacePermitido(url: unknown, fuente: string): boolean {
   try {
     const u = new URL(String(url));
-    return u.protocol === "https:" && !u.username && !u.port && (SITIOS.get(fuente) ?? []).some((d) => u.hostname === d || u.hostname.endsWith(`.${d}`));
+    if (u.protocol !== "https:" || u.username || u.port) return false;
+    // Lo mandó el organizador y alguien del equipo lo aprobó a mano: su web puede ser cualquiera.
+    if (fuente === "Organizador") return true;
+    return (SITIOS.get(fuente) ?? []).some((d) => u.hostname === d || u.hostname.endsWith(`.${d}`));
   } catch { return false; }
 }
 /** Letras, números y puntuación corriente: ni etiquetas, ni enlaces, ni caracteres invisibles. */

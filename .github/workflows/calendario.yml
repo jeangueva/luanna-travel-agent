@@ -53,7 +53,7 @@ jobs:
       - run: npm test
       - name: Guardar los datos en main
         run: |
-          git add data/eventos.json data/geocache.json data/guia.json data/mapas.json data/sedes.json public/aeropuertos.json
+          git add data/eventos.json data/geocache.json data/guia.json data/mapas.json data/sedes.json public/aeropuertos.json public/aeropuertos-pos.json
           git diff --cached --quiet && { echo "Sin cambios hoy."; exit 0; }
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

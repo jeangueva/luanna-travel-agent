@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Check, Link2, X } from "lucide-react";
 import { SITE_URL } from "@/lib/config";
 import { falta, guardarTemporada, leerTemporada, limpiar } from "@/lib/temporada";
+import { SuscribirTemporada } from "./AlCalendario";
 import { TarjetaEvento, type EventoResumen } from "./TarjetaEvento";
 
 /** Las guardadas, por fecha. Con ?c=… se ve la temporada que alguien compartió. */
@@ -36,7 +37,7 @@ export function Temporada({ eventos }: { eventos: EventoResumen[] }) {
       ))}</ul>
       <div className="care-more">
         {ajena ? <button type="button" className="care-button" onClick={sumar}>Guardar en mi temporada</button>
-          : <button type="button" className="care-button care-button-secondary" onClick={compartir}>{copiado ? <><Check size={18} aria-hidden="true" /> Enlace copiado</> : <><Link2 size={18} aria-hidden="true" /> Compartir</>}</button>}
+          : <><SuscribirTemporada slugs={lista.map((e) => e.slug)} /><button type="button" className="care-button care-button-secondary" onClick={compartir}>{copiado ? <><Check size={18} aria-hidden="true" /> Enlace copiado</> : <><Link2 size={18} aria-hidden="true" /> Compartir</>}</button></>}
       </div>
       {!ajena && <p className="care-helper">Se guarda solo en este navegador. Para verla en otro equipo, ábrela con el enlace de Compartir.</p>}
     </div>

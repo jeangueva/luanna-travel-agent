@@ -24,6 +24,7 @@ export function GuiaCarrera({ evento: e }: { evento: Evento }) {
     <section className="care-guia" aria-labelledby="guia">
       <h2 id="guia">Antes de viajar</h2>
       <ul>{datos.map(([Icono, titulo, dato, texto]) => <li key={titulo}><span className="care-icon-box"><Icono size={22} aria-hidden="true" /></span><div><h3>{titulo}</h3>{dato && <strong>{dato}</strong>}<p>{texto}</p></div></li>)}</ul>
+      {CON_BICI.includes(e.categoria) && <p className="care-bici-enlace"><a className="care-button care-button-secondary" href="/viajar-con-bici">Viajar con la bici: cuánto cobra cada aerolínea</a></p>}
       <p className="care-helper">Clima promedio de ese mes, según CHELSA. Confirma el pronóstico antes de viajar. Altitud de {e.precision === "sede" ? "la sede" : e.ciudad}.</p>
     </section>
   );
