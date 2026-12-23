@@ -1,11 +1,11 @@
 "use client";
-import { Heart } from "lucide-react";
+import { HandCoins } from "lucide-react";
 import { Panel } from "../eventos/Panel";
 
 /** Página de Ko-fi. Mientras esté vacía, el botón explica que llega pronto. */
 export const KOFI = "";
 
-const Boton = () => <><Heart size={18} aria-hidden="true" /><span className="care-apoyo-texto">Apóyanos</span></>;
+const Boton = () => <><HandCoins size={18} aria-hidden="true" /><span className="care-apoyo-texto">Apóyanos</span></>;
 
 export function Apoyanos() {
   if (KOFI) return <a className="care-pill care-apoyo" href={KOFI} target="_blank" rel="noopener noreferrer" aria-label="Apóyanos en Ko-fi (abre otra pestaña)"><Boton /></a>;
