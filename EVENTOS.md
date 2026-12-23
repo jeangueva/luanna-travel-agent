@@ -55,3 +55,14 @@ Todo funciona sin cuenta. Cada correo lleva a `/avisos/<id>`, donde se cambia, p
 - **Antes de viajar:** `scripts/guia.ts` corre después del importador y agrega a cada competencia la altitud (Mapzen, por OpenTopoData) y el clima del mes (CHELSA V2.1, dominio público). Si una fuente falla, el calendario se guarda igual.
 
 Antes de publicar esta parte hay que aplicar `008_calendario_novedades.sql`: sin ella fallan también los avisos de siempre.
+
+## Cuánto cuesta, calendario, cerca de ti, países, organizadores y bici
+
+- **Cuánto cuesta ir** (`src/lib/hotel.ts`, en `PlanViaje`): vuelo más barato de la lista o la referencia, más hotel × noches. Dos personas comparten habitación. El precio del hotel es una estimación propia por país, con ajustes por ciudad: ninguna fuente da precios de hotel. La inscripción no se suma: enlaza a la web oficial.
+- **Calendario** (`src/lib/ics.ts`, `/api/calendario?c=slug,slug`): días completos y UID fijo (`slug@luanna.app`), así una fecha que cambia se mueve en vez de duplicarse. Mi temporada se suscribe con `webcal://` y se refresca cada 12 h.
+- **Cerca de ti, sin avión** (`CercaDeTi.tsx`): 450 km en línea recta desde el aeropuerto de tu ciudad. Las posiciones salen de OurAirports en `public/aeropuertos-pos.json`, que escribe el importador.
+- **Páginas por país**: `/eventos/<deporte>/<país>` (ej. `/eventos/trail/chile`) usa la misma ruta que una competencia; las competencias terminan en año y no chocan. Van en el sitemap.
+- **Agrega tu competencia** (`/agregar`): se guarda en `calendario_propuestas` (migración 009) y llega un correo a team@luanna.app con el enlace secreto `/propuestas/<id>` para aprobar o rechazar. El importador lee las aprobadas de `/api/propuestas` como fuente "Organizador"; su web se acepta sin lista de dominios porque la aprobó una persona. Tope: 25 al día, 5 por correo.
+- **Viajar con la bici** (`/viajar-con-bici`, `src/lib/bici.ts`): cómo cobra cada aerolínea, desde sus páginas oficiales. Revisar cada pocos meses.
+
+Antes de publicar esta parte hay que aplicar `009_calendario_propuestas.sql`.

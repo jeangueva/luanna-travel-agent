@@ -1,6 +1,6 @@
 /** Medición del calendario (ver migrations/006_calendario_clics.sql). */
 export const AMBITO_CLICS = "calendario";
-export const ACCIONES = ["portada", "ver", "mapa", "hoteles", "vuelos", "web", "avisame", "compartir"] as const;
+export const ACCIONES = ["portada", "ver", "mapa", "hoteles", "vuelos", "web", "avisame", "compartir", "calendario"] as const;
 export type Accion = (typeof ACCIONES)[number];
 export interface Clic { accion: Accion; slug: string; ficha: string }
 

@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import datos from "../data/eventos.json";
+import { km } from "../src/components/eventos/CercaDeTi";
+import { AEROLINEAS } from "../src/lib/bici";
+import { enlacePermitido, type Evento } from "../src/lib/eventos-types";
+import { costoPorPersona, noches, nochePromedio } from "../src/lib/hotel";
+import { calendarioIcs, enlaceGoogle } from "../src/lib/ics";
+import { anios, carrerasEn, paisesDe, slugPais } from "../src/lib/por-pais";
+import { validarPropuesta, webValida } from "../src/lib/propuestas";
+
+const todos = datos as Evento[];
+const e = todos.find((x) => x.slug === "ironman-70-3-panama-2027") ?? todos[0];
+
+test("cuánto cuesta: hotel compartido entre dos y vuelo por persona", () => {
+  assert.equal(noches("2027-02-25", "2027-03-02"), 5);
+  assert.equal(nochePromedio("París", "FR"), 180);
+  assert.equal(nochePromedio("Ciudad nueva", "PE"), 60);
+  assert.equal(nochePromedio("Ciudad nueva", "XX"), 100);
+  const solo = costoPorPersona({ ciudad: "Lima", iso: "PE", llegada: "2027-04-23", salida: "2027-04-26", personas: 1, vuelo: 300 });
+  assert.deepEqual(solo, { noches: 3, hotel: 240, vuelo: 300, total: 540 });
+  const dos = costoPorPersona({ ciudad: "Lima", iso: "PE", llegada: "2027-04-23", salida: "2027-04-26", personas: 2, vuelo: null });
+  assert.equal(dos.hotel, 120); assert.equal(dos.total, 120);
+  // Tres personas: dos habitaciones.
+  assert.equal(costoPorPersona({ ciudad: "Lima", iso: "PE", llegada: "2027-04-23", salida: "2027-04-26", personas: 3, vuelo: null }).hotel, 160);
+});
+
+test("el calendario .ics usa días completos, UID fijo y líneas cortas", () => {
+  const ics = calendarioIcs([{ ...e, nombre: "Prueba, con; comas", inicio: "2027-02-28", fin: "2027-02-28" }], "Mi temporada · Luanna", new Date("2026-12-22T10:00:00Z"));
+  assert.match(ics, /DTSTART;VALUE=DATE:20270228\r\n/);
+  assert.match(ics, /DTEND;VALUE=DATE:20270301\r\n/);
+  assert.match(ics, new RegExp(`UID:${e.slug}@luanna.app`));
+  assert.match(ics, /SUMMARY:Prueba\\, con\\; comas/);
+  for (const l of ics.split("\r\n")) assert.ok(new TextEncoder().encode(l).length <= 75, l);
+  assert.match(enlaceGoogle({ ...e, inicio: "2027-02-28", fin: "2027-02-28" }), /dates=20270228%2F20270301/);
+});
+
+test("cerca de ti: distancia en línea recta", () => {
+  assert.ok(Math.abs(km([-12.05, -77.04], [-13.53, -71.97]) - 573) < 10); // Lima–Cusco
+  assert.equal(Math.round(km([0, 0], [0, 0])), 0);
+});
+
+test("páginas por país: slug sin tildes y sin chocar con competencias", () => {
+  assert.equal(slugPais("Perú"), "peru");
+  assert.equal(slugPais("Estados Unidos"), "estados-unidos");
+  const prox = todos.filter((x) => x.fin >= "2026-12-22");
+  for (const c of new Set(prox.map((x) => x.categoria))) for (const p of paisesDe(prox, c)) assert.ok(!todos.some((x) => x.slug === p.slug), p.slug);
+  const trail = paisesDe(prox, "trail");
+  assert.ok(trail.length > 1 && trail[0].n >= trail[1].n);
+  const en = carrerasEn(prox, "trail", trail[0].slug)!;
+  assert.equal(en.lista.length, trail[0].n);
+  assert.equal(anios([{ inicio: "2026-12-01" }, { inicio: "2027-01-01" }]), "2026 y 2027");
+  assert.equal(carrerasEn(prox, "trail", "narnia"), null);
+});
+
+test("agrega tu competencia: valida y limpia", () => {
+  const ok = { nombre: "  Maratón   de Prueba ", categoria: "running", iso: "pe", inicio: "2027-05-10", fin: "", ciudad: "Lima", url: "https://maraton.pe/inscripcion", detalle: "10K y 42K", correo: "a@b.co" };
+  const p = validarPropuesta(ok, "2026-12-22");
+  assert.equal(p.nombre, "Maratón de Prueba"); assert.equal(p.iso, "PE"); assert.equal(p.fin, "2027-05-10");
+  assert.throws(() => validarPropuesta({ ...ok, inicio: "2026-01-01" }, "2026-12-22"), /hoy en adelante/);
+  assert.throws(() => validarPropuesta({ ...ok, url: "http://maraton.pe" }, "2026-12-22"), /https/);
+  assert.throws(() => validarPropuesta({ ...ok, nombre: "<b>x</b>" }, "2026-12-22"), /nombre/);
+  assert.throws(() => validarPropuesta({ ...ok, categoria: "golf" }, "2026-12-22"), /deporte/);
+  assert.throws(() => validarPropuesta({ ...ok, iso: "ZZ" }, "2026-12-22"), /país/);
+  assert.throws(() => validarPropuesta({ ...ok, fin: "2027-06-30" }, "2026-12-22"), /cierre/);
+  assert.equal(webValida("https://user:pw@x.com"), null);
+  assert.equal(webValida("https://x.com:8443/"), null);
+  // La web del organizador se acepta solo con esa fuente.
+  assert.ok(enlacePermitido("https://maraton.pe/", "Organizador"));
+  assert.ok(!enlacePermitido("https://maraton.pe/", "HYROX"));
+  assert.ok(!enlacePermitido("http://maraton.pe/", "Organizador"));
+});
+
+test("la guía de la bici enlaza a páginas oficiales con https", () => {
+  for (const a of AEROLINEAS) assert.match(a.url, /^https:\/\//);
+});

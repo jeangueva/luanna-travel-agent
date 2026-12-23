@@ -3,15 +3,18 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { Escena, Titular } from "@/components/care/Escena";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
+import { AlCalendario } from "@/components/eventos/AlCalendario";
 import { Avisame } from "@/components/eventos/Avisame";
 import { ContarVisita, EnlaceContado } from "@/components/eventos/Contar";
 import { GuiaCarrera } from "@/components/eventos/GuiaCarrera";
 import { Guardar } from "@/components/eventos/Guardar";
+import { PaginaPais } from "@/components/eventos/PaginaPais";
 import { PlanViaje } from "@/components/eventos/PlanViaje";
 import { SITE_URL } from "@/lib/config";
 import { correoConfigurado } from "@/lib/correo";
-import { calendario, hoyISO, obtenerEvento } from "@/lib/eventos";
-import { ETIQUETA_CATEGORIA } from "@/lib/eventos-types";
+import { calendario, hoyISO, obtenerEvento, proximos } from "@/lib/eventos";
+import { ETIQUETA_CATEGORIA, esCategoria } from "@/lib/eventos-types";
+import { anios, carrerasEn, paisesDe } from "@/lib/por-pais";
 import { rangoFechas } from "@/lib/fechas";
 import { hayPrecios } from "@/lib/precios";
 
@@ -22,10 +25,24 @@ async function cargar({ params }: Props) {
   const { categoria, slug } = await params;
   return obtenerEvento(await calendario(), categoria, slug);
 }
+/** /eventos/trail/chile: la misma dirección sirve para un país cuando no es una competencia. */
+async function cargarPais({ params }: Props) {
+  const { categoria, slug } = await params;
+  if (!esCategoria(categoria)) return null;
+  const prox = proximos(await calendario()), en = carrerasEn(prox, categoria, slug);
+  return en && { categoria, ...en, otros: paisesDe(prox, categoria).filter((p) => p.slug !== slug) };
+}
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const e = await cargar(props);
-  if (!e) return { title: "Competencia no encontrada" };
+  if (!e) {
+    const p = await cargarPais(props);
+    if (!p) return { title: "Competencia no encontrada" };
+    const title = `${ETIQUETA_CATEGORIA[p.categoria]} en ${p.pais} ${anios(p.lista)}: calendario`;
+    const description = `${p.lista.length === 1 ? "La próxima competencia" : `Las ${p.lista.length} próximas competencias`} de ${ETIQUETA_CATEGORIA[p.categoria].toLowerCase()} en ${p.pais}, con fechas, hoteles cerca y vuelos a cada sede.`;
+    const url = `${SITE_URL}/eventos/${p.categoria}/${(await props.params).slug}`;
+    return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, images: [{ url: `${SITE_URL}/imagen/luanna.png`, width: 1200, height: 630 }] }, twitter: { card: "summary_large_image" } };
+  }
   const title = `${e.nombre} ${e.inicio.slice(0, 4)}: hoteles cerca y vuelos`;
   const description = `${e.nombre}, ${rangoFechas(e.inicio, e.fin)} en ${e.ciudad}, ${e.pais}. Encuentra dónde dormir cerca y cómo llegar.`;
   const url = `${SITE_URL}/eventos/${e.categoria}/${e.slug}`;
@@ -34,7 +51,11 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function Page(props: Props) {
   const e = await cargar(props);
-  if (!e) notFound();
+  if (!e) {
+    const p = await cargarPais(props);
+    if (!p) notFound();
+    return <PaginaPais {...p} />;
+  }
   const hoy = hoyISO(), paso = e.fin < hoy;
   const datos = {
     "@context": "https://schema.org", "@type": "SportsEvent", name: e.nombre, startDate: e.inicio, endDate: e.fin, sport: ETIQUETA_CATEGORIA[e.categoria],
@@ -50,7 +71,7 @@ export default async function Page(props: Props) {
         <ContarVisita accion="ver" slug={e.slug} />
         <p className="care-event-meta">{rangoFechas(e.inicio, e.fin)} · {e.ciudad}, {e.pais}</p>
         {e.detalle && <p className="care-event-detail">{e.detalle}</p>}
-        {!paso && <div className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado>{e.inicio > hoy && correoConfigurado() && <Avisame slug={e.slug} abierta={Boolean(e.abierta)} />}<Guardar slug={e.slug} /></div>}
+        {!paso && <div className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado>{e.inicio > hoy && correoConfigurado() && <Avisame slug={e.slug} abierta={Boolean(e.abierta)} />}<AlCalendario evento={e} /><Guardar slug={e.slug} /></div>}
         {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} conAvisos={e.inicio > hoy && correoConfigurado()} /></Escena>}
         {!paso && <GuiaCarrera evento={e} />}
       </main>

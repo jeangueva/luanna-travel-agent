@@ -671,3 +671,65 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 @media (max-width: 480px) {
   .care-invitar { grid-template-columns: 1fr; }
 }
+
+/* ── Cuánto cuesta ir ─────────────────────────────────────────────── */
+.care-costo { margin-top: var(--care-4); padding: var(--care-4); border-radius: 22px; background: var(--care-surface); border: 1px solid var(--care-line); }
+.care .care-costo h3 { display: flex; align-items: center; gap: var(--care-1); font-size: var(--care-text-sm); font-weight: 500; color: var(--care-muted); }
+.care .care-costo-total { margin: var(--care-1) 0 var(--care-2); color: var(--care-text); }
+.care-costo-total strong { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; color: var(--care-ink); font-variant-numeric: tabular-nums; }
+.care-costo dl > div { display: flex; justify-content: space-between; align-items: center; gap: var(--care-2); min-height: 44px; border-top: 1px solid var(--care-line); }
+.care-costo dd { margin: 0; font-weight: 600; color: var(--care-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.care .care-costo .care-helper { margin: var(--care-2) 0 0; }
+.care-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--care-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.care-link:hover { color: var(--care-accent); }
+.care-opciones-cal { display: grid; gap: var(--care-2); }
+.care .care-opciones-cal p { margin: 0 0 var(--care-2); }
+
+/* ── Cerca de ti, sin avión ───────────────────────────────────────── */
+.care-cerca-fila { margin-top: var(--care-3); }
+.care-cerca { display: inline-flex; align-items: center; gap: var(--care-2); min-height: 44px; padding: var(--care-2) var(--care-2); border: 0; background: none; font: inherit; font-size: var(--care-text-md); font-weight: 500; color: var(--care-ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--care-line-strong); cursor: pointer; }
+.care-cerca:hover { text-decoration-color: currentColor; }
+.care .care-cerca-activa { padding-inline: var(--care-4); border-radius: 999px; background: var(--care-primary); color: #fffdf9; text-decoration: none; }
+.care .care-cerca-activa:hover { background: var(--care-primary-hover); }
+.care-nota { font-weight: 600; color: var(--care-ink); }
+
+/* ── Deporte en un país ───────────────────────────────────────────── */
+.care-por-pais section + section { margin-top: var(--care-6); }
+.care .care-por-pais h2 { margin-bottom: var(--care-2); font-size: var(--care-text-lg); font-weight: 600; color: var(--care-ink); }
+.care-por-pais .care-more { margin-top: var(--care-6); }
+.care-otros-paises { margin-top: var(--care-8); text-align: center; }
+.care .care-otros-paises h2 { font-size: var(--care-text-xl); font-weight: 500; }
+.care .care-otros-paises ul { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--care-2); margin-top: var(--care-4); }
+.care-otros-paises a { display: inline-flex; align-items: center; gap: var(--care-2); min-height: 44px; padding: var(--care-2) var(--care-4); border: 1px solid var(--care-line); border-radius: 999px; font-weight: 500; color: var(--care-ink); }
+.care-otros-paises a:hover { border-color: var(--care-primary); background: var(--care-soft); }
+.care-otros-paises span { font-size: var(--care-text-sm); color: var(--care-muted); font-variant-numeric: tabular-nums; }
+
+/* ── Agrega tu competencia ────────────────────────────────────────── */
+.care-agregar { display: grid; gap: var(--care-4); }
+.care-agregar .care-field + .care-field, .care-agregar .care-field-grid + .care-field { margin-top: 0; }
+.care-agregar .care-select { margin-top: var(--care-1); width: 100%; }
+.care-agregar small.care-helper { display: block; margin-top: var(--care-1); font-weight: 400; }
+.care-trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.care-propuesta > div { display: flex; justify-content: space-between; gap: var(--care-3); padding-block: var(--care-2); border-top: 1px solid var(--care-line); }
+.care-propuesta dt { color: var(--care-muted); }
+.care-propuesta dd { margin: 0; font-weight: 500; color: var(--care-ink); text-align: right; overflow-wrap: anywhere; }
+
+/* ── Viajar con la bici ───────────────────────────────────────────── */
+.care-bici li + li { border-top: 1px solid var(--care-line); }
+.care-bici a { display: flex; align-items: center; gap: var(--care-3); min-height: 72px; padding-block: var(--care-3); }
+.care-bici a > span:first-child { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.4; }
+.care-bici strong { font-weight: 600; color: var(--care-ink); }
+.care-bici small { font-size: var(--care-text-sm); color: var(--care-muted); }
+.care-bici b { font-weight: 600; color: var(--care-focus); }
+.care-bici a > svg { flex-shrink: 0; color: var(--care-muted); }
+.care-bici a:hover > svg { color: var(--care-accent); }
+.care-bici .care-helper { margin-top: var(--care-3); }
+.care .care-consejos ol { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--care-3); margin-top: var(--care-4); padding: 0; list-style: none; }
+.care-consejos li { display: flex; gap: var(--care-3); padding: var(--care-4); border: 1px solid var(--care-line); border-radius: 24px; }
+.care-consejos .care-icon-box { font-weight: 600; color: var(--care-ink); }
+.care .care-consejos h3 { font-size: var(--care-text-md); font-weight: 600; color: var(--care-ink); }
+.care .care-consejos p { margin: var(--care-1) 0 0; font-size: var(--care-text-sm); }
+.care .care-bici-enlace { margin-top: var(--care-4); text-align: center; }
+@media (max-width: 760px) {
+  .care .care-consejos ol { grid-template-columns: 1fr; }
+}

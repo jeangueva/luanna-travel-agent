@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, Hotel, Link2, MessageCircle, Plane, Users } from "lucide-react";
+import { ArrowUpRight, Check, Hotel, Link2, MessageCircle, Plane, Users, Wallet } from "lucide-react";
 import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "@/lib/afiliados";
 import { codigoDe, entender } from "@/lib/aeropuertos";
 import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
 import { contar, ficha } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { rangoFechas, sumarDias } from "@/lib/fechas";
+import { costoPorPersona } from "@/lib/hotel";
 import type { Vuelos } from "@/lib/precios";
 import { AvisameVuelo } from "./Avisame";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
@@ -153,11 +154,29 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = fals
         </form>
       </div>}
       {conAvisos && pestana === "vuelos" && vuelos.length > 0 && codigo && <AvisameVuelo slug={e.slug} origen={codigo} ciudad={origen.split(",")[0]} />}
+      {fechasBien && <CuantoCuesta evento={e} costo={costoPorPersona({ ciudad: e.ciudad, iso: e.iso, llegada, salida, personas, vuelo: vuelos.find((v) => v.ida === llegada && v.vuelta === salida)?.usd ?? vuelos[0]?.usd ?? desde })}
+        personas={personas} irAVuelos={e.aeropuerto && codigo !== destino ? [codigo ? "Ver en Vuelos" : "Elige desde dónde sales", () => { setPestana("vuelos"); document.getElementById("pestana-vuelos")?.scrollIntoView({ block: "center", behavior: "smooth" }); if (!codigo) setTimeout(() => document.querySelector<HTMLInputElement>("#panel-vuelos input")?.focus(), 300); }] : undefined} />}
       {fechasBien && <div className="care-invitar">
         <a className="care-button care-button-secondary" href={compartir} target="_blank" rel="noopener noreferrer" onClick={() => contar("compartir", e.slug)}><MessageCircle size={18} aria-hidden="true" /> Invitar a tu grupo{FUERA}</a>
         <button type="button" className="care-button care-button-secondary" onClick={copiar}>{copiado ? <><Check size={18} aria-hidden="true" /> Copiado</> : <><Link2 size={18} aria-hidden="true" /> Copiar enlace</>}</button>
       </div>}
       <p className="care-helper care-disclosure-line">Si reservas desde aquí, podemos ganar una comisión. A ti no te cuesta más.</p>
     </>
+  );
+}
+
+/** Un total para decidir: vuelo más barato y hotel típico de la zona. La inscripción la pone cada organizador. */
+function CuantoCuesta({ evento: e, costo: c, personas, irAVuelos }: { evento: Evento; costo: ReturnType<typeof costoPorPersona>; personas: number; irAVuelos?: [string, () => void] }) {
+  return (
+    <section className="care-costo" aria-labelledby="costo-titulo">
+      <h3 id="costo-titulo"><Wallet size={18} aria-hidden="true" /> Cuánto cuesta ir</h3>
+      <p className="care-costo-total"><strong>~{dolares(c.total)}</strong> por persona{c.vuelo === null ? ", sin el vuelo" : ""}</p>
+      <dl>
+        <div><dt>Vuelo, ida y vuelta</dt><dd>{c.vuelo !== null ? dolares(c.vuelo) : irAVuelos ? <button type="button" className="care-link" onClick={irAVuelos[1]}>{irAVuelos[0]}</button> : e.aeropuerto ? "Ya estás ahí" : "Sin aeropuerto cerca"}</dd></div>
+        <div><dt>Hotel, {c.noches === 1 ? "1 noche" : `${c.noches} noches`}{personas > 1 ? ", compartiendo habitación" : ""}</dt><dd>~{dolares(c.hotel)}</dd></div>
+        <div><dt>Inscripción</dt><dd><a className="care-link" href={e.url} target="_blank" rel="noopener noreferrer">En la web oficial</a></dd></div>
+      </dl>
+      <p className="care-helper">Es aproximado. El hotel es un precio típico de un hotel sencillo en {e.ciudad} y suele subir en fechas de carrera: el real lo ves en el mapa.</p>
+    </section>
   );
 }

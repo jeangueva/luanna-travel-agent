@@ -245,6 +245,16 @@ async function worldsMarathons(): Promise<Crudo[]> {
   return out;
 }
 
+// ── Organizadores: las que llegan por luanna.app/agregar y el equipo aprobó ──
+async function organizadores(): Promise<Crudo[]> {
+  const r = await fetch(`${process.env.SITIO ?? "https://luanna.app"}/api/propuestas`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(30_000) });
+  if (!r.ok) throw new Error(`luanna.app ${r.status}`);
+  const filas = (await r.json()) as { nombre: string; categoria: Categoria; inicio: string; fin: string; ciudad: string; iso: string; url: string; detalle: string }[];
+  // Sin propuestas aprobadas no es un error: la lista simplemente está vacía.
+  if (!filas.length) return [];
+  return filas.map((p) => ({ nombre: p.nombre, categoria: p.categoria, inicio: p.inicio, fin: p.fin, sede: p.ciudad, ciudad: p.ciudad, iso: p.iso, url: p.url, fuente: "Organizador", ...(p.detalle ? { detalle: p.detalle } : {}) }));
+}
+
 // ── Ubicación: OpenStreetMap (Nominatim), una consulta por segundo y con caché ──
 type Punto = { lat: number; lng: number };
 const cachePath = DATA + "geocache.json";
@@ -303,7 +313,7 @@ const LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT
 /** Están más cerca de la ciudad, pero casi todos los vuelos llegan al otro: Tocumen y Rionegro. */
 const SECUNDARIOS = new Set(["BLB", "EOH"]);
 interface Aeropuerto extends Punto { codigo: string; nombre: string; ciudad: string; iso: string; grande: boolean }
-async function aeropuertos(): Promise<Aeropuerto[]> {
+export async function aeropuertos(): Promise<Aeropuerto[]> {
   const csv = await bajar("https://davidmegginson.github.io/ourairports-data/airports.csv");
   const celdas = (l: string) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].map((m) => m[1].replace(/^"|"$/g, "").replace(/""/g, '"'));
   const [cab, ...filas] = csv.split(/\r?\n/);
@@ -351,7 +361,7 @@ export const aSlug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/
 async function main() {
   const manual = JSON.parse(readFileSync(DATA + "manual.json", "utf8")) as Crudo[];
   const previos: Evento[] = existsSync(DATA + "eventos.json") ? JSON.parse(readFileSync(DATA + "eventos.json", "utf8")) : [];
-  const fuentes: [string, () => Promise<Crudo[]>][] = [["Finisher Data", finisherData], ["HYROX", hyrox], ["UTMB World Series", utmb], ["GFNY", gfny], ["L'Étape", letape], ["Worlds Marathons", worldsMarathons]];
+  const fuentes: [string, () => Promise<Crudo[]>][] = [["Organizador", organizadores], ["Finisher Data", finisherData], ["HYROX", hyrox], ["UTMB World Series", utmb], ["GFNY", gfny], ["L'Étape", letape], ["Worlds Marathons", worldsMarathons]];
   const crudos = [...manual], conservar: Evento[] = [];
   // A la vez: cada fuente es un sitio distinto y ya espacia sus propias consultas.
   const leidas = await Promise.allSettled(fuentes.map(([, leer]) => leer()));
@@ -360,7 +370,7 @@ async function main() {
       const leida = leidas[n];
       if (leida.status === "rejected") throw leida.reason;
       const filas = leida.value.filter((e) => e.fin >= hoy && e.inicio <= limite);
-      if (!filas.length) throw new Error("no devolvió eventos futuros");
+      if (!filas.length && nombre !== "Organizador") throw new Error("no devolvió eventos futuros");
       console.log(`${nombre}: ${filas.length}`); crudos.push(...filas);
     } catch (e) {
       // Si una fuente falla se mantienen sus eventos anteriores en vez de vaciar el calendario.
@@ -410,6 +420,16 @@ async function main() {
   guardarJson(cachePath, cache);
   const salida = [...new Map(pistas.filter((a) => a.grande || LATAM.has(a.iso)).map((a) => { const c = METRO[a.codigo] ?? a.codigo; return [c, `${NOMBRE_METRO[c] ?? a.ciudad.replace(/\s*[(/].*$/, "")}, ${paises.of(a.iso) ?? a.iso} (${c})`]; })).values()].sort((a, b) => a.localeCompare(b));
   writeFileSync(fileURLToPath(new URL("../public/aeropuertos.json", import.meta.url)), JSON.stringify(salida) + "\n");
+  guardarPosiciones(pistas);
   console.log(`\n${out.length} eventos → data/eventos.json.`);
+}
+/** Código de la lista de salida → [lat, lng], para buscar competencias a las que se llega por tierra. */
+export function guardarPosiciones(pistas: Aeropuerto[]) {
+  const pos: Record<string, [number, number]> = {};
+  for (const a of pistas.filter((x) => x.grande || LATAM.has(x.iso)).sort((x, y) => Number(y.grande) - Number(x.grande))) {
+    const c = METRO[a.codigo] ?? a.codigo;
+    pos[c] ??= [+a.lat.toFixed(2), +a.lng.toFixed(2)];
+  }
+  writeFileSync(fileURLToPath(new URL("../public/aeropuertos-pos.json", import.meta.url)), JSON.stringify(pos) + "\n");
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();
