@@ -734,7 +734,7 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .care .care-consejos ol { grid-template-columns: 1fr; }
 }
 
-/* Apóyanos (Ko-fi): en el celular solo el corazón, para no apretar la marca. */
+/* Apóyanos (Ko-fi): en el celular solo el ícono, para no apretar la marca. */
 .care-menu { display: flex; gap: var(--care-2); }
 .care-apoyo svg { color: var(--care-focus); }
 .care-apoyo-nota { margin: 0; color: var(--care-muted); line-height: 1.6; }
@@ -748,3 +748,4 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .care-header-site .care-apoyo { padding-inline: 0; width: 40px; }
   .care-menu { gap: 4px; }
 }
+.care-header .care-apoyo { font-size: 15px; }
