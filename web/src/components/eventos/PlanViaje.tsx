@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Hotel, Link2, MessageCircle, Plane, Users, Wallet } from "lucide-react";
-import { urlHoteles, urlStay22, urlVuelos, ventanaEstadia } from "@/lib/afiliados";
+import { urlHoteles, urlStay22, urlVuelos, nochesAntes, ventanaEstadia } from "@/lib/afiliados";
 import { codigoDe, entender } from "@/lib/aeropuertos";
 import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
 import { contar, ficha } from "@/lib/clics";
@@ -24,7 +24,7 @@ type Pestana = (typeof PESTANAS)[number][0];
 
 /** Dos pestañas. Las fechas están encima porque valen para ambas. */
 export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = false }: { evento: Evento; hoy: string; conPrecios?: boolean; conAvisos?: boolean }) {
-  const sugerida = ventanaEstadia(e.inicio, e.fin);
+  const sugerida = ventanaEstadia(e.inicio, e.fin, nochesAntes(e));
   const [pestana, setPestana] = useState<Pestana>("hoteles");
   const [llegada, setLlegada] = useState(sugerida.checkin < hoy ? hoy : sugerida.checkin);
   const [salida, setSalida] = useState(sugerida.checkout);

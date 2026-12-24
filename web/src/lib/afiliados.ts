@@ -1,3 +1,4 @@
+import type { Categoria, Evento } from "./eventos-types";
 import { sumarDias } from "./fechas";
 
 /**
@@ -11,10 +12,20 @@ export const NOCHES_DESPUES = 1;
 /** Hay eventos que duran una semana o más, pero cada persona compite uno o dos días. */
 const DIAS_MAXIMOS = 3;
 
-export function ventanaEstadia(inicio: string, fin = inicio): { checkin: string; checkout: string } {
+export const CON_BICI: readonly Categoria[] = ["ciclismo", "triatlon", "duatlon", "acuabike"];
+/** Desde esta altura (m) la mayoría la siente si viene del nivel del mar. */
+export const ALTA = 2000;
+
+/** Noches antes de la carrera: más con altura o con bici que armar. */
+export function nochesAntes(e: Pick<Evento, "categoria" | "guia">): number {
+  if ((e.guia?.alt ?? 0) >= ALTA) return 3;
+  return CON_BICI.includes(e.categoria) ? 2 : NOCHES_ANTES;
+}
+
+export function ventanaEstadia(inicio: string, fin = inicio, antes = NOCHES_ANTES): { checkin: string; checkout: string } {
   const tope = sumarDias(inicio, DIAS_MAXIMOS - 1);
   return {
-    checkin: sumarDias(inicio, -NOCHES_ANTES),
+    checkin: sumarDias(inicio, -antes),
     checkout: sumarDias(fin < tope ? fin : tope, NOCHES_DESPUES),
   };
 }

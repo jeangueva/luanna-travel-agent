@@ -66,3 +66,13 @@ Antes de publicar esta parte hay que aplicar `008_calendario_novedades.sql`: sin
 - **Viajar con la bici** (`/viajar-con-bici`, `src/lib/bici.ts`): cómo cobra cada aerolínea, desde sus páginas oficiales. Revisar cada pocos meses.
 
 Antes de publicar esta parte hay que aplicar `009_calendario_propuestas.sql`.
+
+## Comparar, cuenta regresiva, entrenamiento y servicios
+
+- **Comparar** (`/comparar?c=a,b,c`): hasta tres carreras; sin `c`, usa Mi temporada.
+- **Cuenta regresiva** (`/imagen/cuenta/<slug>.png`): 1080×1920 para historias. Cambia cada día, por eso se guarda una hora como máximo.
+- **Plan de entrenamiento** (`/entrenar/<slug>`, `src/lib/entrenamiento.ts`): solo running y trail. Son planes generales escritos aquí, no de un entrenador. Con poco tiempo se llega a menos kilómetros, nunca se sube más rápido, y la página avisa si no alcanza.
+- **Condiciones** (`src/lib/condiciones.ts`): clima y altura. No incluye el recorrido porque ninguna fuente da el desnivel.
+- **Cerca de la sede**: búsquedas de Google Maps, sin comisión.
+- **Fechas sugeridas**: una noche antes; dos con bici; tres desde 2.000 m.
+- **Aeropuertos**: `SECUNDARIOS` en el importador descarta los que casi no tienen vuelos comerciales (Albrook, Seletar, Truckee…).

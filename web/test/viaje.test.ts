@@ -74,3 +74,40 @@ test("agrega tu competencia: valida y limpia", () => {
 test("la guía de la bici enlaza a páginas oficiales con https", () => {
   for (const a of AEROLINEAS) assert.match(a.url, /^https:\/\//);
 });
+
+test("fechas sugeridas: más noches con altura o con bici", async () => {
+  const { nochesAntes, ventanaEstadia } = await import("../src/lib/afiliados.ts");
+  assert.equal(nochesAntes({ categoria: "running", guia: { alt: 100, max: 20, min: 10, lluvia: 10 } }), 1);
+  assert.equal(nochesAntes({ categoria: "triatlon", guia: { alt: 100, max: 20, min: 10, lluvia: 10 } }), 2);
+  assert.equal(nochesAntes({ categoria: "running", guia: { alt: 3400, max: 20, min: 10, lluvia: 10 } }), 3);
+  assert.equal(nochesAntes({ categoria: "running" }), 1);
+  assert.equal(ventanaEstadia("2027-05-23", "2027-05-23", 3).checkin, "2027-05-20");
+});
+
+test("plan de entrenamiento: termina el día de la carrera, sube de a poco y afloja", async () => {
+  const { crearPlan, METAS, metasDe, NIVELES, planIcs } = await import("../src/lib/entrenamiento");
+  for (const [id, m] of Object.entries(METAS)) for (const [nivel] of NIVELES) for (const hoy of ["2027-01-01", "2027-06-01"]) {
+    const plan = crearPlan({ carrera: "2027-07-25", nombre: "Carrera", meta: id, nivel, hoy })!;
+    const ss = plan.semanas, fechas = ss.flatMap((s) => s.sesiones.map((x) => x.fecha));
+    assert.equal(fechas[fechas.length - 1], "2027-07-25");
+    assert.ok(ss[0].desde >= hoy, `${id} empieza antes de hoy`);
+    assert.deepEqual(fechas, [...new Set(fechas)].sort());
+    const suben = ss.filter((s) => s.tipo === "sube").map((s) => s.larga);
+    for (let i = 1; i < suben.length; i++) assert.ok(suben[i] - suben[i - 1] <= 4 && suben[i] >= suben[i - 1], `${id} ${nivel} salta ${suben[i - 1]}→${suben[i]}`);
+    assert.ok(Math.max(...suben) <= m.larga[nivel][1]);
+    if (hoy === "2027-01-01") assert.equal(Math.max(...suben), m.larga[nivel][1]);
+    if (ss.length > 2) assert.ok(ss[ss.length - 2].larga < Math.max(...suben));
+    assert.ok(!planIcs(plan, "x", "Carrera").includes("SUMMARY:Carrera"));
+  }
+  assert.equal(crearPlan({ carrera: "2027-01-05", nombre: "x", meta: "5k", nivel: "corro", hoy: "2027-01-01" }), null);
+  assert.deepEqual(metasDe("running", "Distancias: media maratón y 10K"), ["10k", "21k"]);
+  assert.deepEqual(metasDe("running", "Distancias: maratón y 5K"), ["5k", "42k"]);
+  assert.deepEqual(metasDe("hyrox"), []);
+});
+
+test("condiciones: altura y calor cuentan; bajo techo no hay clima", async () => {
+  const { condiciones } = await import("../src/lib/condiciones");
+  assert.equal(condiciones({ categoria: "running", guia: { alt: 3400, max: 18, min: 5, lluvia: 10 } })!.nivel, "Exigentes");
+  assert.equal(condiciones({ categoria: "running", guia: { alt: 10, max: 29, min: 24, lluvia: 10 } })!.porque, "Por calor");
+  assert.equal(condiciones({ categoria: "hyrox", guia: { alt: 10, max: 38, min: 24, lluvia: 300 } })!.nivel, "Favorables");
+});
