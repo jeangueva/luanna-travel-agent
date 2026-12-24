@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { novedades, type Motivo } from "./avisos";
 import { anotarBusquedas, anotarEnviados, anotarVistos, anotarVuelos, avisosConfirmados, borrarVuelosViejos, busquedasListas, limpiarAvisos, vuelosPorRevisar } from "./avisos-store";
-import { ventanaEstadia } from "./afiliados";
+import { nochesAntes, ventanaEstadia } from "./afiliados";
 import { bajo, describir, MAX_EN_CORREO, motivo, nuevasPara, type Filtro } from "./busquedas";
 import { SITE_URL } from "./config";
 import { escapeHtml, REMITENTE } from "./correo";
@@ -96,7 +96,7 @@ const RUTAS = 6, POR_VUELTA = 30;
 export async function precioLigero(e: Evento, origen: string): Promise<number | null> {
   const desde = ORIGENES.get(origen);
   if (!hayPrecios() || !desde || !e.aeropuerto || e.aeropuerto.codigo === origen) return null;
-  const v = ventanaEstadia(e.inicio, e.fin);
+  const v = ventanaEstadia(e.inicio, e.fin, nochesAntes(e));
   try { return (await buscarVuelos(origen, e.aeropuerto.codigo, v.checkin, v.checkout, e, desde.pais, true)).vuelos[0]?.usd ?? null; } catch { return null; }
 }
 

@@ -311,7 +311,7 @@ const NOMBRE_METRO: Record<string, string> = { SAO: "São Paulo", BUE: "Buenos A
 /** De aquí sale la mayoría: también se ofrecen los aeropuertos regionales. */
 const LATAM = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
 /** Están más cerca de la ciudad, pero casi todos los vuelos llegan al otro: Tocumen y Rionegro. */
-const SECUNDARIOS = new Set(["BLB", "EOH"]);
+const SECUNDARIOS = new Set(["BLB", "EOH", "PAC", "XSP", "WSI", "OGD", "TKF", "CCR"]);
 interface Aeropuerto extends Punto { codigo: string; nombre: string; ciudad: string; iso: string; grande: boolean }
 export async function aeropuertos(): Promise<Aeropuerto[]> {
   const csv = await bajar("https://davidmegginson.github.io/ourairports-data/airports.csv");
