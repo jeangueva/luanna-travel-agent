@@ -1125,5 +1125,9 @@
  "BG:Samokov": {
   "lat": 42.33779,
   "lng": 23.55927
+ },
+ "PE:Amazonas": {
+  "lat": -5,
+  "lng": -78
  }
 }

@@ -496,4 +496,8 @@
 "39.213,-106.938":{"slug":"ultra-trail-aspen-snowmass-by-utmb-2027","nombre":"Ultra Trail Aspen Snowmass by UTMB","categoria":"trail","inicio":"2027-08-27","fin":"2027-08-29","ciudad":"Snowmass CO","pais":"Estados Unidos","iso":"US","lat":39.213,"lng":-106.938,"precision":"sede","aeropuerto":{"codigo":"ASE","nombre":"Aspen","km":6},
 "fuente":"UTMB World Series","url":"https://aspensnowmass.utmb.world"},
 "42.33779,23.55927":{"slug":"l-etape-bulgaria-2027","nombre":"L'Étape Bulgaria","categoria":"ciclismo","inicio":"2027-08-01","fin":"2027-08-01","ciudad":"Samokov","pais":"Bulgaria","iso":"BG","lat":42.33779,"lng":23.55927,"precision":"ciudad","aeropuerto":{"codigo":"SOF","nombre":"Sofia","km":42},
-"fuente":"L'Étape","url":"https://bulgaria.letapeseries.com"}}
+"fuente":"L'Étape","url":"https://bulgaria.letapeseries.com"},
+"-5,-78":{"slug":"ultra-gocta-2027","nombre":"Ultra Gocta","categoria":"trail","inicio":"2027-10-16","fin":"2027-10-16","ciudad":"Amazonas","pais":"Perú","iso":"PE","lat":-5,"lng":-78,"precision":"ciudad","aeropuerto":{"codigo":"JAE","nombre":"Jaén","km":108},
+"fuente":"Finisher Data","url":"https://finisherdata.com/eventos/ultra_gocta_2027?id_event=895"},
+"29.68428,-95.40943":{"slug":"hyrox-houston-2027","nombre":"HYROX Houston","categoria":"hyrox","inicio":"2027-04-01","fin":"2027-04-04","ciudad":"Houston","pais":"Estados Unidos","iso":"US","lat":29.68428,"lng":-95.40943,"precision":"sede","aeropuerto":{"codigo":"HOU","nombre":"Houston","km":14},
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-houston-26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true}}
