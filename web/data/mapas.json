@@ -500,4 +500,6 @@
 "-5,-78":{"slug":"ultra-gocta-2027","nombre":"Ultra Gocta","categoria":"trail","inicio":"2027-10-16","fin":"2027-10-16","ciudad":"Amazonas","pais":"Perú","iso":"PE","lat":-5,"lng":-78,"precision":"ciudad","aeropuerto":{"codigo":"JAE","nombre":"Jaén","km":108},
 "fuente":"Finisher Data","url":"https://finisherdata.com/eventos/ultra_gocta_2027?id_event=895"},
 "29.68428,-95.40943":{"slug":"hyrox-houston-2027","nombre":"HYROX Houston","categoria":"hyrox","inicio":"2027-04-01","fin":"2027-04-04","ciudad":"Houston","pais":"Estados Unidos","iso":"US","lat":29.68428,"lng":-95.40943,"precision":"sede","aeropuerto":{"codigo":"HOU","nombre":"Houston","km":14},
-"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-houston-26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true}}
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-houston-26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true},
+"-36.89141,174.78232":{"slug":"hyrox-auckland-2027","nombre":"HYROX Auckland","categoria":"hyrox","inicio":"2027-02-04","fin":"2027-02-07","ciudad":"Auckland","pais":"Nueva Zelanda","iso":"NZ","lat":-36.89141,"lng":174.78232,"precision":"sede","aeropuerto":{"codigo":"AKL","nombre":"Auckland","km":13},
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-auckland/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true}}
