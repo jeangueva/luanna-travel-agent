@@ -9,9 +9,10 @@ import { Panel } from "./Panel";
 const ORIGEN_GUARDADO = "luanna-origen";
 
 /** Un botón que abre una ventana y pide el correo. Al enviar, los avisos quedan activos y la misma ventana lo dice. */
-function VentanaAviso({ boton, titulo, explicacion, hecho, cuerpo, alListo, className = "care-button care-button-secondary", children }: {
+export function VentanaAviso({ boton, titulo, explicacion, hecho, cuerpo, alListo, className = "care-button care-button-secondary", children, url = "/api/avisos", icono = <Bell size={18} aria-hidden="true" />, enviarTexto = "Avisarme", listo, tituloListo = "Avisos activados" }: {
   boton: string; titulo: string; explicacion: ReactNode; /** Qué pasa ahora, en el mensaje final. */ hecho?: string;
   cuerpo: () => object; alListo?: () => void; className?: string; children?: ReactNode;
+  url?: string; icono?: ReactNode; enviarTexto?: string; /** Reemplaza el mensaje final. */ listo?: (correo: string) => ReactNode; tituloListo?: string;
 }) {
   const [fase, setFase] = useState<"pedir" | "enviando" | "listo">("pedir");
   const [correo, setCorreo] = useState("");
@@ -26,19 +27,19 @@ function VentanaAviso({ boton, titulo, explicacion, hecho, cuerpo, alListo, clas
     if (!campo.current?.value.trim() || !campo.current.checkValidity()) { setError("Escribe tu correo completo."); campo.current?.focus(); return; }
     setFase("enviando"); setError("");
     try {
-      const r = await fetch("/api/avisos", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, ...cuerpo(), ficha: await ficha() }) });
+      const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo, ...cuerpo(), ficha: await ficha() }) });
       if (!r.ok) throw new Error(String((await r.json().catch(() => ({}))).error ?? ""));
       alListo?.(); setFase("listo");
-    } catch (e) { setError((e instanceof Error && !(e instanceof TypeError) && e.message) || "No pudimos guardar tu aviso. Inténtalo en un rato."); setFase("pedir"); }
+    } catch (e) { setError((e instanceof Error && !(e instanceof TypeError) && e.message) || "No pudimos guardarlo. Inténtalo en un rato."); setFase("pedir"); }
   }
 
   return (
-    <Panel titulo={fase === "listo" ? "Avisos activados" : titulo} className={className} boton={<><Bell size={18} aria-hidden="true" /> {boton}</>}>
+    <Panel titulo={fase === "listo" ? tituloListo : titulo} className={className} boton={<>{icono} {boton}</>}>
       {(cerrar) => fase === "listo" ? (
         <div className="care-aviso care-aviso-listo" ref={exito} tabIndex={-1} role="status">
           <span className="care-icon-box"><BellRing size={26} aria-hidden="true" /></span>
-          <p>Listo. Te escribiremos a <strong>{correo.trim()}</strong>{hecho ? ` ${hecho}` : ""}.</p>
-          <p className="care-helper">En cada correo puedes dejar de recibirlos.</p>
+          {listo ? listo(correo.trim()) : <><p>Listo. Te escribiremos a <strong>{correo.trim()}</strong>{hecho ? ` ${hecho}` : ""}.</p>
+          <p className="care-helper">En cada correo puedes dejar de recibirlos.</p></>}
           <button type="button" className="care-button" onClick={cerrar}>Entendido</button>
         </div>
       ) : (
@@ -49,7 +50,7 @@ function VentanaAviso({ boton, titulo, explicacion, hecho, cuerpo, alListo, clas
           </label>
           {children}
           {error && <p id="correo-error" className="care-error" role="alert">{error}</p>}
-          <button className="care-button" aria-disabled={fase === "enviando"}>{fase === "enviando" ? "Enviando…" : "Avisarme"}</button>
+          <button className="care-button" aria-disabled={fase === "enviando"}>{fase === "enviando" ? "Enviando…" : enviarTexto}</button>
         </form>
       )}
     </Panel>
@@ -77,4 +78,10 @@ export function AvisameNuevas({ filtro, resumen }: { filtro: { deportes: string[
       <CiudadSalida valor={origen} onCambio={setOrigen} error="" etiqueta="¿Desde dónde sales? (opcional)" />
     </VentanaAviso>
   );
+}
+
+/** Un correo al mes con las carreras de un país. */
+export function AvisameMes({ iso, pais }: { iso: string; pais: string }) {
+  return <VentanaAviso boton={`Carreras de ${pais} cada mes`} titulo={`${pais}, cada mes`} cuerpo={() => ({ mensual: iso })} hecho="la primera semana de cada mes"
+    explicacion={<p>Las competencias de {pais} que abrieron inscripción y las que vienen, de todos los deportes. Un correo al mes, solo si hay alguna.</p>} />;
 }

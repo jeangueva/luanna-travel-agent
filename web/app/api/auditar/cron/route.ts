@@ -2,7 +2,7 @@ import {
   listarHotelesActivosParaCron,
   marcarRevisionAuditoria,
 } from '@/lib/auditor-store'
-import { enviarNovedades, enviarNuevas, enviarVuelosQueBajaron } from '@/lib/avisos-correo'
+import { enviarMensual, enviarNovedades, enviarNuevas, enviarVuelosQueBajaron } from '@/lib/avisos-correo'
 import { enviarReporteAuditoria } from '@/lib/correo'
 import { iguales } from '@/lib/portal-auth'
 
@@ -25,7 +25,7 @@ export async function POST(req: Request) {
 
   // Los avisos de competencias van primero y aparte: si algo falla aquí, lo demás sigue, y al revés.
   let avisos = 0
-  for (const tarea of [enviarNovedades, enviarNuevas, enviarVuelosQueBajaron]) {
+  for (const tarea of [enviarNovedades, enviarNuevas, enviarVuelosQueBajaron, enviarMensual]) {
     try { avisos += await tarea() } catch (e) { console.warn('avisos:', tarea.name, e instanceof Error ? e.message : e) }
   }
 
