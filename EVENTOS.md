@@ -92,11 +92,12 @@ Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca 
 | Sitio | Lleva | No lleva |
 |---|---|---|
 | Portada y página de deporte | Calendario y, como mucho, una carrera con «Patrocinado» (solo sin filtros) | Tienda, socios, guías en portada |
-| Página de carrera | Hoteles, vuelos, clima, un botón «Prepara tu carrera» y hasta 3 parecidas | Tienda, socios, publicidad |
-| `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, cuenta regresiva | Nada en venta |
+| Página de carrera | Hoteles, vuelos, clima (pronóstico real en los últimos días), un botón «Prepara tu carrera» y hasta 3 parecidas | Tienda, socios, publicidad |
+| `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, imagen para historias | Nada en venta |
 | `/preparar/<carrera>` · Equipaje | Lista para marcar; un botón abre la tienda solo con lo que falta | Precios |
 | `/preparar/<carrera>` · Viaje | eSIM, seguro, traslado, bici, cerca de la sede y paseos | Tienda |
-| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» | Nada en venta |
+| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» (imagen para historias, calendario, compartir la lista). La medalla sale al decir «Sí, la corrí» y queda en Corridas | Nada en venta |
+| `/carreras`, por mes y por ciudad | Para quien llega de Google; se entra desde el pie | Portada, tienda, socios |
 | `/guias` | Qué llevar por deporte; se llega desde el pie y la página de deporte | Socios |
 | `/organizadores` | Agregar, insertar en su web, destacar | |
 | Correo del mes | Un patrocinador con «Publicidad» | Enlaces de Amazon |
@@ -110,3 +111,10 @@ Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca 
 ## Portada
 
 El menú, el título y el calendario van sobre un mismo paisaje (`.care-hero`, en la portada y en cada deporte). `src/components/care/Paisajes.tsx` tiene las seis paletas: Perú, México, Japón, Chile, Brasil e Italia. Cada una dura 16 s y se funde en 6 s, solo con opacidad en CSS. Para añadir una paleta hay que ajustar también los tiempos de `care-paisaje` en `care.css`. Con «reducir movimiento» se queda la de Perú. El detalle de cada competencia y las páginas por país usan el mismo fondo, fijo y con el color de su deporte (`<Paisajes deporte>`), el mismo de las tarjetas `.care-mini-cover`: si cambia uno, cambia el otro. Las demás páginas siguen usando `Escena`.
+
+## Imágenes, medalla, páginas por lugar y pronóstico
+
+- **Imagen para historias:** `/imagen/cuenta/<carrera>.png` (1080×1920). «Voy a correr en Panamá. Faltan 61 días», con el verbo y el color del deporte. Cambia cada día, así que dura una hora en caché.
+- **Medalla:** `/imagen/medalla/<carrera>.png`. Cinta con los colores del país (`src/lib/medalla.ts`; un país nuevo sin colores usa los de Luanna y una prueba avisa). No existe antes de la carrera, ni cuando el calendario la olvida a los 90 días; el dibujo en Corridas sí se queda.
+- **Por lugar y mes:** `/carreras/<ciudad>-<país>`, `/carreras/<mes>-<año>` y `/eventos/<deporte>/<mes>-<año>`. Van al sitemap solo con 2 carreras por ciudad o 3 por mes; con menos existen, pero sin indexar. Un mes pasado redirige.
+- **Pronóstico:** MET Norway (CC BY 4.0, uso comercial permitido con atribución), desde 8 días antes. Reemplaza el clima habitual, las condiciones y lo que toca llevar. Lo pide el servidor con el lugar de la carrera y dos decimales. Si falla o no cubre el día, queda el clima habitual. MET pide identificarse: `METEO_AGENTE` puede llevar el dominio (`luanna.app`); sin él se usa un nombre genérico, que podrían bloquear.

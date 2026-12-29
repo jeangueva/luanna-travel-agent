@@ -912,3 +912,17 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care:has(.care-hero) .care-header .care-pill:hover { background: var(--care-surface); }
 .care-hero + .care-row { margin-top: var(--care-12); }
 @media (max-width: 760px) { .care-hero { margin-top: calc(-72px - var(--care-6)); padding-inline: var(--care-3); } }
+
+/* Imagen para historias y medalla. */
+.care-historia { display: grid; gap: var(--care-3); justify-items: center; }
+.care-historia-vista { display: grid; place-items: center; height: min(46vh, 560px); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 20px; overflow: hidden; background: var(--care-soft); text-align: center; }
+.care-historia-vista img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.care-historia-vista p { padding: var(--care-4); color: var(--care-muted); }
+.care-historia .care-elegir { justify-content: center; }
+.care-historia .care-elegir button { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.care-medalla { flex: none; }
+.care-logro { flex-direction: column; justify-content: center; text-align: center; padding-top: 0; }
+.care-logro > div { flex-wrap: wrap; justify-content: center; }
+.care .care-medalla-fila { display: flex; flex: 1; align-items: center; gap: var(--care-3); min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: inherit; }
+.care-medalla-fila > span { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.4; }
+.care-indice:first-child { margin-top: 0; }
