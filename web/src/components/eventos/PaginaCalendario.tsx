@@ -1,4 +1,5 @@
 import { Titular } from "@/components/care/Escena";
+import { Paisajes } from "@/components/care/Paisajes";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { correoConfigurado } from "@/lib/correo";
 import { calendario, hoyISO, proximos } from "@/lib/eventos";
@@ -18,10 +19,8 @@ export async function PaginaCalendario({ titulo, bajada, deporte }: { titulo: st
     <div className="care">
       <CareHeader temporada />
       <main id="contenido" className="care-home">
-        <Titular>{titulo}</Titular>
-        {bajada && <p className="care-event-meta">{bajada}</p>}
         <ContarVisita accion="portada" />
-        <Calendario eventos={await resumir()} destacada={destacadaDe(await calendario(), hoyISO(), deporte)} deporteInicial={deporte} conAvisos={correoConfigurado()} />
+        <Calendario eventos={await resumir()} cabecera={<><Paisajes /><Titular>{titulo}</Titular>{bajada && <p className="care-event-meta">{bajada}</p>}</>} destacada={destacadaDe(await calendario(), hoyISO(), deporte)} deporteInicial={deporte} conAvisos={correoConfigurado()} />
         {deporte && <nav className="care-otros-paises" aria-label={`${ETIQUETA_CATEGORIA[deporte]} por país`}>
           <h2>{ETIQUETA_CATEGORIA[deporte]} por país</h2>
           <ul>{paisesDe(proximos(await calendario()), deporte).map((p) => <li key={p.slug}><a href={`/eventos/${deporte}/${p.slug}`}>{p.pais} <span>{p.n}</span></a></li>)}</ul>

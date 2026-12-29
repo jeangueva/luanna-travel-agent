@@ -1,7 +1,6 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { describir, type Filtro } from "@/lib/busquedas";
-import { Escena } from "@/components/care/Escena";
 import { Plus, Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
 import { contar } from "@/lib/clics";
@@ -25,7 +24,7 @@ const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 const cae = (e: EventoResumen, mes: string) => /^\d{4}-\d\d$/.test(mes) && e.inicio.slice(0, 7) <= mes && e.fin.slice(0, 7) >= mes;
 
 /** Buscador, mes, chips por deporte y lista. Los filtros viven en la URL para poder compartirlos. */
-export function Calendario({ eventos, destacada = null, deporteInicial = null, conAvisos = false }: { eventos: EventoResumen[]; destacada?: string | null; deporteInicial?: Categoria | null; conAvisos?: boolean }) {
+export function Calendario({ eventos, cabecera, destacada = null, deporteInicial = null, conAvisos = false }: { eventos: EventoResumen[]; /** Título: va sobre el mismo paisaje que el calendario. */ cabecera?: ReactNode; destacada?: string | null; deporteInicial?: Categoria | null; conAvisos?: boolean }) {
   const [deporte, setDeporte] = useState<Categoria | null>(deporteInicial);
   const [texto, setTexto] = useState("");
   const [paises, setPaises] = useState<string[]>([]);
@@ -102,7 +101,7 @@ export function Calendario({ eventos, destacada = null, deporteInicial = null, c
   const avisar = conAvisos && !texto && (deporte || paises.length > 0) && <AvisameNuevas filtro={filtro} resumen={describir(filtro)} />;
 
   return (<>
-    <Escena><h2 className="care-scene-title">Próximas competencias</h2><div className="care-calendar">
+    <div className="care-hero">{cabecera}<div className="care-glass"><h2 className="care-scene-title">Próximas competencias</h2><div className="care-calendar">
       <div className="care-filters">
         <label className="care-search">
           <span className="sr-only">Busca por competencia o ciudad</span>
@@ -150,7 +149,7 @@ export function Calendario({ eventos, destacada = null, deporteInicial = null, c
           {avisar}
         </div>
       )}
-    </div></Escena>
+    </div></div></div>
     {(sinFiltros || !lista.length) && filas.map(({ c, lista }) => <FilaDeporte key={c} deporte={c} eventos={lista} />)}
   </>);
 }
