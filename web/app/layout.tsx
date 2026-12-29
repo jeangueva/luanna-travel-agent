@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   },
   description:
     'Encuentra carreras, triatlones, travesías y HYROX, con hoteles cerca de la partida y vuelos a esa ciudad.',
+  icons: { icon: [{ url: '/favicon.ico', sizes: '16x16 32x32 48x48' }, { url: '/favicon.svg', type: 'image/svg+xml' }], apple: '/apple-touch-icon.png' },
 }
 
 export const viewport: Viewport = {

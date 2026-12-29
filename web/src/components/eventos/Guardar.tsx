@@ -16,7 +16,7 @@ export function Guardar({ slug }: { slug: string }) {
   return (
     <>
       <button type="button" className="care-button care-button-secondary" aria-pressed={guardada} onClick={cambiar}>{guardada ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />} {guardada ? "Guardada" : "Guardar"}</button>
-      <p className="care-guardada" role="status">{aviso === "ok" ? <>Está en <a href="/temporada">Mis carreras</a>.</> : aviso}</p>
+      <p className="care-guardada" role="status">{aviso === "ok" ? <>Está en <a href="/mis-carreras">Mis carreras</a>.</> : aviso}</p>
     </>
   );
 }

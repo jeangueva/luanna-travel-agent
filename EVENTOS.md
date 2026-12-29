@@ -51,7 +51,7 @@ Todo funciona sin cuenta. Cada correo lleva a `/avisos/<id>`, donde se cambia, p
 - **Competencias nuevas:** con un deporte o un país elegido, "Avísame de nuevas así" guarda la búsqueda (`calendario_busquedas`, una fila por correo y hasta 5 búsquedas). `calendario_vistos` anota cuándo apareció cada competencia. Sale un correo solo si hay algo nuevo, con 5 como máximo y 14 días entre uno y otro.
 - **Vuelo que baja:** `calendario_vuelos` guarda la ruta y el precio inicial. En cada vuelta se miran las 6 rutas con más tiempo sin revisar; se avisa si baja 10 % o más y no antes de 3 días del aviso anterior.
 - Los tres envíos corren en `/api/auditar/cron`, cada uno aparte. El tope de 80 altas al día es entre todos.
-- **Mi temporada** (`/temporada`) vive en el navegador. El enlace `?c=slug,slug` la lleva a otro equipo.
+- **Mis carreras** (`/mis-carreras`) vive en el navegador. El enlace `?c=slug,slug` la lleva a otro equipo.
 - **Antes de viajar:** `scripts/guia.ts` corre después del importador y agrega a cada competencia la altitud (Mapzen, por OpenTopoData) y el clima del mes (CHELSA V2.1, dominio público). Si una fuente falla, el calendario se guarda igual.
 
 Antes de publicar esta parte hay que aplicar `008_calendario_novedades.sql`: sin ella fallan también los avisos de siempre.
@@ -81,7 +81,7 @@ Antes de publicar esta parte hay que aplicar `009_calendario_propuestas.sql`.
 
 Tablas en `migrations/011_temporada_mensual_notas.sql`. **La migración va antes de publicar**: los avisos de siempre también dependen de ella. El tope diario (80 en total y 8 por buzón, `src/lib/envios.ts`) cuenta envíos en `calendario_envios` (migración 012), no altas: reenviar o borrar no lo esquiva. La vista `calendario_correos_hoy` ya no se usa.
 
-- **Mis carreras** (antes «Mi temporada»; la dirección sigue siendo `/temporada`; `src/lib/temporada.ts`, `/api/temporada`, `/api/temporada/sync`): vive en el navegador. Quien pide verla en otro equipo recibe un enlace `/temporada#k=…`; esa llave es el permiso. Al abrirlo se pregunta antes de unir, porque el enlace podría ser de otra persona. Se mandan sumas y restas, no la lista entera, para que dos equipos no se pisen. Si el correo ya tenía temporada, solo se reenvía su enlace (como mucho uno cada 10 minutos). Sin abrir el enlace en 7 días, se borra.
+- **Mis carreras** (antes «Mi temporada»; `/temporada` redirige a `/mis-carreras` por los enlaces ya enviados; `src/lib/temporada.ts`, `/api/temporada`, `/api/temporada/sync`): vive en el navegador. Quien pide verla en otro equipo recibe un enlace `/mis-carreras#k=…`; esa llave es el permiso. Al abrirlo se pregunta antes de unir, porque el enlace podría ser de otra persona. Se mandan sumas y restas, no la lista entera, para que dos equipos no se pisen. Si el correo ya tenía temporada, solo se reenvía su enlace (como mucho uno cada 10 minutos). Sin abrir el enlace en 7 días, se borra.
 - **Correo del mes** (`enviarMensual`): se activa desde la página de cada país (`/eventos/trail/peru`). Sale en la primera semana del mes, solo si hay carreras: primero las que abrieron inscripción en los últimos 31 días (`calendario_vistos.abierta`) y luego las de los próximos cuatro meses.
 - **Calificaciones** (`src/lib/notas.ts`, `/api/notas`, `/notas/[id]`): tres aspectos de 1 a 5. Cuentan solo si se confirman desde el correo, una por buzón y carrera; la nueva reemplaza a la anterior. Se juntan todas las ediciones (`serieDe`) y el promedio se muestra desde 3. No comprobamos que la persona la haya corrido.
 
@@ -96,7 +96,7 @@ Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca 
 | `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, cuenta regresiva | Nada en venta |
 | `/preparar/<carrera>` · Equipaje | Lista para marcar; un botón abre la tienda solo con lo que falta | Precios |
 | `/preparar/<carrera>` · Viaje | eSIM, seguro, traslado, bici, cerca de la sede y paseos | Tienda |
-| `/temporada` (Mis carreras) | Próximas, Corridas, Presupuesto, Comparar y «Más» | Nada en venta |
+| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» | Nada en venta |
 | `/guias` | Qué llevar por deporte; se llega desde el pie y la página de deporte | Socios |
 | `/organizadores` | Agregar, insertar en su web, destacar | |
 | Correo del mes | Un patrocinador con «Publicidad» | Enlaces de Amazon |

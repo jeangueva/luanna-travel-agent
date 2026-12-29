@@ -881,7 +881,7 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care-tarjeta-web > p, .care-tarjeta-web small { font-size: var(--care-text-sm); color: var(--care-muted); }
 .care-tarjeta-web small a { text-decoration: underline; }
 @media (max-width: 480px) { .care-preparar .care-big-tabs svg { display: none; } .care-preparar .care-big-tabs button { padding-inline: var(--care-2); } }
-@media (max-width: 400px) { .care-header-site a[href='/temporada'] svg { display: none; } }
+@media (max-width: 400px) { .care-header-site a[href='/mis-carreras'] svg { display: none; } }
 
 /* Portada: menú, título y calendario sobre un solo paisaje, de lado a lado. */
 .care:has(.care-hero) { overflow-x: clip; }
