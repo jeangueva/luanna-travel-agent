@@ -29,7 +29,7 @@ const HYROX: Paleta = { pais: "", cielo: ["#d9dde2", "#e3dfdd", "#e7dfdb", "#cdb
 const POR_DEPORTE: Partial<Record<Categoria, Paleta>> = { trail: TRAIL, natacion: AGUA, acuatlon: AGUA, ciclismo: BICI, acuabike: BICI, triatlon: TRI, duatlon: TRI, hyrox: HYROX };
 
 /**
- * El paisaje de fondo, de lado a lado. Con `deporte` es uno solo y no cambia (detalle de una competencia);
+ * El paisaje de fondo, de lado a lado. Con `deporte` es uno solo y no cambia (detalle de una competencia y páginas por país);
  * sin él pasa despacio por los colores de varios países (portada). Solo CSS (`.care-paisaje`).
  */
 export function Paisajes({ deporte }: { deporte?: Categoria }) {
