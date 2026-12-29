@@ -106,3 +106,7 @@ Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca 
 - **Corridas y equipaje** (`historial.ts`, `equipaje.ts`): solo en el navegador; no pasan a otros equipos.
 - **Presupuesto**: usa el precio típico de hotel y `/api/precio`. Dice qué vuelos faltan en vez de inventarlos.
 - **Tarjeta para otras webs** (`/insertar/<carrera>`): sin datos ni formularios, solo enlaces a Luanna.
+
+## Portada
+
+El menú, el título y el calendario van sobre un mismo paisaje (`.care-hero`, en la portada y en cada deporte). `src/components/care/Paisajes.tsx` tiene las seis paletas: Perú, México, Japón, Chile, Brasil e Italia. Cada una dura 16 s y se funde en 6 s, solo con opacidad en CSS. Para añadir una paleta hay que ajustar también los tiempos de `care-paisaje` en `care.css`. Con «reducir movimiento» se queda la de Perú. Las demás páginas siguen usando `Escena`.

@@ -882,3 +882,28 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care-tarjeta-web small a { text-decoration: underline; }
 @media (max-width: 480px) { .care-preparar .care-big-tabs svg { display: none; } .care-preparar .care-big-tabs button { padding-inline: var(--care-2); } }
 @media (max-width: 400px) { .care-header-site a[href='/temporada'] svg { display: none; } }
+
+/* Portada: menú, título y calendario sobre un solo paisaje, de lado a lado. */
+.care:has(.care-hero) { overflow-x: clip; }
+.care-hero { position: relative; isolation: isolate; margin: calc(-72px - var(--care-8)) calc(50% - 50vw) 0; padding: calc(72px + clamp(28px, 7vh, 72px)) max(var(--care-6), 50vw - var(--care-wide) / 2) clamp(72px, 14vh, 140px); }
+.care-hero > .care-glass { margin-top: clamp(28px, 6vh, 56px); animation: care-rise 0.9s var(--care-ease) 120ms both; background: rgba(250, 245, 238, 0.84); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.care-hero .care-event-meta { color: var(--care-text); }
+/* Acompaña al bajar por la lista. `clip` recorta sin romper el sticky. */
+.care-hero-fondo { position: absolute; inset: 0; z-index: -1; overflow: clip; border-radius: 0 0 var(--care-radius-scene) var(--care-radius-scene); }
+.care-hero-fondo > div { position: sticky; top: 0; height: 100vh; height: min(100lvh, 100%); overflow: hidden; }
+.care-paisaje { position: absolute; inset: 0; }
+.care-paisaje svg { position: absolute; left: 0; bottom: 0; width: 100%; height: min(560px, 64vh); }
+.care-paisaje > span { position: absolute; left: 68%; bottom: 26%; width: 620px; height: 620px; transform: translateX(-50%); border-radius: 50%; }
+/* 6 paisajes de 16 s, con 6 s de fundido. Cada uno aparece sobre el anterior; el último se va y deja ver el primero. */
+.care-paisaje + .care-paisaje { opacity: 0; animation: care-paisaje 96s linear calc(var(--n) * 16s) infinite; }
+.care-paisaje:last-child { animation-name: care-paisaje-fin; }
+@keyframes care-paisaje { 0% { opacity: 0; animation-timing-function: ease-in-out; } 6.25%, 22.917% { opacity: 1; } 22.918%, 100% { opacity: 0; } }
+@keyframes care-paisaje-fin { 0% { opacity: 0; animation-timing-function: ease-in-out; } 6.25% { opacity: 1; } 16.667% { opacity: 1; animation-timing-function: ease-in-out; } 22.917%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .care .care-paisaje + .care-paisaje { display: none; } }
+/* El menú flota sobre el paisaje: difumina lo que pasa debajo, sin franja de color. */
+.care:has(.care-hero) .care-header { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.care:has(.care-hero) .care-header::before { content: ''; position: absolute; inset: 0 0 -16px; z-index: -1; pointer-events: none; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask-image: linear-gradient(#000 60%, transparent); mask-image: linear-gradient(#000 60%, transparent); }
+.care:has(.care-hero) .care-header .care-pill { background: rgba(255, 252, 247, 0.86); box-shadow: 0 0 0 1px var(--care-line); }
+.care:has(.care-hero) .care-header .care-pill:hover { background: var(--care-surface); }
+.care-hero + .care-row { margin-top: var(--care-12); }
+@media (max-width: 760px) { .care-hero { margin-top: calc(-72px - var(--care-6)); padding-inline: var(--care-3); } }
