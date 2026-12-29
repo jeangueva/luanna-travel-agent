@@ -1,5 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { buzon } from "./avisos";
+import { huella, POR_BUZON, POR_DIA } from "./envios";
 import type { Estrellas, Resumen } from "./notas";
 import { MAX_TEMPORADA } from "./temporada";
 
@@ -9,7 +10,8 @@ function database() {
   if (!url) throw new Error("DATABASE_URL no configurada");
   return neon(url);
 }
-const POR_CORREO = 5, POR_DIA = 80;
+/** Países por persona en el correo del mes. */
+const POR_CORREO = 5;
 type Alta = { id: string } | "ya" | "tope";
 const leer = (f: unknown): Alta => { const { lleno, id } = f as { lleno: boolean; id: string | null }; return id ? { id } : lleno ? "tope" : "ya"; };
 const LECTURA = { isolationLevel: "ReadCommitted" } as const;
@@ -17,15 +19,17 @@ const LECTURA = { isolationLevel: "ReadCommitted" } as const;
 // ── Mi temporada ──
 /** Crea la temporada o vuelve a dar su enlace. Si ya existía no se toca: solo quien tiene el enlace puede cambiarla. */
 export async function pedirTemporada(correo: string, slugs: string[]): Promise<Alta> {
-  const sql = database(), b = buzon(correo), lista = JSON.stringify(slugs);
+  const sql = database(), b = buzon(correo), h = huella(correo), lista = JSON.stringify(slugs);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
-        OR (SELECT count(*) FROM calendario_temporadas WHERE buzon = ${b} AND enviado > now() - interval '1 day' AND correo <> ${correo}) >= ${POR_CORREO} AS lleno
+      SELECT (SELECT count(*) FROM calendario_envios WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+        OR (SELECT count(*) FROM calendario_envios WHERE buzon = ${h} AND enviado > now() - interval '1 day') >= ${POR_BUZON} AS lleno
     ), fila AS (
       INSERT INTO calendario_temporadas (correo, buzon, slugs) SELECT ${correo}, ${b}, ${lista}::jsonb FROM tope WHERE NOT lleno
       ON CONFLICT (correo) DO UPDATE SET enviado = now() WHERE calendario_temporadas.enviado < now() - interval '10 minutes'
       RETURNING id
+    ), envio AS (
+      INSERT INTO calendario_envios (buzon) SELECT ${h} FROM fila
     )
     SELECT lleno, (SELECT id FROM fila) AS id FROM tope`], LECTURA);
   return leer(filas[0]);
@@ -47,14 +51,17 @@ export async function sincronizar(id: string, mas: string[], menos: string[]): P
 
 // ── Correo del mes ──
 export async function apuntarMensual(correo: string, iso: string, mes: string): Promise<Alta> {
-  const sql = database(), b = buzon(correo);
+  const sql = database(), b = buzon(correo), h = huella(correo);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
+      SELECT (SELECT count(*) FROM calendario_envios WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+        OR (SELECT count(*) FROM calendario_envios WHERE buzon = ${h} AND enviado > now() - interval '1 day') >= ${POR_BUZON}
         OR (SELECT count(*) FROM calendario_mensual WHERE buzon = ${b}) >= ${POR_CORREO} AS lleno
     ), fila AS (
       INSERT INTO calendario_mensual (correo, buzon, iso, mes) SELECT ${correo}, ${b}, ${iso}, ${mes} FROM tope WHERE NOT lleno
       ON CONFLICT (correo, iso) DO NOTHING RETURNING id
+    ), envio AS (
+      INSERT INTO calendario_envios (buzon) SELECT ${h} FROM fila
     )
     SELECT lleno, (SELECT id FROM fila) AS id FROM tope`], LECTURA);
   return leer(filas[0]);
@@ -76,14 +83,16 @@ export async function anotarAbiertas(slugs: string[]): Promise<Map<string, numbe
 
 // ── Calificaciones ──
 export async function guardarNota(correo: string, serie: string, slug: string, e: Estrellas): Promise<Alta> {
-  const sql = database(), b = buzon(correo);
+  const sql = database(), b = buzon(correo), h = huella(correo);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
-        OR (SELECT count(*) FROM calendario_notas WHERE buzon = ${b} AND creado > now() - interval '1 day') >= ${POR_CORREO} AS lleno
+      SELECT (SELECT count(*) FROM calendario_envios WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+        OR (SELECT count(*) FROM calendario_envios WHERE buzon = ${h} AND enviado > now() - interval '1 day') >= ${POR_BUZON} AS lleno
     ), fila AS (
       INSERT INTO calendario_notas (serie, slug, correo, buzon, organizacion, recorrido, hidratacion)
       SELECT ${serie}, ${slug}, ${correo}, ${b}, ${e.organizacion}, ${e.recorrido}, ${e.hidratacion} FROM tope WHERE NOT lleno RETURNING id
+    ), envio AS (
+      INSERT INTO calendario_envios (buzon) SELECT ${h} FROM fila
     )
     SELECT lleno, (SELECT id FROM fila) AS id FROM tope`], LECTURA);
   return leer(filas[0]);
@@ -108,11 +117,12 @@ export async function resumenNotas(serie: string): Promise<Resumen | null> {
   return r.n ? { ...r, general: (r.organizacion + r.recorrido + r.hidratacion) / 3 } : null;
 }
 
-/** Lo que nadie confirmó en una semana no se guarda. */
+/** Lo que nadie confirmó en una semana no se guarda, ni el registro de envíos más de 2 días. */
 export async function limpiarSinConfirmar(): Promise<void> {
   const sql = database();
   await Promise.all([
     sql`DELETE FROM calendario_temporadas WHERE abierta IS NULL AND enviado < now() - interval '7 days'`,
     sql`DELETE FROM calendario_notas WHERE confirmada IS NULL AND creado < now() - interval '7 days'`,
+    sql`DELETE FROM calendario_envios WHERE enviado < now() - interval '2 days'`,
   ]);
 }
