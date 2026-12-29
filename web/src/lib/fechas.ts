@@ -53,3 +53,6 @@ export function rangoFechas(inicio: string, fin: string): string {
   const mes = a.getMonth() === b.getMonth() ? "" : ` ${MESES[a.getMonth()].slice(0, 3)}`;
   return `${a.getDate()}${mes} – ${fechaCorta(fin)}`;
 }
+
+/** Hoy en UTC. Está aquí para que lo use el navegador sin cargar el calendario. */
+export const hoyISO = () => new Date().toISOString().slice(0, 10);

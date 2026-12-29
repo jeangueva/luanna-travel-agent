@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Car, X } from "lucide-react";
 import { codigoDe, entender } from "@/lib/aeropuertos";
 import { CiudadSalida, cargarAeropuertos } from "./CiudadSalida";
+import { distanciaKm } from "@/lib/parecidas";
 import { Panel } from "./Panel";
 
 const ORIGEN_GUARDADO = "luanna-origen";
@@ -14,11 +15,7 @@ let posiciones: Promise<Record<string, [number, number]>> | null = null;
 export const cargarPosiciones = (): Promise<Record<string, [number, number]>> => (posiciones ??= fetch("/aeropuertos-pos.json").then((r) => (r.ok ? r.json() : {})).catch(() => { posiciones = null; return {}; }));
 
 /** Distancia en línea recta, en km. */
-export function km(a: [number, number], b: [number, number]): number {
-  const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
-  return 6371 * 2 * Math.asin(Math.sqrt(h));
-}
+export const km = (a: [number, number], b: [number, number]) => distanciaKm({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] });
 
 export async function cercaDe(texto: string): Promise<Cerca | null> {
   const codigo = codigoDe(texto) || entender(await cargarAeropuertos(), texto), pos = codigo ? (await cargarPosiciones())[codigo] : undefined;

@@ -23,7 +23,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <div className="care">
       <CareHeader volver />
       <main id="contenido" className="care-event-page">
-        <Titular>{!aviso ? "No tienes avisos aquí" : aviso.tipo === "busqueda" ? (aviso.pausada ? "Avisos en pausa" : "Lo que sigues") : aviso.tipo === "temporada" ? "Mi temporada" : aviso.tipo === "mensual" ? `Cada mes: ${nombrePais(aviso.iso)}` : "Avisos activados"}</Titular>
+        <Titular>{!aviso ? "No tienes avisos aquí" : aviso.tipo === "busqueda" ? (aviso.pausada ? "Avisos en pausa" : "Lo que sigues") : aviso.tipo === "temporada" ? "Mis carreras" : aviso.tipo === "mensual" ? `Cada mes: ${nombrePais(aviso.iso)}` : "Avisos activados"}</Titular>
         {e && <p className="care-event-meta">{e.nombre} · {rangoFechas(e.inicio, e.fin)} · {e.ciudad}</p>}
         <Escena><div className="care-flight care-aviso-estado">
           {!aviso && <><p>No te enviaremos más correos. Puedes activar avisos desde cualquier competencia.</p><a className="care-button" href="/">Ver competencias</a></>}

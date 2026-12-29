@@ -81,6 +81,28 @@ Antes de publicar esta parte hay que aplicar `009_calendario_propuestas.sql`.
 
 Tablas en `migrations/011_temporada_mensual_notas.sql`. **La migración va antes de publicar**: los avisos de siempre también dependen de ella. El tope diario (80 en total y 8 por buzón, `src/lib/envios.ts`) cuenta envíos en `calendario_envios` (migración 012), no altas: reenviar o borrar no lo esquiva. La vista `calendario_correos_hoy` ya no se usa.
 
-- **Mi temporada** (`src/lib/temporada.ts`, `/api/temporada`, `/api/temporada/sync`): vive en el navegador. Quien pide verla en otro equipo recibe un enlace `/temporada#k=…`; esa llave es el permiso. Al abrirlo se pregunta antes de unir, porque el enlace podría ser de otra persona. Se mandan sumas y restas, no la lista entera, para que dos equipos no se pisen. Si el correo ya tenía temporada, solo se reenvía su enlace (como mucho uno cada 10 minutos). Sin abrir el enlace en 7 días, se borra.
+- **Mis carreras** (antes «Mi temporada»; la dirección sigue siendo `/temporada`; `src/lib/temporada.ts`, `/api/temporada`, `/api/temporada/sync`): vive en el navegador. Quien pide verla en otro equipo recibe un enlace `/temporada#k=…`; esa llave es el permiso. Al abrirlo se pregunta antes de unir, porque el enlace podría ser de otra persona. Se mandan sumas y restas, no la lista entera, para que dos equipos no se pisen. Si el correo ya tenía temporada, solo se reenvía su enlace (como mucho uno cada 10 minutos). Sin abrir el enlace en 7 días, se borra.
 - **Correo del mes** (`enviarMensual`): se activa desde la página de cada país (`/eventos/trail/peru`). Sale en la primera semana del mes, solo si hay carreras: primero las que abrieron inscripción en los últimos 31 días (`calendario_vistos.abierta`) y luego las de los próximos cuatro meses.
 - **Calificaciones** (`src/lib/notas.ts`, `/api/notas`, `/notas/[id]`): tres aspectos de 1 a 5. Cuentan solo si se confirman desde el correo, una por buzón y carrera; la nueva reemplaza a la anterior. Se juntan todas las ediciones (`serieDe`) y el promedio se muestra desde 3. No comprobamos que la persona la haya corrido.
+
+## Dónde va cada cosa
+
+Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca hay dos cosas comerciales a la vez.
+
+| Sitio | Lleva | No lleva |
+|---|---|---|
+| Portada y página de deporte | Calendario y, como mucho, una carrera con «Patrocinado» (solo sin filtros) | Tienda, socios, guías en portada |
+| Página de carrera | Hoteles, vuelos, clima, un botón «Prepara tu carrera» y hasta 3 parecidas | Tienda, socios, publicidad |
+| `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, cuenta regresiva | Nada en venta |
+| `/preparar/<carrera>` · Equipaje | Lista para marcar; un botón abre la tienda solo con lo que falta | Precios |
+| `/preparar/<carrera>` · Viaje | eSIM, seguro, traslado, bici, cerca de la sede y paseos | Tienda |
+| `/temporada` (Mis carreras) | Próximas, Corridas, Presupuesto, Comparar y «Más» | Nada en venta |
+| `/guias` | Qué llevar por deporte; se llega desde el pie y la página de deporte | Socios |
+| `/organizadores` | Agregar, insertar en su web, destacar | |
+| Correo del mes | Un patrocinador con «Publicidad» | Enlaces de Amazon |
+
+- **Socios y tienda** (`src/lib/socios.ts`): salen de las variables `NEXT_PUBLIC_ENLACE_*` y `NEXT_PUBLIC_AMAZON_TAG_*`. Sin variable, esa fila no aparece. Se fijan al compilar: hay que publicar de nuevo para que cambien.
+- **Destacadas y patrocinadores** (`src/lib/patrocinios.ts`): dos listas a mano, con fechas. Si coinciden varias destacadas, rotan por día.
+- **Corridas y equipaje** (`historial.ts`, `equipaje.ts`): solo en el navegador; no pasan a otros equipos.
+- **Presupuesto**: usa el precio típico de hotel y `/api/precio`. Dice qué vuelos faltan en vez de inventarlos.
+- **Tarjeta para otras webs** (`/insertar/<carrera>`): sin datos ni formularios, solo enlaces a Luanna.

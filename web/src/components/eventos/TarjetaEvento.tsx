@@ -3,7 +3,7 @@ import { ETIQUETA_CATEGORIA, type Evento } from "@/lib/eventos-types";
 import { rangoFechas } from "@/lib/fechas";
 import { IconoDeporte } from "./IconoDeporte";
 
-export type EventoResumen = Pick<Evento, "slug" | "nombre" | "categoria" | "inicio" | "fin" | "ciudad" | "pais" | "iso"> & Partial<Pick<Evento, "lat" | "lng">>;
+export type EventoResumen = Pick<Evento, "slug" | "nombre" | "categoria" | "inicio" | "fin" | "ciudad" | "pais" | "iso"> & Partial<Pick<Evento, "lat" | "lng" | "guia" | "aeropuerto">>;
 
 export function TarjetaEvento({ evento: e, nota }: { evento: EventoResumen; nota?: string }) {
   return (

@@ -54,8 +54,9 @@ export function Panel({ titulo, className, marcado, boton, children, pie }: {
         <dialog
           ref={ref} className="care-sheet" aria-labelledby={id} data-saliendo={saliendo || undefined} data-arrastrando={bajada > 0 || undefined}
           style={{ "--bajada": `${bajada}px` } as CSSProperties}
-          onClose={() => { setAbierto(false); setSaliendo(false); setBajada(0); }}
-          onCancel={(e) => { e.preventDefault(); cerrar(); }} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}
+          // React sube estos avisos: sin mirar quién avisa, cerrar un panel interior cerraría también este.
+          onClose={(e) => { if (e.target !== e.currentTarget) return; setAbierto(false); setSaliendo(false); setBajada(0); }}
+          onCancel={(e) => { if (e.target !== e.currentTarget) return; e.preventDefault(); cerrar(); }} onClick={(e) => { if (e.target === e.currentTarget) cerrar(); }}
         >
           <div className="care-sheet-box">
             <div

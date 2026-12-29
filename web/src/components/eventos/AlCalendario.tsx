@@ -24,12 +24,12 @@ export function AlCalendario({ evento: e }: { evento: ParaCalendario }) {
   );
 }
 
-/** Mi temporada como calendario suscrito: si una fecha cambia, el calendario se actualiza solo. */
+/** Mis carreras como calendario suscrito: si una fecha cambia, el calendario se actualiza solo. */
 export function SuscribirTemporada({ slugs }: { slugs: string[] }) {
   const ruta = `${SITE_URL.replace(/^https?:\/\//, "")}/api/calendario?tipo=temporada&c=${slugs.join(",")}`;
   const webcal = `webcal://${ruta}`;
   return (
-    <Panel titulo="Tu temporada en el calendario" className="care-button care-button-secondary" boton={<><CalendarPlus size={18} aria-hidden="true" /> Al calendario</>}>
+    <Panel titulo="Tus carreras en el calendario" className="care-button care-button-secondary" boton={<><CalendarPlus size={18} aria-hidden="true" /> Al calendario</>}>
       {(cerrar) => (
         <div className="care-opciones-cal">
           <p>Si una fecha cambia, tu calendario se actualiza solo. Si guardas otra carrera, suscríbete de nuevo.</p>

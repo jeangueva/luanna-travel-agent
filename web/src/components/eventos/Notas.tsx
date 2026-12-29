@@ -19,14 +19,16 @@ export function Notas({ slug, nombre, paso, resumen, conCorreo }: { slug: string
   const [v, setV] = useState<Record<Aspecto, number>>({ organizacion: 0, recorrido: 0, hidratacion: 0 });
   const hay = resumen && resumen.n >= MINIMO;
   if (!hay && !conCorreo) return null;
+  // Antes de la carrera, y sin promedio que mostrar, basta una línea: aquí se viene a decidir el viaje.
+  const linea = !hay && !paso;
   return (
-    <section className="care-notas" aria-labelledby="notas">
-      <h2 id="notas">{hay ? "Lo que dicen quienes la corrieron" : paso ? "¿La corriste?" : "¿Ya la corriste otro año?"}</h2>
+    <section className="care-notas" data-linea={linea || undefined} aria-labelledby="notas">
+      <h2 id="notas">{hay ? "Lo que dicen quienes la corrieron" : paso ? "¿La corriste?" : "¿Ya la corriste?"}</h2>
       {hay ? <>
         <p className="care-notas-general"><Star size={22} aria-hidden="true" /><strong>{uno(resumen.general)}</strong> de 5 · {resumen.n} calificaciones</p>
         <dl>{ASPECTOS.map(([k, t]) => <div key={k}><dt>{t}</dt><dd>{uno(resumen[k])}</dd></div>)}</dl>
-      </> : <p>Tu calificación ayuda a otros a elegir. El promedio aparece desde {MINIMO} calificaciones.</p>}
-      {conCorreo && <VentanaAviso url="/api/notas" boton="Calificar" icono={<Star size={18} aria-hidden="true" />} titulo="Califica la carrera" tituloListo="Falta un paso" enviarTexto="Enviar" cuerpo={() => ({ slug, ...validarEstrellas(v) })}
+      </> : !linea && <p>Tu calificación ayuda a otros a elegir. El promedio aparece desde {MINIMO} calificaciones.</p>}
+      {conCorreo && <VentanaAviso url="/api/notas" boton={linea ? "Califícala" : "Calificar"} className={linea ? "care-link" : undefined} icono={!linea && <Star size={18} aria-hidden="true" />} titulo="Califica la carrera" tituloListo="Falta un paso" enviarTexto="Enviar" cuerpo={() => ({ slug, ...validarEstrellas(v) })}
         explicacion={<><p>{nombre}</p>{ASPECTOS.map(([k, t]) => <Estrellas key={k} nombre={k} titulo={t} valor={v[k]} onCambio={(n) => setV((x) => ({ ...x, [k]: n }))} />)}<p className="care-helper">Te enviamos un correo para confirmarla. Así cada persona cuenta una vez. Tu correo no se muestra.</p></>}
         listo={(correo) => <><p>Abre el correo que enviamos a <strong>{correo}</strong> y publica tu calificación.</p><p className="care-helper">Puede tardar unos minutos. Si no lo ves, mira en no deseados.</p></>} />}
     </section>

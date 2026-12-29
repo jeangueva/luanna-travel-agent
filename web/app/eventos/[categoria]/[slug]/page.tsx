@@ -10,6 +10,7 @@ import { GuiaCarrera } from "@/components/eventos/GuiaCarrera";
 import { Guardar } from "@/components/eventos/Guardar";
 import { Notas } from "@/components/eventos/Notas";
 import { PaginaPais } from "@/components/eventos/PaginaPais";
+import { Parecidas } from "@/components/eventos/Parecidas";
 import { PlanViaje } from "@/components/eventos/PlanViaje";
 import { SITE_URL } from "@/lib/config";
 import { resumenNotas } from "@/lib/cuenta-store";
@@ -18,6 +19,7 @@ import { calendario, hoyISO, obtenerEvento, proximos } from "@/lib/eventos";
 import { ETIQUETA_CATEGORIA, esCategoria } from "@/lib/eventos-types";
 import { anios, carrerasEn, paisesDe } from "@/lib/por-pais";
 import { serieDe } from "@/lib/notas";
+import { parecidas } from "@/lib/parecidas";
 import { rangoFechas } from "@/lib/fechas";
 import { hayPrecios } from "@/lib/precios";
 
@@ -80,6 +82,7 @@ export default async function Page(props: Props) {
         {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} conAvisos={e.inicio > hoy && correoConfigurado()} /></Escena>}
         {!paso && <GuiaCarrera evento={e} />}
         <Notas slug={e.slug} nombre={e.nombre} paso={paso} resumen={notas} conCorreo={correoConfigurado()} />
+        <Parecidas lista={parecidas(e, await calendario(), hoy)} />
       </main>
       <CareFooter />
     </div>

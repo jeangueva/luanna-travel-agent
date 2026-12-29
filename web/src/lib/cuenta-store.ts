@@ -16,7 +16,7 @@ type Alta = { id: string } | "ya" | "tope";
 const leer = (f: unknown): Alta => { const { lleno, id } = f as { lleno: boolean; id: string | null }; return id ? { id } : lleno ? "tope" : "ya"; };
 const LECTURA = { isolationLevel: "ReadCommitted" } as const;
 
-// ── Mi temporada ──
+// ── Mis carreras ──
 /** Crea la temporada o vuelve a dar su enlace. Si ya existía no se toca: solo quien tiene el enlace puede cambiarla. */
 export async function pedirTemporada(correo: string, slugs: string[]): Promise<Alta> {
   const sql = database(), b = buzon(correo), h = huella(correo), lista = JSON.stringify(slugs);

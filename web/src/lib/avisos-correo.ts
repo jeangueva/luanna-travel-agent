@@ -10,6 +10,7 @@ import { calendario, hoyISO } from "./eventos";
 import type { Evento } from "./eventos-types";
 import { nombreMes, rangoFechas, sumarDias } from "./fechas";
 import { ORIGENES } from "./origenes";
+import { patrocinadorDe, type Patrocinador } from "./patrocinios";
 import { nombrePais } from "./propuestas";
 import { buscarVuelos, hayPrecios } from "./precios";
 
@@ -63,7 +64,7 @@ export function correoVuelo(correo: string, id: string, e: Evento, ciudad: strin
 
 /** Sin el botón "Cancelar suscripción" del correo: borraría la lista sin preguntar. El enlace va después de # para que no quede en registros ni se pase a otros sitios. */
 export function correoTemporada(correo: string, id: string): Correo {
-  return { ...armar(correo, id, "Tu enlace a Mi temporada", ["Mi temporada, en todos tus equipos", "Abre este enlace en cada celular o computadora donde quieras verla y toca «Unir este equipo». Lo que guardes en uno aparece en los demás.", "No lo reenvíes: quien lo tenga puede ver y cambiar tu lista."], ["Abrir Mi temporada", `${SITE_URL}/temporada#k=${id}`], "¿No lo pediste?", [], "Borrar mi temporada de Luanna"), headers: undefined };
+  return { ...armar(correo, id, "Tu enlace a Mis carreras", ["Mis carreras, en todos tus equipos", "Abre este enlace en cada celular o computadora donde quieras verla y toca «Unir este equipo». Lo que guardes en uno aparece en los demás.", "No lo reenvíes: quien lo tenga puede ver y cambiar tu lista."], ["Abrir Mis carreras", `${SITE_URL}/temporada#k=${id}`], "¿No lo pediste?", [], "Borrar mis carreras de Luanna"), headers: undefined };
 }
 export function correoMensualActivado(correo: string, id: string, iso: string): Correo {
   return armar(correo, id, `Cada mes, las carreras de ${nombrePais(iso)}`, ["Listo", `La primera semana de cada mes te enviamos las competencias de ${nombrePais(iso)}: las que abrieron inscripción y las que vienen. Si no hay ninguna, no te escribimos.`], ["Ver competencias", SITE_URL], "¿No lo pediste?");
@@ -80,13 +81,13 @@ export function delMes(iso: string, eventos: Evento[], abiertas: Map<string, num
   return { recien, vienen: mias.filter((e) => !recien.includes(e) && e.inicio <= sumarDias(hoy, 120)) };
 }
 const POR_LISTA = 8;
-export function correoMensual(correo: string, id: string, iso: string, mes: string, { recien, vienen }: DelMes): Correo {
+export function correoMensual(correo: string, id: string, iso: string, mes: string, { recien, vienen }: DelMes, marca: Patrocinador | null = patrocinadorDe(mes, iso)): Correo {
   const n = recien.length, lista = [...recien, ...vienen].slice(0, POR_LISTA), total = n + vienen.length;
   const nombre = nombreMes(mes).split(" ")[0].toLowerCase();
   return armar(correo, id, n ? `${n === 1 ? "Abrió inscripción 1 carrera" : `Abrieron inscripción ${n} carreras`} en ${nombrePais(iso)}` : `Las próximas carreras en ${nombrePais(iso)}`,
     [`${nombrePais(iso)}, ${nombre}`, n ? "Primero, las que abrieron inscripción hace poco." : "Estas son las que vienen en los próximos meses.", ...(total > lista.length ? [`Hay ${total - lista.length} más en el calendario.`] : [])],
     ["Ver el calendario", `${SITE_URL}/?${new URLSearchParams({ pais: nombrePais(iso) })}`], "Recibes este correo una vez al mes.",
-    lista.map((e) => ({ titulo: e.nombre, sub: `${rangoFechas(e.inicio, e.fin)} · ${e.ciudad}. ${recien.includes(e) ? "Inscripción recién abierta." : e.abierta ? "Inscripción abierta." : "Inscripción por confirmar."}`, url: pagina(e) })));
+    [...lista.map((e) => ({ titulo: e.nombre, sub: `${rangoFechas(e.inicio, e.fin)} · ${e.ciudad}. ${recien.includes(e) ? "Inscripción recién abierta." : e.abierta ? "Inscripción abierta." : "Inscripción por confirmar."}`, url: pagina(e) })), ...(marca ? [{ titulo: marca.nombre, sub: `Publicidad. ${marca.texto}`, url: marca.url }] : [])]);
 }
 
 /** Hasta 100 correos en una sola llamada. La clave evita repetirlos si se reintenta. */
