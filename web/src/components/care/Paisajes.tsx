@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
+import type { Categoria } from "@/lib/eventos-types";
 
-type Paleta = { pais: string; /** De arriba abajo. Arriba siempre claro: ahí se lee el título. */ cielo: [string, string, string, string]; sol: string; /** Del cerro más lejano al más cercano: [cresta, base]. */ cerros: [string, string][] };
+type Paleta = { /** Solo para orientarse aquí. */ pais: string; /** De arriba abajo. Arriba siempre claro: ahí se lee el título. */ cielo: [string, string, string, string]; sol: string; /** Del cerro más lejano al más cercano: [cresta, base]. */ cerros: [string, string][] };
 
 /** Cada una sigue de cerca al color de la anterior, para que el cambio apenas se note. La última vuelve a la primera. */
 export const PALETAS: Paleta[] = [
@@ -19,14 +20,26 @@ const CERROS = [
   "M0 500c180-60 330-40 500-10s330 20 500-20 300-30 440 0v90H0Z",
 ];
 
-/** El fondo de la portada: el mismo paisaje, que pasa despacio por los colores de varios países. Solo CSS (`.care-paisaje`). */
-export function Paisajes() {
+/** El color de cada competencia: el de su deporte, el mismo de las tarjetas de la portada (`.care-mini-cover` en care.css). */
+const TRAIL: Paleta = { pais: "", cielo: ["#d3e0dc", "#e4e4d3", "#efe7cf", "#dcd5ae"], sol: "255, 248, 222", cerros: [["#c5c8a6", "#d9dac0"], ["#a9ab86", "#c0c2a0"], ["#737b59", "#8e9571"], ["#3d442e", "#282d1e"]] };
+const AGUA: Paleta = { pais: "", cielo: ["#cfe2ee", "#dde8ee", "#e6eef2", "#c4dce8"], sol: "255, 252, 240", cerros: [["#b5d0df", "#cfe1ea"], ["#8fb4c9", "#aecbda"], ["#4f7f9b", "#7099b0"], ["#1f3f54", "#152c3b"]] };
+const BICI: Paleta = { pais: "", cielo: ["#d5e2ea", "#ebe6d8", "#f7e6c4", "#f0cf90"], sol: "255, 243, 208", cerros: [["#e9cf98", "#f1dfb8"], ["#e0b667", "#eccb8d"], ["#b07d35", "#c79a55"], ["#5a3b12", "#3d280c"]] };
+const TRI: Paleta = { pais: "", cielo: ["#d9dfea", "#ecdfdd", "#f6ddd2", "#eeb9a6"], sol: "255, 236, 222", cerros: [["#e6b5a4", "#f0cfc2"], ["#d68d76", "#e4aa97"], ["#a85547", "#c17465"], ["#572821", "#3b1a15"]] };
+const HYROX: Paleta = { pais: "", cielo: ["#d9dde2", "#e3dfdd", "#e7dfdb", "#cdbeb7"], sol: "255, 249, 243", cerros: [["#c9b9b1", "#dacdc7"], ["#a68f86", "#bfaca4"], ["#6d544b", "#8a7067"], ["#3a2821", "#271a15"]] };
+const POR_DEPORTE: Partial<Record<Categoria, Paleta>> = { trail: TRAIL, natacion: AGUA, acuatlon: AGUA, ciclismo: BICI, acuabike: BICI, triatlon: TRI, duatlon: TRI, hyrox: HYROX };
+
+/**
+ * El paisaje de fondo, de lado a lado. Con `deporte` es uno solo y no cambia (detalle de una competencia);
+ * sin él pasa despacio por los colores de varios países (portada). Solo CSS (`.care-paisaje`).
+ */
+export function Paisajes({ deporte }: { deporte?: Categoria }) {
+  const paletas = deporte ? [POR_DEPORTE[deporte] ?? PALETAS[0]] : PALETAS;
   return (
     <div className="care-hero-fondo" aria-hidden="true"><div>
-      {PALETAS.map((p, i) => (
-        <div key={p.pais} className="care-paisaje" style={{ "--n": i, background: `linear-gradient(180deg, ${p.cielo[0]} 0%, ${p.cielo[1]} 30%, ${p.cielo[2]} 62%, ${p.cielo[3]} 100%)` } as CSSProperties}>
+      {paletas.map((p, i) => (
+        <div key={i} className="care-paisaje" style={{ "--n": i, background: `linear-gradient(180deg, ${p.cielo[0]} 0%, ${p.cielo[1]} 30%, ${p.cielo[2]} 62%, ${p.cielo[3]} 100%)` } as CSSProperties}>
           <span style={{ background: `radial-gradient(circle, rgba(${p.sol}, 0.95), rgba(${p.sol}, 0.5) 30%, rgba(${p.sol}, 0) 66%)` }} />
-          <svg viewBox="0 0 1440 560" preserveAspectRatio="xMidYMax slice">
+          <svg viewBox="0 0 1440 560" preserveAspectRatio="none">
             <defs>{p.cerros.map(([a, b], j) => <linearGradient key={j} id={`p${i}${j}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor={a} /><stop offset="1" stopColor={b} /></linearGradient>)}</defs>
             {CERROS.map((d, j) => <path key={j} fill={`url(#p${i}${j})`} d={d} />)}
           </svg>

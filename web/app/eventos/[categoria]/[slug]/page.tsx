@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
-import { Escena, Titular } from "@/components/care/Escena";
+import { Titular } from "@/components/care/Escena";
+import { Paisajes } from "@/components/care/Paisajes";
 import { CareFooter, CareHeader } from "@/components/care/Shell";
 import { AlCalendario } from "@/components/eventos/AlCalendario";
 import { Avisame } from "@/components/eventos/Avisame";
@@ -74,12 +75,14 @@ export default async function Page(props: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(datos).replace(/</g, "\\u003c") }} />
       <CareHeader volver />
       <main id="contenido" className="care-event-page">
-        <Titular>{e.nombre}</Titular>
         <ContarVisita accion="ver" slug={e.slug} />
+        <div className="care-hero" data-corto={paso || undefined}><Paisajes deporte={e.categoria} />
+        <Titular>{e.nombre}</Titular>
         <p className="care-event-meta">{rangoFechas(e.inicio, e.fin)} · {e.ciudad}, {e.pais}</p>
         {e.detalle && <p className="care-event-detail">{e.detalle}</p>}
         {!paso && <div className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado>{e.inicio > hoy && correoConfigurado() && <Avisame slug={e.slug} abierta={Boolean(e.abierta)} />}<AlCalendario evento={e} /><Guardar slug={e.slug} /></div>}
-        {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} conAvisos={e.inicio > hoy && correoConfigurado()} /></Escena>}
+        {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <div className="care-glass"><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} conAvisos={e.inicio > hoy && correoConfigurado()} /></div>}
+        </div>
         {!paso && <GuiaCarrera evento={e} />}
         <Notas slug={e.slug} nombre={e.nombre} paso={paso} resumen={notas} conCorreo={correoConfigurado()} />
         <Parecidas lista={parecidas(e, await calendario(), hoy)} />

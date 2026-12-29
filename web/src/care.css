@@ -887,12 +887,17 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care:has(.care-hero) { overflow-x: clip; }
 .care-hero { position: relative; isolation: isolate; margin: calc(-72px - var(--care-8)) calc(50% - 50vw) 0; padding: calc(72px + clamp(28px, 7vh, 72px)) max(var(--care-6), 50vw - var(--care-wide) / 2) clamp(72px, 14vh, 140px); }
 .care-hero > .care-glass { margin-top: clamp(28px, 6vh, 56px); animation: care-rise 0.9s var(--care-ease) 120ms both; background: rgba(250, 245, 238, 0.84); -webkit-backdrop-filter: none; backdrop-filter: none; }
-.care-hero .care-event-meta { color: var(--care-text); }
+.care .care-hero .care-event-meta, .care .care-hero .care-event-detail { color: var(--care-text); }
+/* Competencia que ya pasó: poco texto, cerros bajos. */
+.care-hero[data-corto] { padding-bottom: 170px; }
+.care-hero[data-corto] .care-paisaje svg { --alto: 160px; }
+.care-hero[data-corto] .care-notice { width: fit-content; margin-inline: auto; background: rgba(255, 252, 247, 0.86); }
 /* Acompaña al bajar por la lista. `clip` recorta sin romper el sticky. */
 .care-hero-fondo { position: absolute; inset: 0; z-index: -1; overflow: clip; border-radius: 0 0 var(--care-radius-scene) var(--care-radius-scene); }
 .care-hero-fondo > div { position: sticky; top: 0; height: 100vh; height: min(100lvh, 100%); overflow: hidden; }
 .care-paisaje { position: absolute; inset: 0; }
-.care-paisaje svg { position: absolute; left: 0; bottom: 0; width: 100%; height: min(560px, 64vh); }
+/* En pantallas anchas los cerros se estiran a lo ancho en vez de recortarse por arriba. */
+.care-paisaje svg { --alto: min(560px, 64vh); position: absolute; left: 50%; bottom: 0; width: max(100%, calc(var(--alto) * 2.572)); max-width: none; height: var(--alto); transform: translateX(-50%); }
 .care-paisaje > span { position: absolute; left: 68%; bottom: 26%; width: 620px; height: 620px; transform: translateX(-50%); border-radius: 50%; }
 /* 6 paisajes de 16 s, con 6 s de fundido. Cada uno aparece sobre el anterior; el último se va y deja ver el primero. */
 .care-paisaje + .care-paisaje { opacity: 0; animation: care-paisaje 96s linear calc(var(--n) * 16s) infinite; }
