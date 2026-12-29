@@ -500,4 +500,10 @@
 "-5,-78":{"slug":"ultra-gocta-2027","nombre":"Ultra Gocta","categoria":"trail","inicio":"2027-10-16","fin":"2027-10-16","ciudad":"Amazonas","pais":"Perú","iso":"PE","lat":-5,"lng":-78,"precision":"ciudad","aeropuerto":{"codigo":"JAE","nombre":"Jaén","km":108},
 "fuente":"Finisher Data","url":"https://finisherdata.com/eventos/ultra_gocta_2027?id_event=895"},
 "29.68428,-95.40943":{"slug":"hyrox-houston-2027","nombre":"HYROX Houston","categoria":"hyrox","inicio":"2027-04-01","fin":"2027-04-04","ciudad":"Houston","pais":"Estados Unidos","iso":"US","lat":29.68428,"lng":-95.40943,"precision":"sede","aeropuerto":{"codigo":"HOU","nombre":"Houston","km":14},
-"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-houston-26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true}}
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-houston-26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true},
+"-36.89141,174.78232":{"slug":"hyrox-auckland-2027","nombre":"HYROX Auckland","categoria":"hyrox","inicio":"2027-02-04","fin":"2027-02-07","ciudad":"Auckland","pais":"Nueva Zelanda","iso":"NZ","lat":-36.89141,"lng":174.78232,"precision":"sede","aeropuerto":{"codigo":"AKL","nombre":"Auckland","km":13},
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-auckland/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true},
+"43.66563,1.35389":{"slug":"hyrox-toulouse-2027","nombre":"HYROX Toulouse","categoria":"hyrox","inicio":"2027-02-03","fin":"2027-02-07","ciudad":"Toulouse","pais":"Francia","iso":"FR","lat":43.66563,"lng":1.35389,"precision":"sede","aeropuerto":{"codigo":"TLS","nombre":"Toulouse","km":4},
+"fuente":"HYROX","url":"https://hyrox.com/event/hyrox-toulouse-s26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true},
+"23.56638,119.57849":{"slug":"oceanman-penghu-2027","nombre":"Oceanman Penghu","categoria":"natacion","inicio":"2027-05-28","fin":"2027-05-30","ciudad":"Magong","pais":"Taiwán","iso":"TW","lat":23.56638,"lng":119.57849,"precision":"ciudad","aeropuerto":{"codigo":"MZG","nombre":"Huxi","km":5},
+"fuente":"Oceanman","url":"https://oceanmanswim.com/races/penghu-taiwan-2027","detalle":"Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos","abierta":true}}
