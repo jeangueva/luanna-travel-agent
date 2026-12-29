@@ -64,7 +64,7 @@ export function correoVuelo(correo: string, id: string, e: Evento, ciudad: strin
 
 /** Sin el botón "Cancelar suscripción" del correo: borraría la lista sin preguntar. El enlace va después de # para que no quede en registros ni se pase a otros sitios. */
 export function correoTemporada(correo: string, id: string): Correo {
-  return { ...armar(correo, id, "Tu enlace a Mis carreras", ["Mis carreras, en todos tus equipos", "Abre este enlace en cada celular o computadora donde quieras verla y toca «Unir este equipo». Lo que guardes en uno aparece en los demás.", "No lo reenvíes: quien lo tenga puede ver y cambiar tu lista."], ["Abrir Mis carreras", `${SITE_URL}/temporada#k=${id}`], "¿No lo pediste?", [], "Borrar mis carreras de Luanna"), headers: undefined };
+  return { ...armar(correo, id, "Tu enlace a Mis carreras", ["Mis carreras, en todos tus equipos", "Abre este enlace en cada celular o computadora donde quieras verla y toca «Unir este equipo». Lo que guardes en uno aparece en los demás.", "No lo reenvíes: quien lo tenga puede ver y cambiar tu lista."], ["Abrir Mis carreras", `${SITE_URL}/mis-carreras#k=${id}`], "¿No lo pediste?", [], "Borrar mis carreras de Luanna"), headers: undefined };
 }
 export function correoMensualActivado(correo: string, id: string, iso: string): Correo {
   return armar(correo, id, `Cada mes, las carreras de ${nombrePais(iso)}`, ["Listo", `La primera semana de cada mes te enviamos las competencias de ${nombrePais(iso)}: las que abrieron inscripción y las que vienen. Si no hay ninguna, no te escribimos.`], ["Ver competencias", SITE_URL], "¿No lo pediste?");

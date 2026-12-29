@@ -13,7 +13,7 @@ export function CareHeader({ volver = false, temporada = false }: { volver?: boo
     <header className="care-header">
       <a className="care-skip" href="#contenido">Saltar al contenido</a>
       <div className="care-container care-header-inner care-header-site">
-        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}{temporada && <a className="care-pill" href="/temporada"><Bookmark size={18} aria-hidden="true" /> Mis carreras</a>}</div>
+        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}{temporada && <a className="care-pill" href="/mis-carreras"><Bookmark size={18} aria-hidden="true" /> Mis carreras</a>}</div>
         <Brand />
         <nav aria-label="Principal" className="care-menu"><Apoyanos /><a className="care-pill" href="/ayuda">Ayuda</a></nav>
       </div>
@@ -27,7 +27,7 @@ export function CareFooter() {
       <div className="care-container care-footer-inner">
         <span>© {new Date().getFullYear()} Luanna</span>
         <nav aria-label="Información">
-          <a href="/temporada">Mis carreras</a>
+          <a href="/mis-carreras">Mis carreras</a>
           <a href="/guias">Guías</a>
           <a href="/organizadores">Para organizadores</a>
           <a href="/ayuda">Ayuda</a>

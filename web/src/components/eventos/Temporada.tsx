@@ -22,7 +22,7 @@ export function Temporada({ eventos, hoy, conCorreo = false }: { eventos: Evento
     // El enlace del correo trae la llave después de #. Se quita de la barra y se pregunta antes de unir:
     // el enlace podría ser de otra persona, que vería lo guardado aquí.
     const k = new URLSearchParams(window.location.hash.slice(1)).get("k");
-    if (k) { if (esLlave(k) && k !== llave()) setPorUnir(k); window.history.replaceState({}, "", "/temporada"); }
+    if (k) { if (esLlave(k) && k !== llave()) setPorUnir(k); window.history.replaceState({}, "", "/mis-carreras"); }
     const c = limpiar((new URLSearchParams(window.location.search).get("c") ?? "").split(",")), mias = leerTemporada();
     const otra = c.some((s) => !mias.includes(s));
     setAjena(otra); setSlugs(otra ? c : mias); setUnida(Boolean(llave())); setCorridas(leerHistorial());
@@ -40,9 +40,9 @@ export function Temporada({ eventos, hoy, conCorreo = false }: { eventos: Evento
   function corri(e: EventoResumen) { const n = [...corridas, e]; if (guardarHistorial(n)) { setCorridas(leerHistorial()); setPorCalificar(e); } }
   function olvidar(slug: string) { guardarHistorial(corridas.filter((c) => c.slug !== slug)); quitar(slug); setCorridas(leerHistorial()); if (corridas.length < 2) setVerCorridas(false); }
   function quitar(slug: string) { const n = slugs!.filter((s) => s !== slug); guardarTemporada(n); setSlugs(n); }
-  function sumar() { const n = limpiar([...leerTemporada(), ...slugs!]); if (guardarTemporada(n)) { setSlugs(n); setAjena(false); window.history.replaceState({}, "", "/temporada"); } }
+  function sumar() { const n = limpiar([...leerTemporada(), ...slugs!]); if (guardarTemporada(n)) { setSlugs(n); setAjena(false); window.history.replaceState({}, "", "/mis-carreras"); } }
   async function compartir() {
-    const url = `${SITE_URL}/temporada?c=${lista.map((e) => e.slug).join(",")}`;
+    const url = `${SITE_URL}/mis-carreras?c=${lista.map((e) => e.slug).join(",")}`;
     try {
       if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ title: "Mis carreras", url });
       else { await navigator.clipboard.writeText(url); setCopiado(true); setTimeout(() => setCopiado(false), 2500); }
