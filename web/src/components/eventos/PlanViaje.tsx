@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Check, Hotel, Link2, MessageCircle, Plane, Users, Wallet } from "lucide-react";
-import { urlHoteles, urlStay22, urlVuelos, nochesAntes, ventanaEstadia } from "@/lib/afiliados";
+import { urlHoteles, urlStay22, urlVuelos } from "@/lib/afiliados";
 import { codigoDe, entender } from "@/lib/aeropuertos";
 import { SITE_URL, STAY22_AID, TP_MARKER } from "@/lib/config";
 import { contar, ficha } from "@/lib/clics";
 import type { Evento } from "@/lib/eventos-types";
 import { rangoFechas, sumarDias } from "@/lib/fechas";
+import { fechasValen, guardarFechas, leerFechas, sugeridas } from "@/lib/viaje";
 import { costoPorPersona } from "@/lib/hotel";
 import type { Vuelos } from "@/lib/precios";
 import { AvisameVuelo } from "./Avisame";
@@ -24,10 +25,10 @@ type Pestana = (typeof PESTANAS)[number][0];
 
 /** Dos pestañas. Las fechas están encima porque valen para ambas. */
 export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = false }: { evento: Evento; hoy: string; conPrecios?: boolean; conAvisos?: boolean }) {
-  const sugerida = ventanaEstadia(e.inicio, e.fin, nochesAntes(e));
+  const sugerida = sugeridas(e, hoy);
   const [pestana, setPestana] = useState<Pestana>("hoteles");
-  const [llegada, setLlegada] = useState(sugerida.checkin < hoy ? hoy : sugerida.checkin);
-  const [salida, setSalida] = useState(sugerida.checkout);
+  const [llegada, setLlegada] = useState(sugerida.llegada);
+  const [salida, setSalida] = useState(sugerida.regreso);
   const [personas, setPersonas] = useState(1);
   const [origen, setOrigen] = useState("");
   const [error, setError] = useState("");
@@ -41,10 +42,14 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = fals
   // Quien abre un enlace compartido ve las mismas fechas que le mandaron.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), a = q.get("llegada") ?? "", b = q.get("regreso") ?? "", n = Number(q.get("personas"));
-    if ([a, b].every((f) => /^20\d\d-\d\d-\d\d$/.test(f)) && a >= hoy && b > a && a >= sumarDias(e.inicio, -60) && b <= sumarDias(e.fin, 60)) { setLlegada(a); setSalida(b); setDeGrupo(true); }
+    const mias = leerFechas(e, hoy);
+    if (fechasValen(e, { llegada: a, regreso: b }, hoy)) { setLlegada(a); setSalida(b); setDeGrupo(true); }
+    // Si no, las que ya habías elegido: son las mismas de "Tu viaje, día a día".
+    else if (mias) { setLlegada(mias.llegada); setSalida(mias.regreso); }
     if (q.get("ver") === "vuelos" && e.aeropuerto) setPestana("vuelos");
     if (Number.isInteger(n) && n >= 1 && n <= 6) setPersonas(n);
-  }, [e.inicio, e.fin, e.aeropuerto, hoy]);
+  }, [e, hoy]);
+  function cambiarFechas(a: string, b: string) { setLlegada(a); setSalida(b); const f = { llegada: a, regreso: b }; if (fechasValen(e, f, hoy)) guardarFechas(e.slug, f); }
 
   const codigo = codigoDe(origen), destino = e.aeropuerto?.codigo;
   useEffect(() => {
@@ -95,8 +100,8 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = fals
     <>
       {deGrupo && <p className="care-grupo"><Users size={18} aria-hidden="true" /> Estas son las fechas de tu grupo.</p>}
       <div className="care-trip">
-        <label className="care-field">Llegada<input type="date" value={llegada} min={hoy} onChange={(x) => { setLlegada(x.target.value); if (x.target.value && salida <= x.target.value) setSalida(sumarDias(x.target.value, 1)); }} /></label>
-        <label className="care-field">Regreso<input type="date" value={salida} min={llegada} onChange={(x) => setSalida(x.target.value)} /></label>
+        <label className="care-field">Llegada<input type="date" value={llegada} min={hoy} onChange={(x) => { const a = x.target.value; cambiarFechas(a, a && salida <= a ? sumarDias(a, 1) : salida); }} /></label>
+        <label className="care-field">Regreso<input type="date" value={salida} min={llegada} onChange={(x) => cambiarFechas(llegada, x.target.value)} /></label>
         <Personas valor={personas} onCambio={setPersonas} />
       </div>
 

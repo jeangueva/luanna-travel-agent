@@ -95,8 +95,8 @@ Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca 
 | Página de carrera | Hoteles, vuelos, clima (pronóstico real en los últimos días), un botón «Prepara tu carrera» y hasta 3 parecidas | Tienda, socios, publicidad |
 | `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, imagen para historias | Nada en venta |
 | `/preparar/<carrera>` · Equipaje | Lista para marcar; un botón abre la tienda solo con lo que falta | Precios |
-| `/preparar/<carrera>` · Viaje | eSIM, seguro, traslado, bici, cerca de la sede y paseos | Tienda |
-| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» (imagen para historias, calendario, compartir la lista). La medalla sale al decir «Sí, la corrí» y queda en Corridas | Nada en venta |
+| `/preparar/<carrera>` · Viaje | Tu viaje día a día, eSIM, seguro, traslado, bici, cerca de la sede y paseos | Tienda |
+| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» (imagen para historias, calendario, compartir la lista). La medalla sale al decir «Sí, la corrí» y queda en Corridas; «Tu año en carreras» sale ahí solo en diciembre y enero | Nada en venta |
 | `/carreras`, por mes y por ciudad | Para quien llega de Google; se entra desde el pie | Portada, tienda, socios |
 | `/guias` | Qué llevar por deporte; se llega desde el pie y la página de deporte | Socios |
 | `/organizadores` | Agregar, insertar en su web, destacar | |
@@ -118,3 +118,9 @@ El menú, el título y el calendario van sobre un mismo paisaje (`.care-hero`, e
 - **Medalla:** `/imagen/medalla/<carrera>.png`. Cinta con los colores del país (`src/lib/medalla.ts`; un país nuevo sin colores usa los de Luanna y una prueba avisa). No existe antes de la carrera, ni cuando el calendario la olvida a los 90 días; el dibujo en Corridas sí se queda.
 - **Por lugar y mes:** `/carreras/<ciudad>-<país>`, `/carreras/<mes>-<año>` y `/eventos/<deporte>/<mes>-<año>`. Van al sitemap solo con 2 carreras por ciudad o 3 por mes; con menos existen, pero sin indexar. Un mes pasado redirige.
 - **Pronóstico:** MET Norway (CC BY 4.0, uso comercial permitido con atribución), desde 8 días antes. Reemplaza el clima habitual, las condiciones y lo que toca llevar. Lo pide el servidor con el lugar de la carrera y dos decimales. Si falla o no cubre el día, queda el clima habitual. MET pide identificarse: `METEO_AGENTE` puede llevar el dominio (`luanna.app`); sin él se usa un nombre genérico, que podrían bloquear.
+
+## Día a día, fechas libres y tu año
+
+- **Tu viaje, día a día** (`src/lib/viaje.ts`): en `/preparar/<carrera>` · Viaje. Usa las fechas elegidas al buscar hotel o vuelo, que se guardan en el navegador; si no hay, las sugeridas.
+- **Fechas libres** (`src/lib/libre.ts`): al final del panel «Fecha» de la portada. Queda en la dirección como `?desde=…&hasta=…`. La carrera entera debe caber; en las de más de tres días basta con uno, y la lista avisa «revisa qué día te toca».
+- **Tu año en carreras** (`src/lib/anio.ts`): la imagen se dibuja en el navegador, así que las carreras corridas no salen de ahí. Muestra hasta 6 medallas.

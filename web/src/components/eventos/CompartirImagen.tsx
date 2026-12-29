@@ -1,27 +1,29 @@
 "use client";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Download, Share2 } from "lucide-react";
 import { contar, type Accion } from "@/lib/clics";
 import { Panel } from "./Panel";
 
 /** Imagen vertical para historias: se ve antes de compartir. Se pide al abrir, no antes. */
-export function CompartirImagen({ opciones, tipo, titulo, boton, className = "care-button care-button-secondary" }: {
-  /** Una o varias carreras; con varias se elige cuál. */ opciones: { slug: string; nombre: string }[]; tipo: Extract<Accion, "cuenta" | "medalla">; titulo: string; boton: ReactNode; className?: string;
+export function CompartirImagen({ opciones, tipo, titulo, boton, crear, className = "care-button care-button-secondary" }: {
+  /** Una o varias carreras; con varias se elige cuál. */ opciones: { slug: string; nombre: string }[]; tipo: Extract<Accion, "cuenta" | "medalla" | "anio">; titulo: string; boton: ReactNode; className?: string;
+  /** Sin esto, la imagen se pide al servidor. */ crear?: () => Promise<Blob>;
 }) {
-  return <Panel titulo={titulo} className={className} boton={boton}>{() => <Vista opciones={opciones.slice(0, 5)} tipo={tipo} />}</Panel>;
+  return <Panel titulo={titulo} className={className} boton={boton}>{() => <Vista opciones={opciones.slice(0, 5)} tipo={tipo} crear={crear} />}</Panel>;
 }
 
-function Vista({ opciones, tipo }: { opciones: { slug: string; nombre: string }[]; tipo: "cuenta" | "medalla" }) {
+function Vista({ opciones, tipo, crear }: { crear?: () => Promise<Blob>; opciones: { slug: string; nombre: string }[]; tipo: "cuenta" | "medalla" | "anio" }) {
   const [slug, setSlug] = useState(opciones[0].slug), [archivo, setArchivo] = useState<File | null>(null), [vista, setVista] = useState(""), [fallo, setFallo] = useState(false);
   const nombre = opciones.find((o) => o.slug === slug)!.nombre;
+  const dibujo = useRef(crear);
   useEffect(() => {
     const corte = new AbortController();
     let url = "";
     setArchivo(null); setVista(""); setFallo(false);
     // Se descarga ya: iPhone solo deja compartir justo después del toque.
-    fetch(`/imagen/${tipo}/${slug}.png`, { signal: corte.signal }).then(async (r) => {
-      if (!r.ok) throw new Error();
-      const f = new File([await r.blob()], `luanna-${slug}.png`, { type: "image/png" });
+    const pedir = async () => { const r = await fetch(`/imagen/${tipo}/${slug}.png`, { signal: corte.signal }); if (!r.ok) throw new Error(); return r.blob(); };
+    (dibujo.current ?? pedir)().then((blob) => {
+      const f = new File([blob], `luanna-${tipo === "anio" ? "mi-anio" : slug}.png`, { type: "image/png" });
       if (corte.signal.aborted) return;
       url = URL.createObjectURL(f); setArchivo(f); setVista(url);
     }).catch(() => { if (!corte.signal.aborted) setFallo(true); });
