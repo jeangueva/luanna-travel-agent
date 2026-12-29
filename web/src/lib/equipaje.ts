@@ -28,24 +28,24 @@ const POR_DEPORTE: Record<Categoria, Cosa[]> = {
   hyrox: [{ ...ZAPATILLAS, nota: "Con buen agarre, para empujar el trineo." }, { id: "ropa", nombre: "Ropa cómoda ya probada" }, { id: "rodilleras", nombre: "Medias altas o rodilleras", nota: "Protegen en las zancadas.", buscar: "rodilleras entrenamiento funcional" }, { id: "botella", nombre: "Botella de agua", buscar: "botella agua deporte" }, GELES],
 };
 
-function porClima(e: Pick<Evento, "categoria" | "guia">): Cosa[] {
+function porClima(e: Pick<Evento, "categoria" | "guia">, real: boolean): Cosa[] {
   const g = e.guia, techo = e.categoria === "hyrox";
   if (!g) return [];
   const lista: (Cosa | false)[] = [
-    !techo && (g.max >= 24 || g.alt >= ALTA) && { id: "sol", nombre: "Protector solar y gorra", nota: g.alt >= ALTA ? "En altura el sol quema más." : "Hace calor en esa época.", buscar: "protector solar deporte resistente al agua" },
-    !techo && g.max >= 28 && { id: "sales", nombre: "Sales de hidratación", nota: `Suele llegar a ${g.max} °C.`, buscar: "sales hidratación electrolitos deporte" },
-    !techo && g.min <= 8 && { id: "abrigo", nombre: "Guantes y manga larga", nota: `Suele bajar a ${g.min} °C.`, buscar: "guantes running térmicos" },
-    !techo && g.lluvia >= 100 && { id: "lluvia", nombre: "Cortaviento impermeable", nota: "Es época de lluvia.", buscar: "chaqueta impermeable running ligera" },
+    !techo && (g.max >= 24 || g.alt >= ALTA) && { id: "sol", nombre: "Protector solar y gorra", nota: g.alt >= ALTA ? "En altura el sol quema más." : real ? `Se esperan ${g.max} °C.` : "Hace calor en esa época.", buscar: "protector solar deporte resistente al agua" },
+    !techo && g.max >= 28 && { id: "sales", nombre: "Sales de hidratación", nota: `${real ? "Va a llegar" : "Suele llegar"} a ${g.max} °C.`, buscar: "sales hidratación electrolitos deporte" },
+    !techo && g.min <= 8 && { id: "abrigo", nombre: "Guantes y manga larga", nota: `${real ? "Va a bajar" : "Suele bajar"} a ${g.min} °C.`, buscar: "guantes running térmicos" },
+    !techo && g.lluvia >= 100 && { id: "lluvia", nombre: "Cortaviento impermeable", nota: real ? "Se espera lluvia." : "Es época de lluvia.", buscar: "chaqueta impermeable running ligera" },
     techo && g.max <= 8 && { id: "abrigo", nombre: "Abrigo para la espera", nota: "Adentro compites sin frío; afuera no." },
   ];
   return lista.filter((x): x is Cosa => Boolean(x));
 }
 
 /** Lista corta para una carrera. Lo que toca por clima sale solo cuando toca. */
-export function equipaje(e: Pick<Evento, "categoria" | "guia">): Grupo[] {
+export function equipaje(e: Pick<Evento, "categoria" | "guia">, /** El clima ya es el del pronóstico. */ real = false): Grupo[] {
   return [
     { titulo: "Para la carrera", cosas: POR_DEPORTE[e.categoria] },
-    { titulo: "Por el clima", cosas: porClima(e) },
+    { titulo: "Por el clima", cosas: porClima(e, real) },
     { titulo: "Para el viaje", cosas: [
       { id: "documento", nombre: "Documento o pasaporte" },
       { id: "inscripcion", nombre: "Inscripción y certificado médico", nota: "Si la carrera lo pide." },

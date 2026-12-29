@@ -1,12 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, Columns3, Ellipsis, Link2, MonitorSmartphone, X } from "lucide-react";
+import { Check, Columns3, Ellipsis, ImageIcon, Link2, MonitorSmartphone, X } from "lucide-react";
 import { SITE_URL } from "@/lib/config";
 import { guardarHistorial, leerHistorial, type Corrida } from "@/lib/historial";
 import { desvincular, esLlave, falta, guardarTemporada, leerTemporada, limpiar, llave, sincronizarTemporada, vincular } from "@/lib/temporada";
 import { SuscribirTemporada } from "./AlCalendario";
 import { VentanaAviso } from "./Avisame";
+import { CompartirImagen } from "./CompartirImagen";
 import { Corridas } from "./Corridas";
+import { Medalla } from "./Medalla";
 import { Panel } from "./Panel";
 import { Presupuesto } from "./Presupuesto";
 import { TarjetaEvento, type EventoResumen } from "./TarjetaEvento";
@@ -65,10 +67,10 @@ export function Temporada({ eventos, hoy, conCorreo = false }: { eventos: Evento
   </div>;
   const arriba = <>
     {pregunta ? <div className="care-pregunta" role="group" aria-label={`¿Corriste ${pregunta.nombre}?`}><p>¿Corriste <strong>{pregunta.nombre}</strong>?</p><div><button type="button" className="care-button" onClick={() => corri(pregunta)}>Sí</button><button type="button" className="care-button care-button-secondary" onClick={() => quitar(pregunta.slug)}>No</button></div></div>
-      : porCalificar && <div className="care-pregunta" role="status"><p>¡Felicitaciones! Ya está en tus corridas.</p><div><a className="care-button care-button-secondary" href={`/eventos/${porCalificar.categoria}/${porCalificar.slug}#notas`}>Calificar la carrera</a></div></div>}
+      : porCalificar && <div className="care-pregunta care-logro" role="status"><Medalla deporte={porCalificar.categoria} iso={porCalificar.iso} alto={132} /><p><strong>¡Felicitaciones!</strong> Tu medalla de {porCalificar.nombre} ya está en tus corridas.</p><div><CompartirImagen opciones={[porCalificar]} tipo="medalla" titulo="Tu medalla" className="care-button" boton="Compartir medalla" /><a className="care-button care-button-secondary" href={`/eventos/${porCalificar.categoria}/${porCalificar.slug}#notas`}>Calificar</a></div></div>}
     {corridas.length > 0 && !ajena && <div className="care-elegir care-temporada-ver" role="group" aria-label="Qué ver">{([["Próximas", false], ["Corridas", true]] as const).map(([t, v]) => <button key={t} type="button" aria-pressed={verCorridas === v} onClick={() => setVerCorridas(v)}>{t}</button>)}</div>}
   </>;
-  if (verCorridas) return <div className="care-calendar">{arriba}<Corridas lista={corridas} onQuitar={olvidar} /></div>;
+  if (verCorridas) return <div className="care-calendar">{arriba}<Corridas lista={corridas} conImagen={eventos.map((e) => e.slug)} onQuitar={olvidar} /></div>;
   if (!lista.length && (pregunta || corridas.length)) return <div className="care-calendar">{arriba}<div className="care-panel care-empty"><h3>¿Cuál sigue?</h3><a className="care-button" href="/">Ver competencias</a>{enviarme}{estado}</div></div>;
   if (!lista.length) return <div className="care-panel care-empty"><h3>Aún no guardas carreras</h3><p>Toca Guardar en las que vas a correr y verás aquí cuánto falta.</p><a className="care-button" href="/">Ver competencias</a>{enviarme}{estado}</div>;
   return (
@@ -79,7 +81,7 @@ export function Temporada({ eventos, hoy, conCorreo = false }: { eventos: Evento
       ))}</ul>
       <div className="care-more">
         {ajena ? <button type="button" className="care-button" onClick={sumar}>Guardar en Mis carreras</button>
-          : <><Presupuesto lista={lista} />{lista.length > 1 && <a className="care-button care-button-secondary" href={`/comparar?c=${lista.slice(0, 3).map((e) => e.slug).join(",")}`}><Columns3 size={18} aria-hidden="true" /> Comparar</a>}<Panel titulo="Más opciones" className="care-button care-button-secondary" boton={<><Ellipsis size={18} aria-hidden="true" /> Más</>}>{() => <div className="care-opciones-cal"><SuscribirTemporada slugs={lista.map((e) => e.slug)} /><button type="button" className="care-button care-button-secondary" onClick={compartir}>{copiado ? <><Check size={18} aria-hidden="true" /> Enlace copiado</> : <><Link2 size={18} aria-hidden="true" /> Compartir</>}</button>{enviarme}</div>}</Panel></>}
+          : <><Presupuesto lista={lista} />{lista.length > 1 && <a className="care-button care-button-secondary" href={`/comparar?c=${lista.slice(0, 3).map((e) => e.slug).join(",")}`}><Columns3 size={18} aria-hidden="true" /> Comparar</a>}<Panel titulo="Más opciones" className="care-button care-button-secondary" boton={<><Ellipsis size={18} aria-hidden="true" /> Más</>}>{() => <div className="care-opciones-cal"><CompartirImagen opciones={lista} tipo="cuenta" titulo="Cuenta que vas" boton={<><ImageIcon size={18} aria-hidden="true" /> Imagen para historias</>} /><SuscribirTemporada slugs={lista.map((e) => e.slug)} /><button type="button" className="care-button care-button-secondary" onClick={compartir}>{copiado ? <><Check size={18} aria-hidden="true" /> Enlace copiado</> : <><Link2 size={18} aria-hidden="true" /> Compartir la lista</>}</button>{enviarme}</div>}</Panel></>}
       </div>
       {estado || (!ajena && <p className="care-helper">Se guarda solo en este navegador.</p>)}
     </div>

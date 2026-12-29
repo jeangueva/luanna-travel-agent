@@ -6,8 +6,8 @@ import type { Evento } from "@/lib/eventos-types";
 import { DondeConseguir } from "./DondeConseguir";
 
 /** Lista para marcar. Lo que falta, y solo eso, se puede buscar en la tienda. */
-export function Equipaje({ evento: e }: { evento: Pick<Evento, "slug" | "categoria" | "guia"> }) {
-  const grupos = useMemo(() => equipaje(e), [e]), todas = grupos.flatMap((g) => g.cosas);
+export function Equipaje({ evento: e, real }: { evento: Pick<Evento, "slug" | "categoria" | "guia">; real: boolean }) {
+  const grupos = useMemo(() => equipaje(e, real), [e, real]), todas = grupos.flatMap((g) => g.cosas);
   const [listas, setListas] = useState<string[]>([]);
   useEffect(() => setListas(leerEquipaje(e.slug)), [e.slug]);
   const faltan = todas.filter((c) => !listas.includes(c.id));
