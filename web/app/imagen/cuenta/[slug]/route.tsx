@@ -2,7 +2,8 @@ import { ImageResponse } from "next/og";
 import { calendario, hoyISO } from "@/lib/eventos";
 import { ETIQUETA_CATEGORIA } from "@/lib/eventos-types";
 import { diasFaltantes, rangoFechas } from "@/lib/fechas";
-import { HISTORIA, fondoVertical, frase } from "@/lib/historia";
+import { fondoVertical } from "@/lib/fondo";
+import { HISTORIA, frase } from "@/lib/historia";
 
 /** /imagen/cuenta/<competencia>.png: "Voy a correr en Panamá. Faltan 61 días". 1080×1920 para historias. */
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string }> }) {

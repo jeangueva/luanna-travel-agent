@@ -926,3 +926,20 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care .care-medalla-fila { display: flex; flex: 1; align-items: center; gap: var(--care-3); min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; color: inherit; }
 .care-medalla-fila > span { flex: 1; min-width: 0; display: grid; gap: 2px; line-height: 1.4; }
 .care-indice:first-child { margin-top: 0; }
+
+/* Fechas libres, viaje día a día y tu año. */
+.care-libre { margin-top: var(--care-6); padding-top: var(--care-4); border-top: 1px solid var(--care-line); }
+.care .care-libre h3 { margin: 0 0 var(--care-3); font-size: var(--care-text-lg); font-weight: 600; }
+.care-libre > div { display: grid; grid-template-columns: 1fr 1fr; gap: var(--care-3); margin-bottom: var(--care-4); }
+.care-libre .care-field + .care-field { margin-top: 0; }
+.care-libre .care-field { min-width: 0; }
+.care-libre input { width: 100%; }
+.care .care-dias { list-style: none; margin: 0; padding: 0; }
+.care-dias li { display: grid; grid-template-columns: 96px 1fr; gap: var(--care-3); padding: var(--care-3) 0; }
+.care-dias li + li { border-top: 1px solid var(--care-line); }
+.care-dias li > span { font-weight: 500; color: var(--care-muted); }
+.care-dias strong { font-weight: 600; color: var(--care-ink); }
+.care .care-dias p { margin: 2px 0 0; }
+.care-dias [data-carrera] { margin-inline: calc(-1 * var(--care-3)); padding-inline: var(--care-3); border-radius: 14px; background: var(--care-soft); }
+.care-dias [data-carrera] > span { color: var(--care-ink); }
+.care .care-tu-anio { margin: var(--care-2) 0 var(--care-4) !important; }

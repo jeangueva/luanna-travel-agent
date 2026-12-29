@@ -1,7 +1,8 @@
 import { ImageResponse } from "next/og";
 import { calendario, hoyISO } from "@/lib/eventos";
 import { rangoFechas } from "@/lib/fechas";
-import { HISTORIA, enDatos, fondoVertical } from "@/lib/historia";
+import { enDatos, fondoVertical } from "@/lib/fondo";
+import { HISTORIA } from "@/lib/historia";
 import { medallaSvg } from "@/lib/medalla";
 
 /** /imagen/medalla/<competencia>.png, para quien ya la corrió. Antes de la carrera no existe. */

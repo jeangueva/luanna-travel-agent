@@ -4,9 +4,11 @@ import { describir, type Filtro } from "@/lib/busquedas";
 import { Plus, Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
 import { contar } from "@/lib/clics";
-import { nombreMes } from "@/lib/fechas";
+import { hoyISO, nombreMes, rangoFechas } from "@/lib/fechas";
+import { cabe, libreValido, mesesDeLibre, type Libre } from "@/lib/libre";
 import { AvisameNuevas } from "./Avisame";
 import { CercaDeTi, RADIO_KM, cercaDe, km, type Cerca } from "./CercaDeTi";
+import { FechasLibres } from "./FechasLibres";
 import { FilaDeporte } from "./FilaDeporte";
 import { IconoDeporte } from "./IconoDeporte";
 import { Paises, type Pais } from "./Paises";
@@ -29,6 +31,7 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
   const [texto, setTexto] = useState("");
   const [paises, setPaises] = useState<string[]>([]);
   const [mes, setMes] = useState("");
+  const [libre, setLibre] = useState<Libre | null>(null);
   const [extra, setExtra] = useState(0);
   const [cerca, setCerca] = useState<Cerca | null>(null);
   // La entrada escalonada es solo al llegar; al filtrar, la lista responde al instante.
@@ -40,19 +43,23 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
     const d = q.get("deporte") ?? "";
     if (esCategoria(d) && eventos.some((e) => e.categoria === d)) setDeporte(d);
     const m = q.get("mes") ?? "";
-    if (eventos.some((e) => cae(e, m))) setMes(m);
+    const l = { desde: q.get("desde") ?? "", hasta: q.get("hasta") ?? "" };
+    if (libreValido(l, hoyISO())) setLibre(l); else if (eventos.some((e) => cae(e, m))) setMes(m);
     setTexto(q.get("buscar") ?? ""); setPaises((q.get("pais") ?? "").split(",").filter((p) => eventos.some((e) => e.pais === p)));
     const c = q.get("cerca") ?? "";
     if (/^[A-Z]{3}$/.test(c)) void cercaDe(`(${c})`).then((x) => x && setCerca(x));
   }, [eventos]);
-  function aplicar(cambio: { deporte?: Categoria | null; texto?: string; paises?: string[]; mes?: string; cerca?: Cerca | null }) {
-    const v = { deporte, texto, paises, mes, cerca, ...cambio };
-    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setMes(v.mes); setCerca(v.cerca); setExtra(0);
+  function aplicar(cambio: { deporte?: Categoria | null; texto?: string; paises?: string[]; mes?: string; libre?: Libre | null; cerca?: Cerca | null }) {
+    const v = { deporte, texto, paises, mes, libre, cerca, ...cambio };
+    // Un mes o unas fechas: lo último que se eligió.
+    if (cambio.libre) v.mes = ""; else if (cambio.mes !== undefined) v.libre = null;
+    setDeporte(v.deporte); setTexto(v.texto); setPaises(v.paises); setMes(v.mes); setLibre(v.libre); setCerca(v.cerca); setExtra(0);
     const q = new URLSearchParams();
     if (v.deporte && v.deporte !== deporteInicial) q.set("deporte", v.deporte);
     if (v.texto) q.set("buscar", v.texto);
     if (v.paises.length) q.set("pais", v.paises.join(","));
     if (v.mes) q.set("mes", v.mes);
+    if (v.libre) { q.set("desde", v.libre.desde); q.set("hasta", v.libre.hasta); }
     if (v.cerca) q.set("cerca", v.cerca.codigo);
     window.history.replaceState({}, "", `${window.location.pathname}${q.size ? `?${q}` : ""}`);
   }
@@ -65,11 +72,11 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
     const m = new Map<string, Pais>();
     for (const e of eventos) {
       const p = m.get(e.pais) ?? { nombre: e.pais, iso: e.iso, n: 0 };
-      if ((!deporte || e.categoria === deporte) && (!mes || cae(e, mes))) p.n++;
+      if ((!deporte || e.categoria === deporte) && (!mes || cae(e, mes)) && (!libre || cabe(e, libre))) p.n++;
       m.set(e.pais, p);
     }
     return [...m.values()].filter((p) => p.n > 0 || paises.includes(p.nombre)).sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-  }, [eventos, deporte, paises, mes]);
+  }, [eventos, deporte, paises, mes, libre]);
   const distancia = useMemo(() => new Map(cerca ? eventos.filter((e) => e.lat !== undefined).map((e) => [e.slug, km(cerca.pos, [e.lat!, e.lng!])]) : []), [eventos, cerca]);
   const sinDeporte = useMemo(() => {
     const palabras = plano(texto).split(/\s+/).filter(Boolean);
@@ -77,19 +84,20 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
       if (cerca && !((distancia.get(e.slug) ?? Infinity) <= RADIO_KM)) return false;
       if (paises.length && !paises.includes(e.pais)) return false;
       if (mes && !cae(e, mes)) return false;
+      if (libre && !cabe(e, libre)) return false;
       const donde = plano(`${e.nombre} ${e.ciudad} ${e.pais} ${ETIQUETA_CATEGORIA[e.categoria]}`);
       return palabras.every((p) => donde.includes(p));
     });
     // Por franjas de 50 km: dentro de cada una sigue el orden por fecha.
     const franja = (e: EventoResumen) => { const d = distancia.get(e.slug)!; return d < 30 ? 0 : Math.ceil(d / 50); };
     return cerca ? lista.sort((a, b) => franja(a) - franja(b)) : lista;
-  }, [eventos, texto, paises, mes, cerca, distancia]);
-  const nota = (e: EventoResumen) => { const d = distancia.get(e.slug); return cerca && d !== undefined ? (d < 30 ? "en tu ciudad" : `a ${Math.round(d / 10) * 10} km`) : undefined; };
+  }, [eventos, texto, paises, mes, libre, cerca, distancia]);
+  const nota = (e: EventoResumen) => { const d = distancia.get(e.slug); return cerca && d !== undefined ? (d < 30 ? "en tu ciudad" : `a ${Math.round(d / 10) * 10} km`) : libre && (e.inicio < libre.desde || e.fin > libre.hasta) ? "revisa qué día te toca" : undefined; };
   const lista = deporte ? sinDeporte.filter((e) => e.categoria === deporte) : sinDeporte;
 
   const escondido = deporte && !A_LA_VISTA.includes(deporte) ? deporte : null;
 
-  const sinFiltros = deporte === deporteInicial && !texto && !paises.length && !mes && !cerca;
+  const sinFiltros = deporte === deporteInicial && !texto && !paises.length && !mes && !libre && !cerca;
   // La patrocinada va solo en la lista sin filtrar: a quien busca algo concreto no se le pone nada delante.
   const pagada = sinFiltros ? eventos.find((e) => e.slug === destacada) : undefined;
   const visibles = extra + (sinFiltros ? DE_ENTRADA : PAGINA);
@@ -97,7 +105,7 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
   const filas = useMemo(() => deportes.filter((c) => c !== deporteInicial).map((c) => ({ c, lista: eventos.filter((e) => e.categoria === c).slice(0, EN_FILA) })), [deportes, deporteInicial, eventos]);
 
   // Solo con un deporte o un país elegido: un aviso de todo sería ruido.
-  const filtro: Filtro = { deportes: deporte ? [deporte] : [], paises: [...new Set(eventos.filter((e) => paises.includes(e.pais)).map((e) => e.iso))], meses: mes ? [Number(mes.slice(5))] : [] };
+  const filtro: Filtro = { deportes: deporte ? [deporte] : [], paises: [...new Set(eventos.filter((e) => paises.includes(e.pais)).map((e) => e.iso))], meses: mes ? [Number(mes.slice(5))] : libre ? mesesDeLibre(libre) : [] };
   const avisar = conAvisos && !texto && (deporte || paises.length > 0) && <AvisameNuevas filtro={filtro} resumen={describir(filtro)} />;
 
   return (<>
@@ -108,7 +116,7 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
           <Search size={20} aria-hidden="true" />
           <input type="search" value={texto} onChange={(e) => aplicar({ texto: e.target.value })} placeholder="Buscar" />
         </label>
-        <Selector titulo="Mes" vacio="Todos los meses" valor={mes} onCambio={(m) => aplicar({ mes: m })} opciones={meses.map((m) => ({ valor: m, nombre: nombreMes(m), corto: nombreMes(m).replace(/^(\S{3})\S*/, "$1") }))} />
+        <Selector titulo="Fecha" vacio="Cualquier fecha" propio={libre ? rangoFechas(libre.desde, libre.hasta).replace(/ \d{4}/g, "") : undefined} extra={(cerrar) => <FechasLibres valor={libre} onCambio={(l) => { aplicar({ libre: l }); cerrar(); }} />} valor={mes} onCambio={(m) => aplicar({ mes: m })} opciones={meses.map((m) => ({ valor: m, nombre: nombreMes(m), corto: nombreMes(m).replace(/^(\S{3})\S*/, "$1") }))} />
         <Paises paises={opciones} elegidos={paises} total={lista.length} onCambio={(p) => aplicar({ paises: p })} />
       </div>
 
@@ -145,7 +153,7 @@ export function Calendario({ eventos, cabecera, destacada = null, deporteInicial
       ) : (
         <div className="care-panel care-empty">
           <h3>No hay competencias así</h3>
-          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [], mes: "", cerca: null })}>Ver todas</button>
+          <button type="button" className="care-button" onClick={() => aplicar({ deporte: null, texto: "", paises: [], mes: "", libre: null, cerca: null })}>Ver todas</button>
           {avisar}
         </div>
       )}

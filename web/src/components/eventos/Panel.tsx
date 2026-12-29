@@ -82,18 +82,19 @@ export function Opcion({ elegida, ancha, onClick, children }: { elegida: boolean
 }
 
 /** Campo con el aspecto de los demás, que abre un panel para elegir una sola cosa. */
-export function Selector({ titulo, opciones, valor, onCambio, vacio}: {
+export function Selector({ titulo, opciones, valor, onCambio, vacio, propio, extra }: {
   titulo: string; opciones: { valor: string; nombre: string; /** Para que entre en el botón. */ corto?: string }[]; valor: string; onCambio: (v: string) => void;
   /** Primera opción, que quita el filtro. */ vacio?: string;
+  /** Lo elegido en `extra`, para el botón. */ propio?: string; /** Otra forma de elegir, bajo la lista. */ extra?: (cerrar: () => void) => ReactNode;
 }) {
   const actual = opciones.find((o) => o.valor === valor);
   return (
-    <Panel titulo={titulo} className="care-select" marcado={Boolean(vacio && actual)} boton={<>{actual ? <span><span className="sr-only">{titulo}: </span>{actual.corto ?? actual.nombre}</span> : <span>{titulo}</span>}<ChevronDown size={20} aria-hidden="true" /></>}>
+    <Panel titulo={titulo} className="care-select" marcado={Boolean(vacio && (actual || propio))} boton={<>{actual ? <span><span className="sr-only">{titulo}: </span>{actual.corto ?? actual.nombre}</span> : <span>{propio ?? titulo}</span>}<ChevronDown size={20} aria-hidden="true" /></>}>
       {(cerrar) => (
-        <div className="care-options">
-          {vacio && <Opcion ancha elegida={!valor} onClick={() => { onCambio(""); cerrar(); }}>{vacio}</Opcion>}
+        <><div className="care-options">
+          {vacio && <Opcion ancha elegida={!valor && !propio} onClick={() => { onCambio(""); cerrar(); }}>{vacio}</Opcion>}
           {opciones.map((o) => <Opcion key={o.valor} elegida={o.valor === valor} onClick={() => { onCambio(o.valor); cerrar(); }}>{o.nombre}</Opcion>)}
-        </div>
+        </div>{extra?.(cerrar)}</>
       )}
     </Panel>
   );

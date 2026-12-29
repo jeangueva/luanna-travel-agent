@@ -25,7 +25,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <Titular>Prepara tu carrera</Titular>
         <ContarVisita accion="preparar" slug={e.slug} />
         <p className="care-event-meta"><a href={`/eventos/${e.categoria}/${e.slug}`}>{e.nombre}</a> · {rangoFechas(e.inicio, e.fin)}</p>
-        <Escena><Preparar evento={conPronostico(e, pronostico)} conClima={Boolean(pronostico)} inicial={faltan > 30 ? "entreno" : faltan > 3 ? "equipaje" : "viaje"} conPlan={e.inicio > hoy && metasDe(e.categoria).length > 0} /></Escena>
+        <Escena><Preparar hoy={hoy} evento={conPronostico(e, pronostico)} conClima={Boolean(pronostico)} inicial={faltan > 30 ? "entreno" : faltan > 3 ? "equipaje" : "viaje"} conPlan={e.inicio > hoy && metasDe(e.categoria).length > 0} /></Escena>
       </main>
       <CareFooter />
     </div>
