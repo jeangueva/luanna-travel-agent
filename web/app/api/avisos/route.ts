@@ -1,9 +1,11 @@
 import { estadoInicial, validarCorreo } from "@/lib/avisos";
-import { correoActivado, correoBusqueda, correoVuelo, enviar, precioLigero } from "@/lib/avisos-correo";
+import { correoActivado, correoBusqueda, correoMensualActivado, correoVuelo, enviar, precioLigero } from "@/lib/avisos-correo";
 import { apuntar, apuntarBusqueda, apuntarVuelo } from "@/lib/avisos-store";
 import { validarFiltro } from "@/lib/busquedas";
 import { AMBITO_CLICS } from "@/lib/clics";
 import { correoConfigurado } from "@/lib/correo";
+import { apuntarMensual } from "@/lib/cuenta-store";
+import { esPais } from "@/lib/propuestas";
 import { calendario, hoyISO } from "@/lib/eventos";
 import { visitaDeFicha } from "@/lib/ficha-visita";
 import { dentroDelLimite } from "@/lib/limite";
@@ -24,6 +26,16 @@ export async function POST(request: Request) {
   try { correo = validarCorreo(cuerpo.correo); } catch (e) { return responder(400, (e as Error).message); }
   if (!(await dentroDelLimite(request, "LIMITE_AVISOS"))) return responder(429, "Espera un minuto e inténtalo otra vez.");
   const TOPE = "Hoy no podemos activar más avisos. Inténtalo mañana.", origen = typeof cuerpo.origen === "string" && ORIGENES.has(cuerpo.origen) ? cuerpo.origen : "";
+  if (cuerpo.mensual) {
+    const iso = String(cuerpo.mensual);
+    if (!/^[A-Z]{2}$/.test(iso) || !esPais(iso)) return responder(400, "Elige un país.");
+    try {
+      const r = await apuntarMensual(correo, iso, hoyISO().slice(0, 7));
+      if (r === "tope") return responder(429, TOPE);
+      if (r !== "ya") await enviar([correoMensualActivado(correo, r.id, iso)]);
+    } catch (e) { console.warn("avisos:", e instanceof Error ? e.message : e); return responder(503, LUEGO); }
+    return responder(200);
+  }
   if (cuerpo.filtro) {
     let filtro;
     try { filtro = validarFiltro(cuerpo.filtro); } catch (e) { return responder(400, (e as Error).message); }

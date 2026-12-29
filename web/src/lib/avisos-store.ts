@@ -17,8 +17,7 @@ export async function apuntar(correo: string, slug: string, e: Estado): Promise<
   // Una a la vez, para que muchas a la vez no pasen el tope. La respuesta no delata si ese correo ya estaba apuntado.
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day')
-        + (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day') + (SELECT count(*) FROM calendario_vuelos WHERE creado > now() - interval '1 day') >= ${POR_DIA}
+      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
         OR (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day' AND ${buzon(correo)} = (
           CASE WHEN split_part(correo, '@', 2) IN ('gmail.com', 'googlemail.com')
             THEN replace(split_part(split_part(correo, '@', 1), '+', 1), '.', '') || '@gmail.com'
@@ -44,8 +43,7 @@ export async function apuntarBusqueda(correo: string, f: Filtro, origen: string)
   const sql = database(), b = buzon(correo), uno = JSON.stringify([f]);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day')
-        + (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day') + (SELECT count(*) FROM calendario_vuelos WHERE creado > now() - interval '1 day') >= ${POR_DIA}
+      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
         OR (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day' AND buzon = ${b}) >= ${POR_CORREO} AS lleno
     ), nueva AS (
       INSERT INTO calendario_busquedas (correo, buzon, filtros, origen)
@@ -61,8 +59,7 @@ export async function apuntarVuelo(correo: string, slug: string, origen: string,
   const sql = database(), b = buzon(correo);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day')
-        + (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day') + (SELECT count(*) FROM calendario_vuelos WHERE creado > now() - interval '1 day') >= ${POR_DIA}
+      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
         OR (SELECT count(*) FROM calendario_vuelos WHERE creado > now() - interval '1 day' AND buzon = ${b}) >= ${POR_CORREO} AS lleno
     ), nuevo AS (
       INSERT INTO calendario_vuelos (correo, buzon, slug, origen, usd) SELECT ${correo}, ${b}, ${slug}, ${origen}, ${usd} FROM tope WHERE NOT lleno
@@ -72,21 +69,26 @@ export async function apuntarVuelo(correo: string, slug: string, origen: string,
   return leerAlta(filas[0] as { lleno: boolean; id: string | null });
 }
 
-export type Guardado = { tipo: "competencia"; slug: string } | { tipo: "busqueda"; filtros: Filtro[]; origen: string; pausada: boolean } | { tipo: "vuelo"; slug: string; origen: string };
+export type Guardado = { tipo: "competencia"; slug: string } | { tipo: "busqueda"; filtros: Filtro[]; origen: string; pausada: boolean } | { tipo: "vuelo"; slug: string; origen: string } | { tipo: "temporada"; n: number } | { tipo: "mensual"; iso: string };
 export async function buscarAviso(id: string): Promise<Guardado | null> {
   const sql = database();
-  const [a, b, v] = await Promise.all([
+  const [a, b, v, t, m] = await Promise.all([
     sql`SELECT slug FROM calendario_avisos WHERE id = ${id}`,
     sql`SELECT filtros, origen, pausada FROM calendario_busquedas WHERE id = ${id}`,
     sql`SELECT slug, origen FROM calendario_vuelos WHERE id = ${id}`,
+    sql`SELECT jsonb_array_length(slugs) AS n FROM calendario_temporadas WHERE id = ${id}`,
+    sql`SELECT iso FROM calendario_mensual WHERE id = ${id}`,
   ]);
   if (a[0]) return { tipo: "competencia", ...(a[0] as { slug: string }) };
   if (b[0]) return { tipo: "busqueda", ...(b[0] as { filtros: Filtro[]; origen: string; pausada: boolean }) };
+  if (t[0]) return { tipo: "temporada", ...(t[0] as { n: number }) };
+  if (m[0]) return { tipo: "mensual", ...(m[0] as { iso: string }) };
   return v[0] ? { tipo: "vuelo", ...(v[0] as { slug: string; origen: string }) } : null;
 }
 export async function borrarAviso(id: string): Promise<void> {
   const sql = database();
-  await Promise.all([sql`DELETE FROM calendario_avisos WHERE id = ${id}`, sql`DELETE FROM calendario_busquedas WHERE id = ${id}`, sql`DELETE FROM calendario_vuelos WHERE id = ${id}`]);
+  await Promise.all([sql`DELETE FROM calendario_avisos WHERE id = ${id}`, sql`DELETE FROM calendario_busquedas WHERE id = ${id}`, sql`DELETE FROM calendario_vuelos WHERE id = ${id}`,
+    sql`DELETE FROM calendario_temporadas WHERE id = ${id}`, sql`DELETE FROM calendario_mensual WHERE id = ${id}`]);
 }
 export async function pausarBusqueda(id: string, pausada: boolean): Promise<void> {
   // Al volver no se le cuenta todo lo que pasó mientras no quería correos.

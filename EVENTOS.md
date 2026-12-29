@@ -76,3 +76,11 @@ Antes de publicar esta parte hay que aplicar `009_calendario_propuestas.sql`.
 - **Cerca de la sede**: búsquedas de Google Maps, sin comisión.
 - **Fechas sugeridas**: una noche antes; dos con bici; tres desde 2.000 m.
 - **Aeropuertos**: `SECUNDARIOS` en el importador descarta los que casi no tienen vuelos comerciales (Albrook, Seletar, Truckee…).
+
+## Mi temporada en varios equipos, correo del mes y calificaciones
+
+Tablas en `migrations/011_temporada_mensual_notas.sql`. **La migración va antes de publicar**: los avisos de siempre también leen la vista `calendario_correos_hoy`, que suma el tope diario de correos de todos los formularios.
+
+- **Mi temporada** (`src/lib/temporada.ts`, `/api/temporada`, `/api/temporada/sync`): vive en el navegador. Quien pide verla en otro equipo recibe un enlace `/temporada#k=…`; esa llave es el permiso. Al abrirlo se pregunta antes de unir, porque el enlace podría ser de otra persona. Se mandan sumas y restas, no la lista entera, para que dos equipos no se pisen. Si el correo ya tenía temporada, solo se reenvía su enlace (como mucho uno cada 10 minutos). Sin abrir el enlace en 7 días, se borra.
+- **Correo del mes** (`enviarMensual`): se activa desde la página de cada país (`/eventos/trail/peru`). Sale en la primera semana del mes, solo si hay carreras: primero las que abrieron inscripción en los últimos 31 días (`calendario_vistos.abierta`) y luego las de los próximos cuatro meses.
+- **Calificaciones** (`src/lib/notas.ts`, `/api/notas`, `/notas/[id]`): tres aspectos de 1 a 5. Cuentan solo si se confirman desde el correo, una por buzón y carrera; la nueva reemplaza a la anterior. Se juntan todas las ediciones (`serieDe`) y el promedio se muestra desde 3. No comprobamos que la persona la haya corrido.

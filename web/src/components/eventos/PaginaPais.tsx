@@ -3,7 +3,9 @@ import { CareFooter, CareHeader } from "@/components/care/Shell";
 import type { Categoria, Evento } from "@/lib/eventos-types";
 import { ETIQUETA_CATEGORIA } from "@/lib/eventos-types";
 import { nombreMes } from "@/lib/fechas";
+import { correoConfigurado } from "@/lib/correo";
 import { anios, type PaisConCarreras } from "@/lib/por-pais";
+import { AvisameMes } from "./Avisame";
 import { ContarVisita } from "./Contar";
 import { TarjetaEvento } from "./TarjetaEvento";
 
@@ -23,7 +25,7 @@ export function PaginaPais({ categoria, pais, lista, otros }: { categoria: Categ
           {[...porMes].map(([mes, carreras]) => (
             <section key={mes}><h2>{nombreMes(mes)}</h2><ul className="care-event-list">{carreras.map((e) => <li key={e.slug}><TarjetaEvento evento={e} /></li>)}</ul></section>
           ))}
-          <div className="care-more"><a className="care-button care-button-secondary" href={filtro}>Ver en el calendario</a></div>
+          <div className="care-more"><a className="care-button care-button-secondary" href={filtro}>Ver en el calendario</a>{correoConfigurado() && <AvisameMes iso={lista[0].iso} pais={pais} />}</div>
         </div></Escena>
         {otros.length > 0 && <nav className="care-otros-paises" aria-label={`${ETIQUETA_CATEGORIA[categoria]} en otros países`}>
           <h2>{ETIQUETA_CATEGORIA[categoria]} en otros países</h2>

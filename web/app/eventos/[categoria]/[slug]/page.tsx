@@ -8,13 +8,16 @@ import { Avisame } from "@/components/eventos/Avisame";
 import { ContarVisita, EnlaceContado } from "@/components/eventos/Contar";
 import { GuiaCarrera } from "@/components/eventos/GuiaCarrera";
 import { Guardar } from "@/components/eventos/Guardar";
+import { Notas } from "@/components/eventos/Notas";
 import { PaginaPais } from "@/components/eventos/PaginaPais";
 import { PlanViaje } from "@/components/eventos/PlanViaje";
 import { SITE_URL } from "@/lib/config";
+import { resumenNotas } from "@/lib/cuenta-store";
 import { correoConfigurado } from "@/lib/correo";
 import { calendario, hoyISO, obtenerEvento, proximos } from "@/lib/eventos";
 import { ETIQUETA_CATEGORIA, esCategoria } from "@/lib/eventos-types";
 import { anios, carrerasEn, paisesDe } from "@/lib/por-pais";
+import { serieDe } from "@/lib/notas";
 import { rangoFechas } from "@/lib/fechas";
 import { hayPrecios } from "@/lib/precios";
 
@@ -57,6 +60,8 @@ export default async function Page(props: Props) {
     return <PaginaPais {...p} />;
   }
   const hoy = hoyISO(), paso = e.fin < hoy;
+  // Sin la base, la página sigue funcionando sin calificaciones.
+  const notas = await resumenNotas(serieDe(e.slug)).catch(() => null);
   const datos = {
     "@context": "https://schema.org", "@type": "SportsEvent", name: e.nombre, startDate: e.inicio, endDate: e.fin, sport: ETIQUETA_CATEGORIA[e.categoria],
     eventStatus: "https://schema.org/EventScheduled", url: e.url,
@@ -74,6 +79,7 @@ export default async function Page(props: Props) {
         {!paso && <div className="care-event-cta"><EnlaceContado accion="web" slug={e.slug} className="care-button care-button-secondary" href={e.url} target="_blank" rel="noopener noreferrer">{e.abierta ? "Inscribirme" : "Ver detalles"} <ArrowUpRight size={18} aria-hidden="true" /><span className="sr-only"> (abre otra pestaña)</span></EnlaceContado>{e.inicio > hoy && correoConfigurado() && <Avisame slug={e.slug} abierta={Boolean(e.abierta)} />}<AlCalendario evento={e} /><Guardar slug={e.slug} /></div>}
         {paso ? <p className="care-notice">Esta competencia ya pasó.</p> : <Escena><PlanViaje evento={e} hoy={hoy} conPrecios={hayPrecios()} conAvisos={e.inicio > hoy && correoConfigurado()} /></Escena>}
         {!paso && <GuiaCarrera evento={e} />}
+        <Notas slug={e.slug} nombre={e.nombre} paso={paso} resumen={notas} conCorreo={correoConfigurado()} />
       </main>
       <CareFooter />
     </div>

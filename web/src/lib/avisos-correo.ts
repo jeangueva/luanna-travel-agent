@@ -4,11 +4,13 @@ import { anotarBusquedas, anotarEnviados, anotarVistos, anotarVuelos, avisosConf
 import { nochesAntes, ventanaEstadia } from "./afiliados";
 import { bajo, describir, MAX_EN_CORREO, motivo, nuevasPara, type Filtro } from "./busquedas";
 import { SITE_URL } from "./config";
+import { anotarAbiertas, anotarMensuales, limpiarSinConfirmar, mensualesPendientes } from "./cuenta-store";
 import { escapeHtml, REMITENTE } from "./correo";
 import { calendario, hoyISO } from "./eventos";
 import type { Evento } from "./eventos-types";
-import { rangoFechas } from "./fechas";
+import { nombreMes, rangoFechas, sumarDias } from "./fechas";
 import { ORIGENES } from "./origenes";
+import { nombrePais } from "./propuestas";
 import { buscarVuelos, hayPrecios } from "./precios";
 
 interface Correo { from: string; to: string[]; subject: string; html: string; text: string; headers?: Record<string, string> }
@@ -19,8 +21,8 @@ function armar(correo: string, id: string, asunto: string, lineas: string[], bot
   const p = (t: string, s: string) => `<p style="margin:0 0 16px;${s}">${t}</p>`;
   return {
     from: REMITENTE, to: [correo], subject: asunto.slice(0, 150),
-    html: `<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:#3b2116;max-width:520px;background:#f7f0e7;padding:28px;border-radius:20px">${lineas.map((l, i) => p(escapeHtml(l), i ? "" : "font-size:22px;font-weight:600")).join("")}${lista.map((x) => p(`<a href="${escapeHtml(x.url)}" style="color:#3b2116;font-weight:600">${escapeHtml(x.titulo)}</a><br><span style="font-size:14px;color:#6f5849">${escapeHtml(x.sub)}</span>`, "")).join("")}${p(`<a href="${escapeHtml(boton[1])}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#3b2116;color:#f6ede2;text-decoration:none;font-weight:600">${escapeHtml(boton[0])}</a>`, "")}<p style="margin:0;font-size:13px;color:#6f5849">${escapeHtml(pie)} <a href="${enlace(id)}" style="color:#6f5849">${escapeHtml(salir)}</a></p></div>`,
-    text: `${[...lineas, ...lista.map((x) => `${x.titulo}\n${x.sub}\n${x.url}`)].join("\n\n")}\n\n${boton[0]}: ${boton[1]}\n\n${pie} ${salir}: ${enlace(id)}`,
+    html: `<div style="font-family:-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:#3b2116;max-width:520px;background:#f7f0e7;padding:28px;border-radius:20px">${lineas.map((l, i) => p(escapeHtml(l), i ? "" : "font-size:22px;font-weight:600")).join("")}${lista.map((x) => p(`<a href="${escapeHtml(x.url)}" style="color:#3b2116;font-weight:600">${escapeHtml(x.titulo)}</a><br><span style="font-size:14px;color:#6f5849">${escapeHtml(x.sub)}</span>`, "")).join("")}${p(`<a href="${escapeHtml(boton[1])}" style="display:inline-block;padding:14px 24px;border-radius:999px;background:#3b2116;color:#f6ede2;text-decoration:none;font-weight:600">${escapeHtml(boton[0])}</a>`, "")}<p style="margin:0;font-size:13px;color:#6f5849">${escapeHtml(pie)}${salir && ` <a href="${enlace(id)}" style="color:#6f5849">${escapeHtml(salir)}</a>`}</p></div>`,
+    text: `${[...lineas, ...lista.map((x) => `${x.titulo}\n${x.sub}\n${x.url}`)].join("\n\n")}\n\n${boton[0]}: ${boton[1]}\n\n${pie}${salir && ` ${salir}: ${enlace(id)}`}`,
     headers: { "List-Unsubscribe": `<${SITE_URL}/api/avisos/${id}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
   };
 }
@@ -57,6 +59,34 @@ export function correoVuelo(correo: string, id: string, e: Evento, ciudad: strin
   return antes === undefined
     ? armar(correo, id, `Seguimos tu vuelo a ${e.nombre}`, ["Seguimos tu vuelo", `${e.nombre} · ${cuando}`, `Desde ${ciudad}, hoy desde US$ ${usd}. Te escribiremos si baja al menos 10 %.`], ["Ver vuelos", pagina(e)], "¿No lo pediste?")
     : armar(correo, id, `Bajó el vuelo a ${e.nombre}: US$ ${usd}`, [`Bajó de US$ ${antes} a US$ ${usd}`, `Desde ${ciudad} para ${e.nombre}, ${cuando}.`, cola], ["Ver vuelos", pagina(e)], "Te escribimos porque sigues este vuelo.");
+}
+
+/** Sin el botón "Cancelar suscripción" del correo: borraría la lista sin preguntar. El enlace va después de # para que no quede en registros ni se pase a otros sitios. */
+export function correoTemporada(correo: string, id: string): Correo {
+  return { ...armar(correo, id, "Tu enlace a Mi temporada", ["Mi temporada, en todos tus equipos", "Abre este enlace en cada celular o computadora donde quieras verla y toca «Unir este equipo». Lo que guardes en uno aparece en los demás.", "No lo reenvíes: quien lo tenga puede ver y cambiar tu lista."], ["Abrir Mi temporada", `${SITE_URL}/temporada#k=${id}`], "¿No lo pediste?", [], "Borrar mi temporada de Luanna"), headers: undefined };
+}
+export function correoMensualActivado(correo: string, id: string, iso: string): Correo {
+  return armar(correo, id, `Cada mes, las carreras de ${nombrePais(iso)}`, ["Listo", `La primera semana de cada mes te enviamos las competencias de ${nombrePais(iso)}: las que abrieron inscripción y las que vienen. Si no hay ninguna, no te escribimos.`], ["Ver competencias", SITE_URL], "¿No lo pediste?");
+}
+export function correoNota(correo: string, id: string, e: Evento): Correo {
+  return { ...armar(correo, id, `Confirma tu calificación de ${e.nombre}`, ["Confirma tu calificación", `${e.nombre}. Se suma al promedio cuando la publiques. Tu correo no se muestra.`], ["Revisar y publicar", `${SITE_URL}/notas/${id}`], "Si no fuiste tú, no hagas nada: se borra sola en una semana.", [], ""), headers: undefined };
+}
+
+export interface DelMes { recien: Evento[]; vienen: Evento[] }
+/** Las que abrieron inscripción en los últimos 31 días y las que se corren en los próximos cuatro meses. */
+export function delMes(iso: string, eventos: Evento[], abiertas: Map<string, number>, ahora: Date): DelMes {
+  const hoy = ahora.toISOString().slice(0, 10), mias = eventos.filter((e) => e.iso === iso && e.inicio > hoy).sort((a, b) => a.inicio.localeCompare(b.inicio));
+  const recien = mias.filter((e) => e.abierta && (abiertas.get(e.slug) ?? 0) > ahora.getTime() - 31 * 86400000);
+  return { recien, vienen: mias.filter((e) => !recien.includes(e) && e.inicio <= sumarDias(hoy, 120)) };
+}
+const POR_LISTA = 8;
+export function correoMensual(correo: string, id: string, iso: string, mes: string, { recien, vienen }: DelMes): Correo {
+  const n = recien.length, lista = [...recien, ...vienen].slice(0, POR_LISTA), total = n + vienen.length;
+  const nombre = nombreMes(mes).split(" ")[0].toLowerCase();
+  return armar(correo, id, n ? `${n === 1 ? "Abrió inscripción 1 carrera" : `Abrieron inscripción ${n} carreras`} en ${nombrePais(iso)}` : `Las próximas carreras en ${nombrePais(iso)}`,
+    [`${nombrePais(iso)}, ${nombre}`, n ? "Primero, las que abrieron inscripción hace poco." : "Estas son las que vienen en los próximos meses.", ...(total > lista.length ? [`Hay ${total - lista.length} más en el calendario.`] : [])],
+    ["Ver el calendario", `${SITE_URL}/?${new URLSearchParams({ pais: nombrePais(iso) })}`], "Recibes este correo una vez al mes.",
+    lista.map((e) => ({ titulo: e.nombre, sub: `${rangoFechas(e.inicio, e.fin)} · ${e.ciudad}. ${recien.includes(e) ? "Inscripción recién abierta." : e.abierta ? "Inscripción abierta." : "Inscripción por confirmar."}`, url: pagina(e) })));
 }
 
 /** Hasta 100 correos en una sola llamada. La clave evita repetirlos si se reintenta. */
@@ -136,4 +166,17 @@ export async function enviarVuelosQueBajaron(ahora = new Date()): Promise<number
   const salio = !bajaron.length || await enviar(bajaron.map(({ v, usd }) => correoVuelo(v.correo, v.id, porSlug.get(v.slug)!, ORIGENES.get(v.origen)!.ciudad, usd, v.usd)));
   if (filas.length) await anotarVuelos(filas.map(({ v, usd }) => ({ id: v.id, usd: salio && bajaron.some((b) => b.v.id === v.id) ? usd : null })));
   return salio ? bajaron.length : 0;
+}
+
+/** La primera semana de cada mes. Quien no tiene nada ese mes no recibe correo, pero se anota para no volver a mirarlo. */
+export async function enviarMensual(ahora = new Date()): Promise<number> {
+  const eventos = await calendario(), abiertas = await anotarAbiertas(eventos.filter((e) => e.abierta).map((e) => e.slug)); // También fuera de la primera semana.
+  await limpiarSinConfirmar();
+  if (ahora.getUTCDate() > 7 || !horaAmable(ahora) || !process.env.RESEND_API_KEY) return 0;
+  const mes = ahora.toISOString().slice(0, 7);
+  const filas = (await mensualesPendientes(mes, POR_VUELTA)).map((m) => ({ m, d: delMes(m.iso, eventos, abiertas, ahora) }));
+  const con = filas.filter((f) => f.d.recien.length + f.d.vienen.length);
+  if (con.length && !(await enviar(con.map(({ m, d }) => correoMensual(m.correo, m.id, m.iso, mes, d))))) return 0;
+  await anotarMensuales(filas.map((f) => f.m.id), mes);
+  return con.length;
 }
