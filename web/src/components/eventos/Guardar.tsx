@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { guardarTemporada, leerTemporada } from "@/lib/temporada";
 
-/** Suma o quita la competencia de "Mi temporada". */
+/** Suma o quita la competencia de "Mis carreras". */
 export function Guardar({ slug }: { slug: string }) {
   const [guardada, setGuardada] = useState(false);
   const [aviso, setAviso] = useState("");
@@ -16,7 +16,7 @@ export function Guardar({ slug }: { slug: string }) {
   return (
     <>
       <button type="button" className="care-button care-button-secondary" aria-pressed={guardada} onClick={cambiar}>{guardada ? <BookmarkCheck size={18} aria-hidden="true" /> : <Bookmark size={18} aria-hidden="true" />} {guardada ? "Guardada" : "Guardar"}</button>
-      <p className="care-guardada" role="status">{aviso === "ok" ? <>Está en <a href="/temporada">Mi temporada</a>.</> : aviso}</p>
+      <p className="care-guardada" role="status">{aviso === "ok" ? <>Está en <a href="/temporada">Mis carreras</a>.</> : aviso}</p>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import incluidos from "../../data/eventos.json";
+import { hoyISO } from "./fechas";
 import { enlacePermitido, esCategoria, textoSano, type Categoria, type Evento } from "./eventos-types";
 
 /**
@@ -50,7 +51,7 @@ export async function calendario(): Promise<Evento[]> {
   return filas;
 }
 
-export const hoyISO = () => new Date().toISOString().slice(0, 10);
+export { hoyISO };
 
 /** Solo lo que aún no empieza, de lo más próximo a lo más lejano. */
 export function proximos(lista: Evento[], hoy = hoyISO(), categoria?: Categoria): Evento[] {

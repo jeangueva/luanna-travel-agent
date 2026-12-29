@@ -32,7 +32,7 @@ const FILAS: [string, (e: ParaComparar) => string][] = [
   ["Inscripción", (e) => (e.abierta ? "Abierta" : "Aún no abre o sin dato")],
 ];
 
-/** Hasta tres carreras lado a lado. Lee ?c=a,b,c; sin eso, las primeras de Mi temporada. */
+/** Hasta tres carreras lado a lado. Lee ?c=a,b,c; sin eso, las primeras de Mis carreras. */
 export function Comparar({ eventos }: { eventos: ParaComparar[] }) {
   const [slugs, setSlugs] = useState<string[] | null>(null);
   useEffect(() => {
@@ -42,7 +42,7 @@ export function Comparar({ eventos }: { eventos: ParaComparar[] }) {
   if (!slugs) return <p className="care-helper" role="status">Cargando…</p>;
   const lista = slugs.map((s) => eventos.find((e) => e.slug === s)).filter((e): e is ParaComparar => Boolean(e));
   if (lista.length < 2) return (
-    <div className="care-panel care-empty"><h3>Elige al menos dos carreras</h3><p>Guarda las que te interesan y compáralas desde Mi temporada.</p><a className="care-button" href="/">Ver competencias</a></div>
+    <div className="care-panel care-empty"><h3>Elige al menos dos carreras</h3><p>Guarda las que te interesan y compáralas desde Mis carreras.</p><a className="care-button" href="/">Ver competencias</a></div>
   );
   return (
     <div className="care-comparar-wrap">

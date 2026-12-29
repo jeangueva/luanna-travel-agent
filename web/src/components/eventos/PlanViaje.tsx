@@ -42,8 +42,9 @@ export function PlanViaje({ evento: e, hoy, conPrecios = false, conAvisos = fals
   useEffect(() => {
     const q = new URLSearchParams(window.location.search), a = q.get("llegada") ?? "", b = q.get("regreso") ?? "", n = Number(q.get("personas"));
     if ([a, b].every((f) => /^20\d\d-\d\d-\d\d$/.test(f)) && a >= hoy && b > a && a >= sumarDias(e.inicio, -60) && b <= sumarDias(e.fin, 60)) { setLlegada(a); setSalida(b); setDeGrupo(true); }
+    if (q.get("ver") === "vuelos" && e.aeropuerto) setPestana("vuelos");
     if (Number.isInteger(n) && n >= 1 && n <= 6) setPersonas(n);
-  }, [e.inicio, e.fin, hoy]);
+  }, [e.inicio, e.fin, e.aeropuerto, hoy]);
 
   const codigo = codigoDe(origen), destino = e.aeropuerto?.codigo;
   useEffect(() => {

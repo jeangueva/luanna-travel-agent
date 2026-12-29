@@ -7,7 +7,7 @@ import { diasFaltantes } from "./fechas";
 const CLAVE = "luanna-temporada", LLAVE = "luanna-temporada-llave", PENDIENTE = "luanna-temporada-cambios";
 export const MAX_TEMPORADA = 40;
 const vale = (s: unknown): s is string => typeof s === "string" && /^[a-z0-9-]{1,140}$/.test(s);
-export const limpiar = (x: unknown): string[] => [...new Set((Array.isArray(x) ? x : []).filter(vale))].slice(0, MAX_TEMPORADA);
+export const limpiar = (x: unknown): string[] => [...new Set((Array.isArray(x) ? x : []).filter(vale))].slice(-MAX_TEMPORADA); // Las más nuevas: las ya corridas siguen en la lista.
 export const esLlave = (x: unknown): x is string => typeof x === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(x);
 
 export function leerTemporada(): string[] {

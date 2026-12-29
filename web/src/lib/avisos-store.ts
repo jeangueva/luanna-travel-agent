@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
 import { buzon, type Aviso, type Estado } from "./avisos";
 import type { Filtro } from "./busquedas";
+import { huella, POR_BUZON, POR_DIA } from "./envios";
 
 function database() {
   const url = process.env.DATABASE_URL;
@@ -8,26 +9,22 @@ function database() {
   return neon(url);
 }
 
-/** Para que nadie use el formulario para molestar a otro ni agote los correos del día. */
-const POR_CORREO = 5, POR_DIA = 80;
-
 /** Activa el aviso. "ya" si estaba activo (no se le escribe otra vez) y "tope" si se llegó al límite del día. */
 export async function apuntar(correo: string, slug: string, e: Estado): Promise<{ id: string } | "ya" | "tope"> {
-  const sql = database();
+  const sql = database(), h = huella(correo);
   // Una a la vez, para que muchas a la vez no pasen el tope. La respuesta no delata si ese correo ya estaba apuntado.
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
-        OR (SELECT count(*) FROM calendario_avisos WHERE enviado > now() - interval '1 day' AND ${buzon(correo)} = (
-          CASE WHEN split_part(correo, '@', 2) IN ('gmail.com', 'googlemail.com')
-            THEN replace(split_part(split_part(correo, '@', 1), '+', 1), '.', '') || '@gmail.com'
-            ELSE split_part(split_part(correo, '@', 1), '+', 1) || '@' || split_part(correo, '@', 2) END)) >= ${POR_CORREO} AS lleno
+      SELECT (SELECT count(*) FROM calendario_envios WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+        OR (SELECT count(*) FROM calendario_envios WHERE buzon = ${h} AND enviado > now() - interval '1 day') >= ${POR_BUZON} AS lleno
     ), nuevo AS (
       INSERT INTO calendario_avisos (correo, slug, inicio, abierta, recordado, confirmado)
       SELECT ${correo}, ${slug}, ${e.inicio}, ${e.abierta}, ${e.recordado}, now() FROM tope WHERE NOT lleno
       ON CONFLICT (correo, slug) DO UPDATE SET enviado = now(), confirmado = now(), inicio = EXCLUDED.inicio, abierta = EXCLUDED.abierta, recordado = EXCLUDED.recordado
         WHERE calendario_avisos.confirmado IS NULL
       RETURNING id
+    ), envio AS (
+      INSERT INTO calendario_envios (buzon) SELECT ${h} FROM nuevo
     )
     SELECT lleno, (SELECT id FROM nuevo) AS id FROM tope`], { isolationLevel: "ReadCommitted" });
   const { lleno, id } = filas[0] as { lleno: boolean; id: string | null };
@@ -40,15 +37,17 @@ const leerAlta = (f: { lleno: boolean; id: string | null }): Nuevo => (f.lleno ?
 export async function apuntarBusqueda(correo: string, f: Filtro, origen: string): Promise<Nuevo> {
   // Si el correo ya tiene búsquedas, no se tocan: solo quien tiene el enlace
   // privado puede cambiarlas, pausarlas o reactivarlas.
-  const sql = database(), b = buzon(correo), uno = JSON.stringify([f]);
+  const sql = database(), b = buzon(correo), h = huella(correo), uno = JSON.stringify([f]);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
-        OR (SELECT count(*) FROM calendario_busquedas WHERE creado > now() - interval '1 day' AND buzon = ${b}) >= ${POR_CORREO} AS lleno
+      SELECT (SELECT count(*) FROM calendario_envios WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+        OR (SELECT count(*) FROM calendario_envios WHERE buzon = ${h} AND enviado > now() - interval '1 day') >= ${POR_BUZON} AS lleno
     ), nueva AS (
       INSERT INTO calendario_busquedas (correo, buzon, filtros, origen)
       SELECT ${correo}, ${b}, ${uno}::jsonb, ${origen} FROM tope WHERE NOT lleno AND NOT EXISTS (SELECT 1 FROM calendario_busquedas WHERE correo = ${correo})
       RETURNING id
+    ), envio AS (
+      INSERT INTO calendario_envios (buzon) SELECT ${h} FROM nueva
     )
     SELECT lleno, (SELECT id FROM nueva) AS id FROM tope`], { isolationLevel: "ReadCommitted" });
   return leerAlta(filas[0] as { lleno: boolean; id: string | null });
@@ -56,14 +55,16 @@ export async function apuntarBusqueda(correo: string, f: Filtro, origen: string)
 
 /** Sigue el precio del vuelo a una competencia desde una ciudad. */
 export async function apuntarVuelo(correo: string, slug: string, origen: string, usd: number): Promise<Nuevo> {
-  const sql = database(), b = buzon(correo);
+  const sql = database(), b = buzon(correo), h = huella(correo);
   const [, filas] = await sql.transaction([sql`SELECT pg_advisory_xact_lock(7007)`, sql`
     WITH tope AS (
-      SELECT (SELECT n FROM calendario_correos_hoy) >= ${POR_DIA}
-        OR (SELECT count(*) FROM calendario_vuelos WHERE creado > now() - interval '1 day' AND buzon = ${b}) >= ${POR_CORREO} AS lleno
+      SELECT (SELECT count(*) FROM calendario_envios WHERE enviado > now() - interval '1 day') >= ${POR_DIA}
+        OR (SELECT count(*) FROM calendario_envios WHERE buzon = ${h} AND enviado > now() - interval '1 day') >= ${POR_BUZON} AS lleno
     ), nuevo AS (
       INSERT INTO calendario_vuelos (correo, buzon, slug, origen, usd) SELECT ${correo}, ${b}, ${slug}, ${origen}, ${usd} FROM tope WHERE NOT lleno
       ON CONFLICT (correo, slug, origen) DO NOTHING RETURNING id
+    ), envio AS (
+      INSERT INTO calendario_envios (buzon) SELECT ${h} FROM nuevo
     )
     SELECT lleno, (SELECT id FROM nuevo) AS id FROM tope`], { isolationLevel: "ReadCommitted" });
   return leerAlta(filas[0] as { lleno: boolean; id: string | null });

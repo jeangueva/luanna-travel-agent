@@ -4,6 +4,7 @@ import { describir, type Filtro } from "@/lib/busquedas";
 import { Escena } from "@/components/care/Escena";
 import { Plus, Search } from "lucide-react";
 import { CATEGORIAS, ETIQUETA_CATEGORIA, esCategoria, type Categoria } from "@/lib/eventos-types";
+import { contar } from "@/lib/clics";
 import { nombreMes } from "@/lib/fechas";
 import { AvisameNuevas } from "./Avisame";
 import { CercaDeTi, RADIO_KM, cercaDe, km, type Cerca } from "./CercaDeTi";
@@ -24,7 +25,7 @@ const plano = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerC
 const cae = (e: EventoResumen, mes: string) => /^\d{4}-\d\d$/.test(mes) && e.inicio.slice(0, 7) <= mes && e.fin.slice(0, 7) >= mes;
 
 /** Buscador, mes, chips por deporte y lista. Los filtros viven en la URL para poder compartirlos. */
-export function Calendario({ eventos, deporteInicial = null, conAvisos = false }: { eventos: EventoResumen[]; deporteInicial?: Categoria | null; conAvisos?: boolean }) {
+export function Calendario({ eventos, destacada = null, deporteInicial = null, conAvisos = false }: { eventos: EventoResumen[]; destacada?: string | null; deporteInicial?: Categoria | null; conAvisos?: boolean }) {
   const [deporte, setDeporte] = useState<Categoria | null>(deporteInicial);
   const [texto, setTexto] = useState("");
   const [paises, setPaises] = useState<string[]>([]);
@@ -90,6 +91,8 @@ export function Calendario({ eventos, deporteInicial = null, conAvisos = false }
   const escondido = deporte && !A_LA_VISTA.includes(deporte) ? deporte : null;
 
   const sinFiltros = deporte === deporteInicial && !texto && !paises.length && !mes && !cerca;
+  // La patrocinada va solo en la lista sin filtrar: a quien busca algo concreto no se le pone nada delante.
+  const pagada = sinFiltros ? eventos.find((e) => e.slug === destacada) : undefined;
   const visibles = extra + (sinFiltros ? DE_ENTRADA : PAGINA);
   // Las filas acompañan a quien explora o no encontró nada; con resultados, estorban.
   const filas = useMemo(() => deportes.filter((c) => c !== deporteInicial).map((c) => ({ c, lista: eventos.filter((e) => e.categoria === c).slice(0, EN_FILA) })), [deportes, deporteInicial, eventos]);
@@ -136,6 +139,7 @@ export function Calendario({ eventos, deporteInicial = null, conAvisos = false }
       </p>
       {lista.length ? (
         <>
+          {pagada && <div className="care-patrocinada" onClick={() => contar("destacada", pagada.slug)}><p>Patrocinado</p><TarjetaEvento evento={pagada} /></div>}
           <ul className={`care-event-list${entrando ? " entrando" : ""}`}>{lista.slice(0, visibles).map((e, i) => <li key={e.slug} style={{ "--i": i } as React.CSSProperties}><TarjetaEvento evento={e} nota={nota(e)} /></li>)}</ul>
           {(lista.length > visibles || avisar) && <div className="care-more">{lista.length > visibles && <button type="button" className="care-button care-button-secondary" onClick={() => setExtra(extra + PAGINA)}>Ver más</button>}{avisar}</div>}
         </>

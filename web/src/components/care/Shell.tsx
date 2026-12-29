@@ -13,7 +13,7 @@ export function CareHeader({ volver = false, temporada = false }: { volver?: boo
     <header className="care-header">
       <a className="care-skip" href="#contenido">Saltar al contenido</a>
       <div className="care-container care-header-inner care-header-site">
-        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}{temporada && <a className="care-pill" href="/temporada"><Bookmark size={18} aria-hidden="true" /> Temporada</a>}</div>
+        <div>{volver && <a className="care-pill" href="/" aria-label="Volver a las competencias"><ArrowLeft size={18} aria-hidden="true" /> Volver</a>}{temporada && <a className="care-pill" href="/temporada"><Bookmark size={18} aria-hidden="true" /> Mis carreras</a>}</div>
         <Brand />
         <nav aria-label="Principal" className="care-menu"><Apoyanos /><a className="care-pill" href="/ayuda">Ayuda</a></nav>
       </div>
@@ -27,8 +27,9 @@ export function CareFooter() {
       <div className="care-container care-footer-inner">
         <span>© {new Date().getFullYear()} Luanna</span>
         <nav aria-label="Información">
-          <a href="/temporada">Mi temporada</a>
-          <a href="/agregar">Agrega tu competencia</a>
+          <a href="/temporada">Mis carreras</a>
+          <a href="/guias">Guías</a>
+          <a href="/organizadores">Para organizadores</a>
           <a href="/ayuda">Ayuda</a>
           <a href="/privacidad">Privacidad</a>
           <a href="/terminos">Términos</a>
