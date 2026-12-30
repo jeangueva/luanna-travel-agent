@@ -2,7 +2,7 @@ import { sumarDias } from "./fechas";
 import type { Evento } from "./eventos-types";
 
 /** Avisos por correo de una competencia (ver migrations/007_calendario_avisos.sql). */
-export interface Aviso { id: string; correo: string; slug: string; inicio: string; abierta: boolean; recordado: number }
+export interface Aviso { id: string; correo: string; slug: string; inicio: string; abierta: boolean; recordado: number; /** Cuándo se apuntó. */ creado?: string | Date }
 export type Estado = Pick<Aviso, "inicio" | "abierta" | "recordado">;
 export type Motivo = "inscripcion" | "fecha" | "reserva";
 
@@ -37,4 +37,14 @@ export function novedades(a: Estado, e: Evento | undefined, hoy: string): { moti
   if (t < a.recordado) motivos.push("reserva");
   // `abierta` no vuelve a falso: si la fuente titubea, no se avisa dos veces.
   return motivos.length ? { motivos, estado: { inicio: e.inicio, abierta: a.abierta || Boolean(e.abierta), recordado: Math.min(a.recordado, t) } } : null;
+}
+
+/**
+ * A quien se apuntó antes se le prometió escribirle solo por tres motivos: no recibe el correo
+ * del final, y su aviso se borra al empezar la carrera, como se le dijo.
+ */
+export const DESDE_FINAL = "2026-12-31T00:00:00Z";
+/** Al día siguiente de terminar, y hasta una semana después por si la tarea no corrió. */
+export function toca(a: Pick<Aviso, "creado">, e: Pick<Evento, "fin"> | undefined, hoy: string): boolean {
+  return Boolean(e && a.creado && new Date(a.creado) >= new Date(DESDE_FINAL) && e.fin < hoy && e.fin >= sumarDias(hoy, -7));
 }

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { novedades, type Motivo } from "./avisos";
-import { anotarBusquedas, anotarEnviados, anotarVistos, anotarVuelos, avisosConfirmados, borrarVuelosViejos, busquedasListas, limpiarAvisos, vuelosPorRevisar } from "./avisos-store";
+import { novedades, toca, type Motivo } from "./avisos";
+import { anotarBusquedas, anotarEnviados, anotarVistos, anotarVuelos, avisosConfirmados, borrarAvisos, borrarVuelosViejos, busquedasListas, limpiarAvisos, vuelosPorRevisar } from "./avisos-store";
 import { nochesAntes, ventanaEstadia } from "./afiliados";
 import { bajo, describir, MAX_EN_CORREO, motivo, nuevasPara, type Filtro } from "./busquedas";
 import { SITE_URL } from "./config";
@@ -30,7 +30,7 @@ function armar(correo: string, id: string, asunto: string, lineas: string[], bot
 
 /** Se envía una vez, al activar. Si fue otra persona quien puso este correo, aquí mismo puede darse de baja. */
 export function correoActivado(correo: string, id: string, e: Evento): Correo {
-  return armar(correo, id, `Avisos activados: ${e.nombre}`, ["Avisos activados", `${e.nombre} · ${rangoFechas(e.inicio, e.fin)} · ${e.ciudad}, ${e.pais}`, `Te escribiremos solo ${e.abierta ? "" : "cuando abra la inscripción, "}si cambia la fecha y cuando convenga reservar.`], ["Ver hoteles y vuelos", pagina(e)], "¿No pediste estos avisos?");
+  return armar(correo, id, `Avisos activados: ${e.nombre}`, ["Avisos activados", `${e.nombre} · ${rangoFechas(e.inicio, e.fin)} · ${e.ciudad}, ${e.pais}`, `Te escribiremos solo ${e.abierta ? "" : "cuando abra la inscripción, "}si cambia la fecha, cuando convenga reservar y al terminar, con tu medalla.`], ["Ver hoteles y vuelos", pagina(e)], "¿No pediste estos avisos?");
 }
 
 export function correoNovedad(correo: string, id: string, e: Evento, motivos: Motivo[]): Correo {
@@ -43,6 +43,11 @@ export function correoNovedad(correo: string, id: string, e: Evento, motivos: Mo
   const asunto: Record<Motivo, string> = { fecha: `Cambió la fecha de ${e.nombre}`, inscripcion: `Ya puedes inscribirte en ${e.nombre}`, reserva: `Se acerca ${e.nombre}: reserva tu viaje` };
   const principal = (["fecha", "inscripcion", "reserva"] as const).find((m) => motivos.includes(m))!;
   return armar(correo, id, asunto[principal], [e.nombre, `${cuando} · ${e.ciudad}, ${e.pais}`, ...motivos.map((m) => frase[m])], ["Ver la competencia", pagina(e)], "Te escribimos porque pediste avisos de esta competencia.");
+}
+
+/** El último correo de esa carrera. No da por hecho que la corrió. */
+export function correoFinal(correo: string, id: string, e: Evento): Correo {
+  return armar(correo, id, `¿Cómo te fue en ${e.nombre}?`, [`¿Cómo te fue en ${e.nombre}?`, "Si la corriste, ¡felicitaciones! Tu medalla te espera. También puedes calificar la carrera para ayudar a quien la corra el próximo año."], ["Recibir mi medalla", `${SITE_URL}/mis-carreras?corri=${e.slug}`], "Es el último correo sobre esta carrera: ya borramos tu aviso.", [], "");
 }
 
 const CAMBIAR = "Cambiar, pausar o salir";
@@ -110,7 +115,11 @@ export async function enviarNovedades(ahora = new Date()): Promise<number> {
   if (!horaAmable(ahora) || !process.env.RESEND_API_KEY) return 0;
   const hoy = hoyISO();
   const porSlug = new Map((await calendario()).map((e) => [e.slug, e]));
-  const tanda = (await avisosConfirmados()).flatMap((a) => {
+  const avisos = await avisosConfirmados();
+  const finales = avisos.filter((a) => toca(a, porSlug.get(a.slug), hoy)).slice(0, 100);
+  // Se borran solo si el correo salió; si falla, se intenta en la próxima vuelta.
+  if (finales.length && await enviar(finales.map((a) => correoFinal(a.correo, a.id, porSlug.get(a.slug)!)))) await borrarAvisos(finales.map((a) => a.id));
+  const tanda = avisos.flatMap((a) => {
     const e = porSlug.get(a.slug), n = novedades(a, e, hoy);
     return n ? [{ correo: correoNovedad(a.correo, a.id, e!, n.motivos), fila: { id: a.id, ...n.estado } }] : [];
   }).slice(0, 100);

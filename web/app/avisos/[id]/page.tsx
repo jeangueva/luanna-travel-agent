@@ -43,7 +43,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             {boton("Dejar de recibirlo")}
           </>}
           {aviso && "slug" in aviso && <>
-            <p>{aviso.tipo === "vuelo" ? `Te escribiremos solo si baja el vuelo${ciudad ? ` desde ${ciudad}` : ""}.` : "Te escribiremos solo si abre la inscripción, si cambia la fecha o cuando convenga reservar."}</p>
+            <p>{aviso.tipo === "vuelo" ? `Te escribiremos solo si baja el vuelo${ciudad ? ` desde ${ciudad}` : ""}.` : "Te escribiremos solo si abre la inscripción, si cambia la fecha, cuando convenga reservar y al terminar la carrera."}</p>
             {e && <a className="care-button" href={`/eventos/${e.categoria}/${e.slug}`}>Ver hoteles y vuelos</a>}
             {boton("Dejar de recibir avisos")}
           </>}

@@ -1,6 +1,7 @@
 import { neon } from "@neondatabase/serverless";
-import { buzon, type Aviso, type Estado } from "./avisos";
+import { buzon, DESDE_FINAL, type Aviso, type Estado } from "./avisos";
 import type { Filtro } from "./busquedas";
+import { sumarDias } from "./fechas";
 import { huella, POR_BUZON, POR_DIA } from "./envios";
 
 function database() {
@@ -131,7 +132,7 @@ export async function borrarVuelosViejos(slugs: string[]): Promise<void> {
   if (slugs.length) await database()`DELETE FROM calendario_vuelos WHERE slug NOT IN (SELECT jsonb_array_elements_text(${JSON.stringify(slugs)}::jsonb))`;
 }
 export async function avisosConfirmados(): Promise<Aviso[]> {
-  return (await database()`SELECT id, correo, slug, inicio, abierta, recordado FROM calendario_avisos WHERE confirmado IS NOT NULL ORDER BY creado`) as Aviso[];
+  return (await database()`SELECT id, correo, slug, inicio, abierta, recordado, creado FROM calendario_avisos WHERE confirmado IS NOT NULL ORDER BY creado`) as Aviso[];
 }
 export async function anotarEnviados(filas: ({ id: string } & Estado)[]): Promise<void> {
   await database()`
@@ -139,9 +140,13 @@ export async function anotarEnviados(filas: ({ id: string } & Estado)[]): Promis
     FROM jsonb_to_recordset(${JSON.stringify(filas)}::jsonb) AS x(id uuid, inicio text, abierta boolean, recordado integer)
     WHERE a.id = x.id`;
 }
-/** Nadie se queda en la lista más de lo necesario. */
+/** El correo del final es el último: con él se va el aviso. */
+export async function borrarAvisos(ids: string[]): Promise<void> {
+  await database()`DELETE FROM calendario_avisos WHERE id IN (SELECT x::uuid FROM jsonb_array_elements_text(${JSON.stringify(ids)}::jsonb) x)`;
+}
+/** Nadie se queda en la lista más de lo necesario. Los 20 días cubren las competencias largas y la semana del correo final. */
 export async function limpiarAvisos(hoy: string): Promise<void> {
-  await database()`DELETE FROM calendario_avisos WHERE inicio < ${hoy} OR (confirmado IS NULL AND enviado < now() - interval '7 days')`;
+  await database()`DELETE FROM calendario_avisos WHERE inicio < ${sumarDias(hoy, -20)} OR (inicio < ${hoy} AND creado < ${DESDE_FINAL}) OR (confirmado IS NULL AND enviado < now() - interval '7 days')`;
 }
 export async function contarAvisos(): Promise<{ slug: string; n: number }[]> {
   return (await database()`SELECT slug, count(*)::int AS n FROM calendario_avisos WHERE confirmado IS NOT NULL GROUP BY slug ORDER BY n DESC, slug LIMIT 20`) as { slug: string; n: number }[];
