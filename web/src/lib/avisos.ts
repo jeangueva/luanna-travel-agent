@@ -43,7 +43,7 @@ export function novedades(a: Estado, e: Evento | undefined, hoy: string): { moti
  * A quien se apuntó antes se le prometió escribirle solo por tres motivos: no recibe el correo
  * del final, y su aviso se borra al empezar la carrera, como se le dijo.
  */
-export const DESDE_FINAL = "2026-12-31T00:00:00Z";
+export const DESDE_FINAL = "2026-12-31T16:02:00Z";
 /** Al día siguiente de terminar, y hasta una semana después por si la tarea no corrió. */
 export function toca(a: Pick<Aviso, "creado">, e: Pick<Evento, "fin"> | undefined, hoy: string): boolean {
   return Boolean(e && a.creado && new Date(a.creado) >= new Date(DESDE_FINAL) && e.fin < hoy && e.fin >= sumarDias(hoy, -7));
