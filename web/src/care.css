@@ -943,3 +943,12 @@ html:has(.care-sheet[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .care-dias [data-carrera] { margin-inline: calc(-1 * var(--care-3)); padding-inline: var(--care-3); border-radius: 14px; background: var(--care-soft); }
 .care-dias [data-carrera] > span { color: var(--care-ink); }
 .care .care-tu-anio { margin: var(--care-2) 0 var(--care-4) !important; }
+
+/* Club, compartir lista y carrera de preparación. */
+.care-club-guardar { display: inline-flex; align-items: center; justify-content: center; gap: var(--care-2); align-self: flex-start; min-height: 44px; padding: 0 var(--care-2); border: 0; background: none; font: inherit; font-weight: 500; color: var(--care-ink); cursor: pointer; }
+.care-club-guardar[aria-pressed='true'] { color: var(--care-muted); }
+.care-club-guardar:focus-visible { outline: 3px solid var(--care-focus); outline-offset: 2px; border-radius: 12px; }
+.care-lista-elegir { margin-top: 0; text-align: left; }
+.care-equipaje.care-lista-elegir input:checked ~ span strong { color: var(--care-ink); text-decoration: none; }
+.care .care-previas { margin-top: var(--care-8); }
+.care .care-previas > p { max-width: 60ch; margin: var(--care-2) 0 var(--care-4); }

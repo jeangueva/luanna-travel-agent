@@ -8,6 +8,7 @@ import { metasDe } from "@/lib/entrenamiento";
 import { calendario, hoyISO } from "@/lib/eventos";
 import { diasFaltantes, rangoFechas } from "@/lib/fechas";
 import { pronosticoDe } from "@/lib/pronostico";
+import { candidatas } from "@/lib/preparacion";
 import { conPronostico } from "@/lib/pronostico-tipos";
 
 export const revalidate = 3600;
@@ -15,7 +16,7 @@ export const revalidate = 3600;
 export const metadata: Metadata = { title: "Prepara tu carrera", robots: { index: false } };
 
 export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params, hoy = hoyISO(), e = (await calendario()).find((x) => x.slug === slug && x.fin >= hoy);
+  const { slug } = await params, hoy = hoyISO(), todos = await calendario(), e = todos.find((x) => x.slug === slug && x.fin >= hoy);
   if (!e) notFound();
   const faltan = diasFaltantes(e.inicio), pronostico = await pronosticoDe(e, hoy);
   return (
@@ -25,7 +26,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
         <Titular>Prepara tu carrera</Titular>
         <ContarVisita accion="preparar" slug={e.slug} />
         <p className="care-event-meta"><a href={`/eventos/${e.categoria}/${e.slug}`}>{e.nombre}</a> · {rangoFechas(e.inicio, e.fin)}</p>
-        <Escena><Preparar hoy={hoy} evento={conPronostico(e, pronostico)} conClima={Boolean(pronostico)} inicial={faltan > 30 ? "entreno" : faltan > 3 ? "equipaje" : "viaje"} conPlan={e.inicio > hoy && metasDe(e.categoria).length > 0} /></Escena>
+        <Escena><Preparar hoy={hoy} previas={candidatas(e, todos, hoy)} evento={conPronostico(e, pronostico)} conClima={Boolean(pronostico)} inicial={faltan > 30 ? "entreno" : faltan > 3 ? "equipaje" : "viaje"} conPlan={e.inicio > hoy && metasDe(e.categoria).length > 0} /></Escena>
       </main>
       <CareFooter />
     </div>

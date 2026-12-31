@@ -59,7 +59,7 @@ export function VentanaAviso({ boton, titulo, explicacion, hecho, cuerpo, alList
 
 export function Avisame({ slug, abierta }: { slug: string; abierta: boolean }) {
   return <VentanaAviso boton="Avísame" titulo="Recibe avisos" cuerpo={() => ({ slug })} alListo={() => contar("avisame", slug)}
-    explicacion={<p>{abierta ? "Te escribimos si cambia la fecha y cuando convenga reservar." : "Te escribimos cuando abra la inscripción, si cambia la fecha y cuando convenga reservar."}</p>} />;
+    explicacion={<p>Te escribimos {abierta ? "" : "cuando abra la inscripción, "}si cambia la fecha, cuando convenga reservar y al terminar, con tu medalla.</p>} />;
 }
 
 /** Sigue el precio del vuelo desde la ciudad elegida. */

@@ -32,7 +32,7 @@ Ubicación: OpenStreetMap (Nominatim), con caché en `data/geocache.json`. Aerop
 
 ## Avisos por correo
 
-`/api/avisos` guarda correo y competencia (migración `007_calendario_avisos.sql`) y los avisos quedan activos al momento; manda un correo de bienvenida con el enlace de baja. La tarea que cada 6 horas llama a `/api/auditar/cron` envía las novedades, entre las 7:00 y las 19:00 de Lima: abre la inscripción, cambia la fecha, o faltan 60 y 21 días. Topes: 5 confirmaciones por correo y 80 en total al día. Sin `RESEND_API_KEY` el botón no aparece.
+`/api/avisos` guarda correo y competencia (migración `007_calendario_avisos.sql`) y los avisos quedan activos al momento; manda un correo de bienvenida con el enlace de baja. La tarea que cada 6 horas llama a `/api/auditar/cron` envía las novedades, entre las 7:00 y las 19:00 de Lima: abre la inscripción, cambia la fecha, o faltan 60 y 21 días. Al día siguiente de terminar sale el último, «¿Cómo te fue?», y el aviso se borra. Topes: 5 confirmaciones por correo y 80 en total al día. Sin `RESEND_API_KEY` el botón no aparece.
 
 ## Precio de referencia del vuelo
 
@@ -93,10 +93,11 @@ Regla: cada función vive en un solo sitio, en el momento en que sirve, y nunca 
 |---|---|---|
 | Portada y página de deporte | Calendario y, como mucho, una carrera con «Patrocinado» (solo sin filtros) | Tienda, socios, guías en portada |
 | Página de carrera | Hoteles, vuelos, clima (pronóstico real en los últimos días), un botón «Prepara tu carrera» y hasta 3 parecidas | Tienda, socios, publicidad |
-| `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, imagen para historias | Nada en venta |
+| `/preparar/<carrera>` · Entreno | Ritmo, nutrición, plan, imagen para historias y hasta 2 carreras de preparación | Nada en venta |
 | `/preparar/<carrera>` · Equipaje | Lista para marcar; un botón abre la tienda solo con lo que falta | Precios |
 | `/preparar/<carrera>` · Viaje | Tu viaje día a día, eSIM, seguro, traslado, bici, cerca de la sede y paseos | Tienda |
-| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» (imagen para historias, calendario, compartir la lista). La medalla sale al decir «Sí, la corrí» y queda en Corridas; «Tu año en carreras» sale ahí solo en diciembre y enero | Nada en venta |
+| `/mis-carreras` | Próximas, Corridas, Presupuesto, Comparar y «Más» (imagen para historias, calendario, compartir con tu club). La medalla sale al decir «Sí, la corrí» y queda en Corridas; «Tu año en carreras» sale ahí solo en diciembre y enero | Nada en venta |
+| `/club?n=…&c=…` | Las carreras de un club, para guardar las que quieras. Solo se llega con el enlace | Portada, buscadores, socios |
 | `/carreras`, por mes y por ciudad | Para quien llega de Google; se entra desde el pie | Portada, tienda, socios |
 | `/guias` | Qué llevar por deporte; se llega desde el pie y la página de deporte | Socios |
 | `/organizadores` | Agregar, insertar en su web, destacar | |
@@ -124,3 +125,9 @@ El menú, el título y el calendario van sobre un mismo paisaje (`.care-hero`, e
 - **Tu viaje, día a día** (`src/lib/viaje.ts`): en `/preparar/<carrera>` · Viaje. Usa las fechas elegidas al buscar hotel o vuelo, que se guardan en el navegador; si no hay, las sugeridas.
 - **Fechas libres** (`src/lib/libre.ts`): al final del panel «Fecha» de la portada. Queda en la dirección como `?desde=…&hasta=…`. La carrera entera debe caber; en las de más de tres días basta con uno, y la lista avisa «revisa qué día te toca».
 - **Tu año en carreras** (`src/lib/anio.ts`): la imagen se dibuja en el navegador, así que las carreras corridas no salen de ahí. Muestra hasta 6 medallas.
+
+## Correo del final, clubes y carrera de preparación
+
+- **«¿Cómo te fue?»** (`toca` y `correoFinal`): un solo correo, entre el día siguiente y una semana después de `fin`. No da por hecho que la persona corrió. Lleva a `/mis-carreras?corri=<carrera>`, que pregunta y entrega la medalla aunque la carrera no esté guardada en ese equipo. Solo lo recibe quien se apuntó después de `DESDE_FINAL`: a los anteriores se les prometió escribirles por otros motivos. Esa fecha debe ser igual o posterior a la publicación.
+- **Club** (`src/lib/club.ts`): nombre y carreras viajan en el enlace; no se guarda nada en el servidor. Como el nombre lo escribe cualquiera, no admite direcciones web ni sale en la vista previa o en buscadores. Si el club cambia su lista, comparte otro enlace. Los enlaces antiguos `/mis-carreras?c=…` siguen sirviendo.
+- **Carrera de preparación** (`src/lib/preparacion.ts`): de 3 a 8 semanas antes, a 1.500 km como mucho de tu ciudad (o de la sede si no la sabemos) y con una distancia al menos 25 % más corta. La distancia sale de la fuente o del nombre. Sin ninguna, el bloque no aparece.
