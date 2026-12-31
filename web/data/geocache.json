@@ -1129,5 +1129,13 @@
  "PE:Amazonas": {
   "lat": -5,
   "lng": -78
+ },
+ "PE:Tumbes": {
+  "lat": -3.83333,
+  "lng": -80.5
+ },
+ "PE:Pucallpa": {
+  "lat": -8.38207,
+  "lng": -74.53875
  }
 }

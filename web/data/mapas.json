@@ -506,4 +506,8 @@
 "43.66563,1.35389":{"slug":"hyrox-toulouse-2027","nombre":"HYROX Toulouse","categoria":"hyrox","inicio":"2027-02-03","fin":"2027-02-07","ciudad":"Toulouse","pais":"Francia","iso":"FR","lat":43.66563,"lng":1.35389,"precision":"sede","aeropuerto":{"codigo":"TLS","nombre":"Toulouse","km":4},
 "fuente":"HYROX","url":"https://hyrox.com/event/hyrox-toulouse-s26-27/","detalle":"8 km corriendo y 8 estaciones de fuerza","abierta":true},
 "23.56638,119.57849":{"slug":"oceanman-penghu-2027","nombre":"Oceanman Penghu","categoria":"natacion","inicio":"2027-05-28","fin":"2027-05-30","ciudad":"Magong","pais":"Taiwán","iso":"TW","lat":23.56638,"lng":119.57849,"precision":"ciudad","aeropuerto":{"codigo":"MZG","nombre":"Huxi","km":5},
-"fuente":"Oceanman","url":"https://oceanmanswim.com/races/penghu-taiwan-2027","detalle":"Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos","abierta":true}}
+"fuente":"Oceanman","url":"https://oceanmanswim.com/races/penghu-taiwan-2027","detalle":"Pruebas: Oceanman, Half Oceanman, Sprint, infantil y por equipos","abierta":true},
+"-3.83333,-80.5":{"slug":"ocean-fest-punta-sal-2027","nombre":"Ocean Fest Punta Sal","categoria":"natacion","inicio":"2027-10-16","fin":"2027-10-16","ciudad":"Tumbes","pais":"Perú","iso":"PE","lat":-3.83333,"lng":-80.5,"precision":"ciudad","aeropuerto":{"codigo":"TBP","nombre":"Tumbes","km":34},
+"fuente":"Finisher Data","url":"https://finisherdata.com/eventos/ocean_fest_punta_sal_2027?id_event=897"},
+"-8.38207,-74.53875":{"slug":"travesia-yarinacocha-2027","nombre":"Travesía Yarinacocha","categoria":"natacion","inicio":"2027-06-19","fin":"2027-06-19","ciudad":"Pucallpa","pais":"Perú","iso":"PE","lat":-8.38207,"lng":-74.53875,"precision":"ciudad","aeropuerto":{"codigo":"PCL","nombre":"Pucallpa","km":4},
+"fuente":"Finisher Data","url":"https://finisherdata.com/eventos/travesia_yarinacocha_2027?id_event=896"}}
