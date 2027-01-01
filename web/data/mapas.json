@@ -510,4 +510,8 @@
 "-3.83333,-80.5":{"slug":"ocean-fest-punta-sal-2027","nombre":"Ocean Fest Punta Sal","categoria":"natacion","inicio":"2027-10-16","fin":"2027-10-16","ciudad":"Tumbes","pais":"Perú","iso":"PE","lat":-3.83333,"lng":-80.5,"precision":"ciudad","aeropuerto":{"codigo":"TBP","nombre":"Tumbes","km":34},
 "fuente":"Finisher Data","url":"https://finisherdata.com/eventos/ocean_fest_punta_sal_2027?id_event=897"},
 "-8.38207,-74.53875":{"slug":"travesia-yarinacocha-2027","nombre":"Travesía Yarinacocha","categoria":"natacion","inicio":"2027-06-19","fin":"2027-06-19","ciudad":"Pucallpa","pais":"Perú","iso":"PE","lat":-8.38207,"lng":-74.53875,"precision":"ciudad","aeropuerto":{"codigo":"PCL","nombre":"Pucallpa","km":4},
-"fuente":"Finisher Data","url":"https://finisherdata.com/eventos/travesia_yarinacocha_2027?id_event=896"}}
+"fuente":"Finisher Data","url":"https://finisherdata.com/eventos/travesia_yarinacocha_2027?id_event=896"},
+"-34.84482,-54.63769":{"slug":"gfny-jose-ignacio-2028","nombre":"GFNY José Ignacio","categoria":"ciclismo","inicio":"2028-01-04","fin":"2028-01-04","ciudad":"José Ignacio","pais":"Uruguay","iso":"UY","lat":-34.84482,"lng":-54.63769,"precision":"ciudad","aeropuerto":{"codigo":"MVD","nombre":"Ciudad de la Costa","km":127},
+"fuente":"GFNY","url":"https://joseignacio.gfny.com"},
+"-21.42135,-64.09161":{"slug":"ultra-bolivia-race-2028","nombre":"Ultra BOLIVIA Race","categoria":"trail","inicio":"2028-09-18","fin":"2028-09-18","ciudad":"Salinas","pais":"Bolivia","iso":"BO","lat":-21.42135,"lng":-64.09161,"precision":"ciudad","aeropuerto":{"codigo":"TJA","nombre":"Tarija","km":65},
+"fuente":"Worlds Marathons","url":"https://worldsmarathons.com/es/marathon/ultra-bolivia-race"}}
